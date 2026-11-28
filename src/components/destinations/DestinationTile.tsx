@@ -1,0 +1,69 @@
+import { ArrowUpRight, MapPin } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import type { DestinationRecord } from '../../lib/destinations'
+import { Photo } from '../ui/Photo'
+import { SaveDestinationButton } from './SaveDestinationButton'
+
+type DestinationTileProps = {
+  destination: DestinationRecord
+}
+
+export function DestinationTile({ destination }: DestinationTileProps) {
+  return (
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-line bg-white p-2 shadow-card transition duration-500 hover:-translate-y-1 hover:shadow-lift">
+      <Link
+        to={`/destinations/${destination.id}`}
+        aria-label={`View ${destination.name}`}
+        className="flex flex-1 flex-col rounded-[1.15rem] focus-visible:outline-offset-4"
+      >
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[1.15rem] bg-pine">
+          <Photo
+            src={destination.image}
+            alt={destination.imageAlt}
+            className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.06]"
+            width={1200}
+            height={900}
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-forest/55 via-transparent to-forest/5"
+          />
+          <span className="absolute top-3 left-3 rounded-full bg-white/92 px-2.5 py-1 text-[9px] font-bold tracking-[0.13em] text-forest uppercase backdrop-blur-sm">
+            {destination.category}
+          </span>
+          <span className="absolute right-3 bottom-3 left-3 flex items-center gap-1.5 text-[10.5px] font-semibold text-cream/85">
+            <MapPin className="h-3 w-3 shrink-0 text-lime" aria-hidden="true" />
+            <span className="truncate">{destination.location}</span>
+          </span>
+        </div>
+
+        <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+          <h3 className="text-[17px] font-extrabold tracking-[-0.03em]">{destination.name}</h3>
+          <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
+            {destination.description}
+          </p>
+          <div className="mt-auto flex items-center justify-between gap-3 border-t border-line/80 pt-3.5">
+            <span className="text-[10px] font-bold tracking-[0.08em] text-pine uppercase">
+              From ৳{destination.startingFrom.toLocaleString('en-US')}
+            </span>
+            <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-ink">
+              View details
+              <ArrowUpRight
+                className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </span>
+          </div>
+        </div>
+      </Link>
+
+      <div className="absolute top-4 right-4 z-10">
+        <SaveDestinationButton
+          destinationId={destination.dbId}
+          destinationName={destination.name}
+          appearance="icon"
+        />
+      </div>
+    </article>
+  )
+}

@@ -1,0 +1,407 @@
+import {
+  ArrowUpRight,
+  BedDouble,
+  Bus,
+  CalendarDays,
+  CheckCircle2,
+  ChevronRight,
+  Compass,
+  MapPin,
+  RefreshCw,
+  UtensilsCrossed,
+  Wallet,
+} from 'lucide-react'
+import { useMemo } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { SaveDestinationButton } from '../components/destinations/SaveDestinationButton'
+import { DestinationTile } from '../components/destinations/DestinationTile'
+import { Photo } from '../components/ui/Photo'
+import { Reveal } from '../components/ui/Reveal'
+import { getDestinationExtras } from '../data/destinationExtras'
+import { useDestinations } from '../hooks/useDestinations'
+import { usePageMeta } from '../hooks/usePageMeta'
+
+function taka(value: number) {
+  return `৳${value.toLocaleString('en-US')}`
+}
+
+export function DestinationDetails() {
+  const { slug } = useParams()
+  const { data, loading, error, reload } = useDestinations()
+
+  const destination = data.find((item) => item.id === slug)
+
+  usePageMeta({
+    title: destination ? `${destination.name} — ${destination.location}` : 'Destination',
+    description: destination?.description,
+    path: `/destinations/${slug ?? ''}`,
+    image: destination?.image,
+  })
+
+  const related = useMemo(() => {
+    if (!destination) return []
+    const sameCategory = data.filter(
+      (item) => item.id !== destination.id && item.category === destination.category,
+    )
+    const rest = data.filter(
+      (item) => item.id !== destination.id && item.category !== destination.category,
+    )
+    return [...sameCategory, ...rest].slice(0, 3)
+  }, [data, destination])
+
+  if (loading) {
+    return (
+      <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+        <div className="container-x">
+          <div className="h-[320px] animate-pulse rounded-[1.75rem] border border-line bg-white" />
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div
+                key={index}
+                className="h-24 animate-pulse rounded-2xl border border-line bg-white"
+                aria-hidden="true"
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  if (error) {
+    return (
+      <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+        <div className="container-x">
+          <div className="rounded-[1.5rem] border border-clay/20 bg-clay/8 p-8 text-center">
+            <h1 className="text-[22px] font-extrabold tracking-[-0.03em]">
+              This destination did not load.
+            </h1>
+            <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-muted">{error}</p>
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+              <button type="button" onClick={reload} className="btn btn-dark btn-sm">
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                Try again
+              </button>
+              <Link to="/destinations" className="btn btn-light btn-sm">
+                All destinations
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  if (!destination) {
+    return (
+      <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+        <div className="container-x">
+          <div className="rounded-[1.5rem] border border-dashed border-line bg-white p-8 text-center shadow-card sm:p-12">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lime-soft text-forest">
+              <Compass className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <h1 className="mt-5 text-[22px] font-extrabold tracking-[-0.03em]">
+              That destination is not in the directory.
+            </h1>
+            <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-muted">
+              The link may be out of date. Browse all destinations to find the right place.
+            </p>
+            <Link to="/destinations" className="btn btn-dark btn-sm mt-6">
+              Browse destinations
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  const extras = getDestinationExtras(destination.id)
+  const stats = [
+    { label: 'Starting from', value: taka(destination.startingFrom), icon: Wallet },
+    { label: 'Per person / night', value: taka(destination.perPersonPerNight), icon: BedDouble },
+    { label: 'Transport from Dhaka', value: taka(destination.transportFromDhaka), icon: Bus },
+    { label: 'Best time', value: destination.bestTime, icon: CalendarDays },
+  ]
+
+  return (
+    <>
+      <section className="relative overflow-hidden bg-forest pt-24 text-cream">
+        <div className="absolute inset-0">
+          <Photo
+            src={destination.image}
+            alt={destination.imageAlt}
+            className="h-full w-full object-cover opacity-45"
+            width={1600}
+            height={1000}
+            loading="eager"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-forest-deep via-forest/80 to-forest/45"
+          />
+        </div>
+
+        <div className="container-x relative pt-8 pb-12 md:pt-12 md:pb-16">
+          <nav aria-label="Breadcrumb">
+            <ol className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-cream/55">
+              <li>
+                <Link to="/" className="transition hover:text-lime">
+                  Home
+                </Link>
+              </li>
+              <ChevronRight className="h-3 w-3" aria-hidden="true" />
+              <li>
+                <Link to="/destinations" className="transition hover:text-lime">
+                  Destinations
+                </Link>
+              </li>
+              <ChevronRight className="h-3 w-3" aria-hidden="true" />
+              <li aria-current="page" className="text-cream/85">
+                {destination.name}
+              </li>
+            </ol>
+          </nav>
+
+          <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[9px] font-bold tracking-[0.14em] text-lime uppercase ring-1 ring-white/15">
+                {destination.category}
+              </span>
+              <h1 className="mt-4 text-[clamp(2.4rem,5vw,4rem)] leading-[0.98] font-extrabold tracking-[-0.05em]">
+                {destination.name}
+              </h1>
+              <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] font-semibold text-cream/65">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-lime" aria-hidden="true" />
+                  {destination.location}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarDays className="h-3.5 w-3.5 text-lime" aria-hidden="true" />
+                  {destination.bestTime}
+                </span>
+              </p>
+              <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-cream/70">
+                {destination.description}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-2.5 sm:flex-row lg:flex-col lg:items-stretch">
+              <SaveDestinationButton
+                destinationId={destination.dbId}
+                destinationName={destination.name}
+                appearance="dark"
+              />
+              <Link
+                to={`/?destination=${encodeURIComponent(destination.name)}#search`}
+                className="btn btn-lime btn-sm"
+              >
+                Plan this trip
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-cream pb-20 md:pb-28">
+        <div className="container-x">
+          <div className="relative z-10 -mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {stats.map((stat) => {
+              const Icon = stat.icon
+              return (
+                <div
+                  key={stat.label}
+                  className="rounded-2xl border border-line bg-white p-4 shadow-card"
+                >
+                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime-soft text-forest">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <p className="mt-3 text-[9.5px] font-bold tracking-[0.13em] text-muted uppercase">
+                    {stat.label}
+                  </p>
+                  <p className="mt-1 text-[15px] font-extrabold tracking-[-0.02em]">
+                    {stat.value}
+                  </p>
+                </div>
+              )
+            })}
+          </div>
+
+          <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+            <Reveal>
+              <div className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card sm:p-8">
+                <h2 className="text-[20px] font-extrabold tracking-[-0.03em]">
+                  Why go to {destination.name}
+                </h2>
+                <p className="mt-3 text-[13px] leading-relaxed text-muted">
+                  {destination.description} Use this page as a starting point, then open the
+                  planner to shape dates, travellers, and a cost estimate around what you actually
+                  want to do.
+                </p>
+
+                <h3 className="mt-6 text-[11px] font-bold tracking-[0.14em] text-pine uppercase">
+                  Highlights
+                </h3>
+                <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                  {destination.highlights.map((highlight) => (
+                    <li
+                      key={highlight}
+                      className="flex items-start gap-2 rounded-xl bg-cream/70 px-3 py-2.5 text-[12.5px] font-medium"
+                    >
+                      <CheckCircle2
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pine"
+                        aria-hidden="true"
+                      />
+                      {highlight}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.08}>
+              <div className="flex h-full flex-col rounded-[1.75rem] bg-forest p-6 text-cream shadow-soft sm:p-8">
+                <span className="eyebrow text-lime">Plan around</span>
+                <h2 className="mt-3 text-[20px] font-extrabold tracking-[-0.03em]">
+                  Best time to visit
+                </h2>
+                <p className="mt-2 text-[13px] leading-relaxed text-cream/70">
+                  {destination.bestTime}. Prices below are sample per-person estimates, not live
+                  availability.
+                </p>
+
+                <div className="mt-6 space-y-3 border-t border-white/10 pt-5 text-[12px]">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-cream/55">Starting from</span>
+                    <span className="font-bold">{taka(destination.startingFrom)}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-cream/55">Stay per night</span>
+                    <span className="font-bold">{taka(destination.perPersonPerNight)}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-cream/55">Transport from Dhaka</span>
+                    <span className="font-bold">{taka(destination.transportFromDhaka)}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-cream/55">Travel style</span>
+                    <span className="font-bold">{destination.category}</span>
+                  </div>
+                </div>
+
+                <Link
+                  to={`/?destination=${encodeURIComponent(destination.name)}#search`}
+                  className="btn btn-lime btn-sm mt-6 w-full"
+                >
+                  Plan this trip
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            </Reveal>
+          </div>
+
+          {extras.attractions.length > 0 ? (
+            <Reveal>
+              <div className="mt-12">
+                <div className="flex items-end justify-between gap-4">
+                  <div>
+                    <span className="eyebrow text-pine">See and do</span>
+                    <h2 className="mt-2 text-[clamp(1.5rem,2.6vw,2rem)] leading-tight font-extrabold tracking-[-0.04em]">
+                      Popular attractions
+                    </h2>
+                  </div>
+                  <MapPin className="h-5 w-5 text-pine/40" aria-hidden="true" />
+                </div>
+                <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {extras.attractions.map((place) => (
+                    <div
+                      key={place.name}
+                      className="rounded-2xl border border-line bg-white p-5 shadow-card"
+                    >
+                      <span className="rounded-full bg-lime-soft px-2.5 py-1 text-[9px] font-bold tracking-[0.12em] text-forest uppercase">
+                        {place.category}
+                      </span>
+                      <h3 className="mt-3 text-[15px] font-extrabold tracking-[-0.02em]">
+                        {place.name}
+                      </h3>
+                      <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+                        {place.description}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          ) : null}
+
+          {extras.restaurants.length > 0 ? (
+            <Reveal>
+              <div className="mt-12">
+                <div className="flex items-end justify-between gap-4">
+                  <div>
+                    <span className="eyebrow text-pine">Eat well</span>
+                    <h2 className="mt-2 text-[clamp(1.5rem,2.6vw,2rem)] leading-tight font-extrabold tracking-[-0.04em]">
+                      Places to eat
+                    </h2>
+                  </div>
+                  <UtensilsCrossed className="h-5 w-5 text-pine/40" aria-hidden="true" />
+                </div>
+                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {extras.restaurants.map((place) => (
+                    <div
+                      key={place.name}
+                      className="flex gap-3 rounded-2xl border border-line bg-white p-5 shadow-card"
+                    >
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-cream text-pine ring-1 ring-line">
+                        <UtensilsCrossed className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-[14px] font-extrabold tracking-[-0.02em]">
+                            {place.name}
+                          </h3>
+                          <span className="rounded-full bg-cream px-2 py-0.5 text-[8.5px] font-bold tracking-[0.1em] text-muted uppercase ring-1 ring-line">
+                            {place.category}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
+                          {place.description}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          ) : null}
+
+          {related.length > 0 ? (
+            <Reveal>
+              <div className="mt-12">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <span className="eyebrow text-pine">Keep going</span>
+                    <h2 className="mt-2 text-[clamp(1.5rem,2.6vw,2rem)] leading-tight font-extrabold tracking-[-0.04em]">
+                      Nearby ideas
+                    </h2>
+                  </div>
+                  <Link to="/destinations" className="btn btn-light btn-sm w-fit">
+                    All destinations
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+                <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {related.map((item) => (
+                    <DestinationTile key={item.id} destination={item} />
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          ) : null}
+        </div>
+      </section>
+    </>
+  )
+}

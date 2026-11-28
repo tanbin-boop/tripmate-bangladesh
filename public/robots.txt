@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+
+# Private account pages — keep out of search results.
+Disallow: /dashboard
+Disallow: /saved-trips
+Disallow: /profile
+Disallow: /trip/
+Disallow: /itinerary/
+Disallow: /login
+Disallow: /register
+
+# Update this domain after your first Cloudflare Pages deploy.
+Sitemap: https://tripmate-bangladesh.pages.dev/sitemap.xml

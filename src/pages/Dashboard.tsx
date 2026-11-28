@@ -1,0 +1,207 @@
+import {
+  ArrowUpRight,
+  Bookmark,
+  CalendarDays,
+  Compass,
+  MapPin,
+  UserRound,
+  Wallet,
+} from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Reveal } from '../components/ui/Reveal'
+import { useAuth } from '../context/auth'
+import { usePageMeta } from '../hooks/usePageMeta'
+import { supabase } from '../lib/supabase'
+
+export function Dashboard() {
+  usePageMeta({ title: 'Dashboard', noindex: true })
+
+  const { user, profile } = useAuth()
+  const [counts, setCounts] = useState({ trips: 0, saved: 0 })
+
+  useEffect(() => {
+    if (!user) return
+    const userId = user.id
+    let active = true
+
+    async function load() {
+      const [trips, saved] = await Promise.all([
+        supabase.from('trips').select('id', { count: 'exact', head: true }).eq('user_id', userId),
+        supabase
+          .from('saved_destinations')
+          .select('destination_id', { count: 'exact', head: true })
+          .eq('user_id', userId),
+      ])
+
+      if (!active) return
+      setCounts({ trips: trips.count ?? 0, saved: saved.count ?? 0 })
+    }
+
+    void load()
+
+    return () => {
+      active = false
+    }
+  }, [user])
+
+  const firstName =
+    profile?.full_name?.trim().split(/\s+/)[0] || user?.email?.split('@')[0] || 'traveller'
+  const joinedAt = profile?.created_at ?? user?.created_at
+  const memberSince = joinedAt
+    ? new Date(joinedAt).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
+    : '—'
+
+  const stats = [
+    { label: 'Trips planned', value: counts.trips, icon: CalendarDays, to: '/saved-trips' },
+    { label: 'Saved destinations', value: counts.saved, icon: Bookmark, to: '/saved-trips' },
+    { label: 'Member since', value: memberSince, icon: UserRound, to: '/profile' },
+  ]
+
+  const actions = [
+    {
+      label: 'Plan a trip',
+      description: 'Use the planner on the homepage.',
+      to: '/#search',
+      icon: Compass,
+    },
+    {
+      label: 'Browse destinations',
+      description: 'Explore Cox’s Bazar, Sylhet, and more.',
+      to: '/destinations',
+      icon: MapPin,
+    },
+    {
+      label: 'Budget planner',
+      description: 'Estimate costs for your group.',
+      to: '/budget-planner',
+      icon: Wallet,
+    },
+    {
+      label: 'Edit profile',
+      description: 'Update your details and password.',
+      to: '/profile',
+      icon: UserRound,
+    },
+  ]
+
+  return (
+    <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+      <div className="container-x">
+        <Reveal>
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div>
+              <span className="eyebrow inline-flex items-center gap-2.5 text-pine">
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25"
+                  aria-hidden="true"
+                />
+                Dashboard
+              </span>
+              <h1 className="mt-4 text-[clamp(2rem,4vw,3.1rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
+                Welcome back, <span className="serif-accent text-pine">{firstName}.</span>
+              </h1>
+              <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-muted">
+                Your trips, saved places, and planning tools in one place.
+              </p>
+            </div>
+            <Link to="/#search" className="btn btn-dark btn-sm w-fit">
+              Plan a trip
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </Reveal>
+
+        <div className="mt-10 grid gap-4 sm:grid-cols-3">
+          {stats.map((stat) => {
+            const Icon = stat.icon
+            return (
+              <Link
+                key={stat.label}
+                to={stat.to}
+                className="group rounded-[1.5rem] border border-line bg-white p-5 shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift"
+              >
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-lime-soft text-forest">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <p className="mt-4 text-[10px] font-bold tracking-[0.14em] text-muted uppercase">
+                  {stat.label}
+                </p>
+                <p className="mt-1 text-[24px] leading-none font-extrabold tracking-[-0.04em]">
+                  {stat.value}
+                </p>
+              </Link>
+            )
+          })}
+        </div>
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card sm:p-8">
+            <h2 className="text-[18px] font-extrabold tracking-[-0.03em]">Quick actions</h2>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              {actions.map((action) => {
+                const Icon = action.icon
+                return (
+                  <Link
+                    key={action.label}
+                    to={action.to}
+                    className="group flex items-start gap-3 rounded-2xl border border-line/80 bg-cream/40 p-4 transition hover:border-pine/25 hover:bg-cream"
+                  >
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-pine ring-1 ring-line">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span>
+                      <span className="flex items-center gap-1 text-[13px] font-bold">
+                        {action.label}
+                        <ArrowUpRight
+                          className="h-3 w-3 text-muted transition group-hover:text-pine"
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <span className="mt-0.5 block text-[11.5px] leading-relaxed text-muted">
+                        {action.description}
+                      </span>
+                    </span>
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="rounded-[1.75rem] bg-forest p-6 text-cream shadow-soft sm:p-8">
+            <span className="eyebrow text-lime">Account</span>
+            <p className="mt-3 truncate text-[17px] font-extrabold tracking-[-0.03em]">
+              {profile?.full_name?.trim() || user?.email?.split('@')[0] || 'Traveller'}
+            </p>
+            <p className="mt-1 truncate text-[12.5px] text-cream/60">{user?.email}</p>
+
+            <div className="mt-6 space-y-3 border-t border-white/10 pt-5 text-[12px]">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-cream/55">Status</span>
+                <span className="font-bold text-lime">Active</span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-cream/55">Role</span>
+                <span className="font-bold capitalize">{profile?.role ?? 'user'}</span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-cream/55">Member since</span>
+                <span className="font-bold">{memberSince}</span>
+              </div>
+            </div>
+
+            <Link to="/profile" className="btn btn-ghost-light btn-sm mt-6 w-full">
+              Manage profile
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+
+        <p className="mt-8 text-[11.5px] leading-relaxed text-muted">
+          Trip counts update automatically when you save a plan from the homepage. Trip editing
+          and richer itinerary tools arrive in later phases.
+        </p>
+      </div>
+    </section>
+  )
+}

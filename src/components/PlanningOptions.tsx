@@ -1,4 +1,5 @@
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Reveal } from './ui/Reveal'
 import { SectionHeading } from './ui/SectionHeading'
 import { Photo } from './ui/Photo'
@@ -150,13 +151,16 @@ export function PlanningOptions() {
                 </ul>
 
                 <div className="mt-auto flex flex-col gap-3 pt-6 sm:flex-row sm:items-center">
-                  <a href="#budget" className="btn btn-lime group/btn w-full sm:w-auto">
+                  <Link
+                    to="/budget-planner"
+                    className="btn btn-lime group/btn w-full sm:w-auto"
+                  >
                     Plan Within My Budget
                     <ArrowRight
                       className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-0.5"
                       aria-hidden="true"
                     />
-                  </a>
+                  </Link>
                   <span className="text-[10px] leading-relaxed font-medium text-cream/45">
                     Starts with what you can spend
                   </span>

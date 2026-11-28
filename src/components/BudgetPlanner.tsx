@@ -10,7 +10,8 @@ import {
   UtensilsCrossed,
 } from 'lucide-react'
 import type { CSSProperties } from 'react'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Photo } from './ui/Photo'
 import { Reveal } from './ui/Reveal'
 import { SectionHeading } from './ui/SectionHeading'
@@ -37,7 +38,6 @@ function taka(value: number) {
 
 export function BudgetPlanner() {
   const [budget, setBudget] = useState(10000)
-  const sliderRef = useRef<HTMLInputElement>(null)
 
   const scale = budget / 10000
   const rows = budgetRows.map((row) => ({
@@ -75,11 +75,7 @@ export function BudgetPlanner() {
           </ul>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <button
-              type="button"
-              onClick={() => sliderRef.current?.focus()}
-              className="btn btn-dark group"
-            >
+            <Link to="/budget-planner" className="btn btn-dark group">
               Try Budget Planner
               <span
                 className="grid h-5 w-5 place-items-center rounded-full bg-lime text-forest transition-transform duration-300 group-hover:translate-x-0.5"
@@ -87,9 +83,9 @@ export function BudgetPlanner() {
               >
                 <Check className="h-3 w-3" strokeWidth={3} />
               </span>
-            </button>
+            </Link>
             <span className="text-[11px] leading-relaxed font-medium text-muted">
-              Drag the budget slider to see how the split changes.
+              Open the full planner to change destination, nights, and travel style.
             </span>
           </div>
         </Reveal>
@@ -154,7 +150,6 @@ export function BudgetPlanner() {
                 </div>
 
                 <input
-                  ref={sliderRef}
                   type="range"
                   min={3000}
                   max={30000}

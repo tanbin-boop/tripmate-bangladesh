@@ -16,26 +16,12 @@ import {
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { destinationNames, findDestination, origins } from '../data/destinations'
+import type { TripDraft } from '../lib/trips'
 
 type TripSearchProps = {
   destination: string
   onDestinationChange: (value: string) => void
-  onSavePlan: () => void
-}
-
-type SearchResult = {
-  origin: string
-  destination: string
-  departure: string
-  returnDate: string
-  nights: number
-  travellers: number
-  transport: number
-  stay: number
-  local: number
-  total: number
-  perPerson: number
-  itinerary: { day: string; title: string; detail: string }[]
+  onSavePlan: (draft: TripDraft) => Promise<void>
 }
 
 type FormErrors = {
@@ -75,7 +61,8 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
   const [returnDate, setReturnDate] = useState(() => toISODate(addDays(new Date(), 16)))
   const [travellers, setTravellers] = useState(2)
   const [errors, setErrors] = useState<FormErrors>({})
-  const [result, setResult] = useState<SearchResult | null>(null)
+  const [result, setResult] = useState<TripDraft | null>(null)
+  const [saving, setSaving] = useState(false)
   const [showItinerary, setShowItinerary] = useState(false)
   const [previousDestination, setPreviousDestination] = useState(destination)
   const resultRef = useRef<HTMLDivElement>(null)
@@ -92,6 +79,16 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
   function clearResult() {
     setResult(null)
     setShowItinerary(false)
+  }
+
+  async function handleSave() {
+    if (!result || saving) return
+    setSaving(true)
+    try {
+      await onSavePlan(result)
+    } finally {
+      setSaving(false)
+    }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -161,6 +158,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
     setResult({
       origin,
       destination,
+      destinationSlug: found?.id ?? '',
       departure,
       returnDate,
       nights,
@@ -504,9 +502,14 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
               </AnimatePresence>
 
               <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                <button type="button" onClick={onSavePlan} className="btn btn-dark btn-sm">
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="btn btn-dark btn-sm disabled:cursor-wait disabled:opacity-70"
+                >
                   <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
-                  Save this plan
+                  {saving ? 'Saving…' : 'Save this plan'}
                 </button>
                 <button
                   type="button"

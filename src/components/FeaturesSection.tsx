@@ -46,7 +46,7 @@ const features: Feature[] = [
 
 export function FeaturesSection() {
   return (
-    <section className="section-y bg-cream">
+    <section id="features" className="section-y bg-cream">
       <div className="container-x">
         <Reveal>
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">

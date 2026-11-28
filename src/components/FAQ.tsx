@@ -20,7 +20,8 @@ export function FAQ() {
               eyebrow="Questions"
               title={
                 <>
-                  The honest <span className="serif-accent text-pine">answers.</span>
+                  Got questions? We’ve got{' '}
+                  <span className="serif-accent text-pine">answers.</span>
                 </>
               }
               description="No live bookings yet, no hidden fine print. Here is exactly where the product stands today."

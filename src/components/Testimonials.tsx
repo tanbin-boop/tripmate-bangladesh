@@ -13,8 +13,8 @@ export function Testimonials() {
               eyebrow="Preview stories"
               title={
                 <>
-                  Planning feels better{' '}
-                  <span className="serif-accent text-pine">together.</span>
+                  Travellers are planning{' '}
+                  <span className="serif-accent text-pine">smarter.</span>
                 </>
               }
               description="A few sample stories that show the kind of trip planning TripMate is being built for."

@@ -60,12 +60,12 @@ export function Newsletter() {
                   id="newsletter-title"
                   className="mt-4 max-w-xl text-[clamp(2rem,4vw,3.15rem)] leading-[1.02] font-extrabold tracking-[-0.045em]"
                 >
-                  Better trips start with a{' '}
-                  <span className="serif-accent text-lime">better plan.</span>
+                  Your next journey is{' '}
+                  <span className="serif-accent text-lime">waiting.</span>
                 </h2>
                 <p className="mt-4 max-w-md text-[13.5px] leading-relaxed text-cream/65 sm:text-sm">
-                  Occasional notes on routes, budgets, and the places worth the detour.
-                  Written for travellers in Bangladesh, not search engines.
+                  Start exploring destinations, discover better travel options, and plan your
+                  next adventure with TripMate.
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-semibold text-cream/45">
                   <span>One email a month</span>
@@ -77,6 +77,18 @@ export function Newsletter() {
               </div>
 
               <div className="rounded-2xl border border-white/12 bg-white/[0.07] p-4 backdrop-blur-md sm:p-5">
+                <a href="#search" className="btn btn-lime group w-full">
+                  Start Planning
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </a>
+                <div className="my-4 flex items-center gap-3 text-[8.5px] font-bold tracking-[0.14em] text-cream/40 uppercase">
+                  <span className="h-px flex-1 bg-white/15" aria-hidden="true" />
+                  Or get trip notes by email
+                  <span className="h-px flex-1 bg-white/15" aria-hidden="true" />
+                </div>
                 {submitted ? (
                   <div className="flex flex-col items-start">
                     <span className="grid h-10 w-10 place-items-center rounded-full bg-lime text-forest">
@@ -133,7 +145,7 @@ export function Newsletter() {
                         {error}
                       </p>
                     ) : null}
-                    <button type="submit" className="btn btn-lime mt-3 w-full">
+                    <button type="submit" className="btn btn-light mt-3 w-full">
                       Join the list
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </button>

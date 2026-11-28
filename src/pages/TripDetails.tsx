@@ -1,0 +1,670 @@
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Bookmark,
+  CalendarDays,
+  ChevronRight,
+  Compass,
+  MapPin,
+  Printer,
+  RefreshCw,
+  Share2,
+  Trash2,
+  Users,
+  Wallet,
+} from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Modal } from '../components/ui/Modal'
+import { Reveal } from '../components/ui/Reveal'
+import { useToast } from '../components/ui/toast'
+import { useAuth } from '../context/auth'
+import { usePageMeta } from '../hooks/usePageMeta'
+import { supabase } from '../lib/supabase'
+import { deleteTrip } from '../lib/trips'
+
+type TripRecord = {
+  id: string
+  title: string
+  status: string
+  origin: string | null
+  start_date: string | null
+  end_date: string | null
+  travellers: number
+  budget: number | null
+  notes: string | null
+  created_at: string
+  destinations: { name: string; slug: string } | { name: string; slug: string }[] | null
+}
+
+type ItineraryItem = {
+  id: string
+  day_number: number
+  start_time: string | null
+  title: string
+  location: string | null
+  notes: string | null
+  cost: number | null
+  sort_order: number
+}
+
+type BudgetItem = {
+  id: string
+  category: string
+  label: string | null
+  amount: number
+}
+
+const statusStyles: Record<string, string> = {
+  draft: 'bg-cream text-muted ring-line',
+  planned: 'bg-lime-soft text-forest ring-lime/40',
+  completed: 'bg-forest text-cream ring-forest',
+  cancelled: 'bg-clay/10 text-clay ring-clay/20',
+}
+
+function destinationName(trip: TripRecord) {
+  if (Array.isArray(trip.destinations)) {
+    return trip.destinations[0]?.name ?? 'Destination not set'
+  }
+  return trip.destinations?.name ?? 'Destination not set'
+}
+
+function formatDate(iso: string | null) {
+  if (!iso) return 'Not set'
+  return new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
+function formatRange(start: string | null, end: string | null) {
+  if (!start && !end) return 'Dates not set'
+  if (start && end) return `${formatDate(start)} – ${formatDate(end)}`
+  return formatDate(start ?? end)
+}
+
+function taka(value: number) {
+  return `৳${Math.round(value).toLocaleString('en-US')}`
+}
+
+async function copyText(text: string) {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text)
+    return
+  }
+
+  const area = document.createElement('textarea')
+  area.value = text
+  area.setAttribute('readonly', '')
+  area.style.position = 'fixed'
+  area.style.top = '-9999px'
+  document.body.appendChild(area)
+  area.select()
+  document.execCommand('copy')
+  document.body.removeChild(area)
+}
+
+export function TripDetails() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { notify } = useToast()
+  const { user } = useAuth()
+  const userId = user?.id
+  const [trip, setTrip] = useState<TripRecord | null>(null)
+  const [itinerary, setItinerary] = useState<ItineraryItem[]>([])
+  const [budgetItems, setBudgetItems] = useState<BudgetItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [notFound, setNotFound] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
+
+  usePageMeta({
+    title: trip?.title ?? 'Trip details',
+    description: trip
+      ? `Your TripMate plan for ${destinationName(trip)}: dates, itinerary, and a budget estimate.`
+      : undefined,
+    path: `/trip/${id ?? ''}`,
+    noindex: true,
+  })
+
+  useEffect(() => {
+    if (!userId || !id) return
+    let active = true
+
+    async function load() {
+      setLoading(true)
+      setError('')
+      setNotFound(false)
+
+      const { data: tripData, error: tripError } = await supabase
+        .from('trips')
+        .select(
+          'id, title, status, origin, start_date, end_date, travellers, budget, notes, created_at, destinations(name, slug)',
+        )
+        .eq('id', id)
+        .eq('user_id', userId)
+        .maybeSingle()
+
+      if (!active) return
+
+      if (tripError) {
+        setError('Could not load this trip. Check your connection and try again.')
+        setLoading(false)
+        return
+      }
+
+      if (!tripData) {
+        setNotFound(true)
+        setLoading(false)
+        return
+      }
+
+      const [itineraryResult, budgetResult] = await Promise.all([
+        supabase
+          .from('itinerary_items')
+          .select('id, day_number, start_time, title, location, notes, cost, sort_order')
+          .eq('trip_id', id)
+          .order('day_number', { ascending: true })
+          .order('sort_order', { ascending: true }),
+        supabase
+          .from('budget_items')
+          .select('id, category, label, amount')
+          .eq('trip_id', id)
+          .order('created_at', { ascending: true }),
+      ])
+
+      if (!active) return
+
+      setTrip(tripData as unknown as TripRecord)
+      setItinerary((itineraryResult.data ?? []) as ItineraryItem[])
+      setBudgetItems((budgetResult.data ?? []) as BudgetItem[])
+      setLoading(false)
+    }
+
+    void load()
+
+    return () => {
+      active = false
+    }
+  }, [id, userId, reloadKey])
+
+  async function handleDelete() {
+    if (!userId || !trip) return
+    setDeleting(true)
+    setDeleteError('')
+    const result = await deleteTrip(userId, trip.id)
+    setDeleting(false)
+
+    if (result.error) {
+      setDeleteError(result.error)
+      return
+    }
+
+    notify('Trip deleted.')
+    navigate('/saved-trips', { replace: true })
+  }
+
+  if (loading) {
+    return (
+      <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+        <div className="container-x">
+          <div className="h-8 w-48 animate-pulse rounded-full bg-line/70" aria-hidden="true" />
+          <div className="mt-5 h-14 w-full max-w-xl animate-pulse rounded-2xl bg-line/60" aria-hidden="true" />
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div
+                key={index}
+                className="h-24 animate-pulse rounded-2xl border border-line bg-white"
+                aria-hidden="true"
+              />
+            ))}
+          </div>
+          <div className="mt-6 h-72 animate-pulse rounded-[1.75rem] border border-line bg-white" aria-hidden="true" />
+        </div>
+      </section>
+    )
+  }
+
+  if (error) {
+    return (
+      <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+        <div className="container-x">
+          <div className="rounded-[1.5rem] border border-clay/20 bg-clay/8 p-8 text-center">
+            <h1 className="text-[22px] font-extrabold tracking-[-0.03em]">This trip did not load.</h1>
+            <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-muted">{error}</p>
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => setReloadKey((value) => value + 1)}
+                className="btn btn-dark btn-sm"
+              >
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                Try again
+              </button>
+              <Link to="/saved-trips" className="btn btn-light btn-sm">
+                Back to saved trips
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  if (notFound || !trip) {
+    return (
+      <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+        <div className="container-x">
+          <div className="rounded-[1.5rem] border border-dashed border-line bg-white p-8 text-center shadow-card sm:p-12">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lime-soft text-forest">
+              <Compass className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <h1 className="mt-5 text-[22px] font-extrabold tracking-[-0.03em]">
+              That trip is not in your account.
+            </h1>
+            <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-muted">
+              It may have been removed, or the link belongs to another account.
+            </p>
+            <Link to="/saved-trips" className="btn btn-dark btn-sm mt-6">
+              Back to saved trips
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  const budgetTotal = budgetItems.reduce((sum, item) => sum + Number(item.amount), 0)
+  const estimatedTotal = Number(trip.budget ?? budgetTotal)
+  const perPerson = trip.travellers > 0 ? estimatedTotal / trip.travellers : estimatedTotal
+  const place = destinationName(trip)
+
+  const stats = [
+    { label: 'Destination', value: place, icon: MapPin },
+    { label: 'Dates', value: formatRange(trip.start_date, trip.end_date), icon: CalendarDays },
+    {
+      label: 'Travellers',
+      value: `${trip.travellers} ${trip.travellers === 1 ? 'person' : 'people'}`,
+      icon: Users,
+    },
+    { label: 'Estimated total', value: taka(estimatedTotal), icon: Wallet },
+  ]
+
+  const buildSummary = () => {
+    const lines = [
+      'TRIPMATE BANGLADESH',
+      trip.title,
+      '',
+      `Destination: ${place}`,
+      `Dates: ${formatRange(trip.start_date, trip.end_date)}`,
+      `Travellers: ${trip.travellers}`,
+      `Estimated total: ${taka(estimatedTotal)} (${taka(perPerson)} per person)`,
+    ]
+
+    if (trip.notes) lines.push(`Notes: ${trip.notes}`)
+
+    if (itinerary.length > 0) {
+      lines.push('', 'ITINERARY')
+      for (const item of itinerary) {
+        const location = item.location ? ` — ${item.location}` : ''
+        const cost = item.cost ? ` (${taka(Number(item.cost))})` : ''
+        lines.push(`Day ${item.day_number}: ${item.title}${location}${cost}`)
+      }
+    }
+
+    if (budgetItems.length > 0) {
+      lines.push('', 'BUDGET')
+      for (const item of budgetItems) {
+        lines.push(`${item.label ?? item.category}: ${taka(Number(item.amount))}`)
+      }
+      lines.push(`Total: ${taka(estimatedTotal)}`)
+    }
+
+    lines.push('', 'Sample estimate — no live availability checked.')
+    return lines.join('\n')
+  }
+
+  const handleShare = async () => {
+    const summary = buildSummary()
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: trip.title, text: summary })
+        return
+      }
+
+      await copyText(summary)
+      notify('Trip summary copied to your clipboard.')
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      notify('Could not share this trip. Try Print instead.')
+    }
+  }
+
+  return (
+    <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28 print:bg-white print:pt-0 print:pb-0">
+      <div className="container-x">
+        <div className="hidden print:block">
+          <p className="text-[10px] font-bold tracking-[0.18em] text-muted uppercase">
+            TripMate Bangladesh
+          </p>
+          <h1 className="mt-2 text-[26px] leading-tight font-extrabold tracking-[-0.03em]">
+            {trip.title}
+          </h1>
+          <p className="mt-2 text-[12px] text-muted">
+            {place} · {formatRange(trip.start_date, trip.end_date)} · {trip.travellers}{' '}
+            {trip.travellers === 1 ? 'traveller' : 'travellers'}
+          </p>
+          {trip.notes ? <p className="mt-3 text-[12px] text-muted">{trip.notes}</p> : null}
+
+          <table className="mt-6 w-full border-collapse text-left text-[12px]">
+            <thead>
+              <tr>
+                <th className="border-b border-line pb-2 font-bold">Day</th>
+                <th className="border-b border-line pb-2 font-bold">Plan</th>
+                <th className="border-b border-line pb-2 text-right font-bold">Cost</th>
+              </tr>
+            </thead>
+            <tbody>
+              {itinerary.length === 0 ? (
+                <tr>
+                  <td colSpan={3} className="py-3 text-muted">
+                    No itinerary items saved.
+                  </td>
+                </tr>
+              ) : (
+                itinerary.map((item) => (
+                  <tr key={item.id}>
+                    <td className="border-b border-line/70 py-2 align-top">Day {item.day_number}</td>
+                    <td className="border-b border-line/70 py-2 align-top">
+                      {item.title}
+                      {item.location ? (
+                        <span className="block text-muted">{item.location}</span>
+                      ) : null}
+                    </td>
+                    <td className="border-b border-line/70 py-2 text-right align-top">
+                      {item.cost ? taka(Number(item.cost)) : '—'}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+
+          <div className="mt-6">
+            <h2 className="text-[13px] font-extrabold">Budget</h2>
+            <table className="mt-2 w-full border-collapse text-left text-[12px]">
+              <tbody>
+                {budgetItems.map((item) => (
+                  <tr key={item.id}>
+                    <td className="border-b border-line/70 py-1.5 capitalize">
+                      {item.label ?? item.category}
+                    </td>
+                    <td className="border-b border-line/70 py-1.5 text-right">
+                      {taka(Number(item.amount))}
+                    </td>
+                  </tr>
+                ))}
+                <tr>
+                  <td className="pt-2 font-extrabold">Estimated total</td>
+                  <td className="pt-2 text-right font-extrabold">{taka(estimatedTotal)}</td>
+                </tr>
+              </tbody>
+            </table>
+            <p className="mt-2 text-[10.5px] text-muted">
+              About {taka(perPerson)} per traveller. Sample estimate — no live availability checked.
+            </p>
+          </div>
+        </div>
+
+        <div className="print:hidden">
+          <Reveal>
+          <nav aria-label="Breadcrumb">
+            <ol className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-muted">
+              <li>
+                <Link to="/saved-trips" className="transition hover:text-forest">
+                  Saved trips
+                </Link>
+              </li>
+              <ChevronRight className="h-3 w-3" aria-hidden="true" />
+              <li aria-current="page" className="text-ink">
+                {trip.title}
+              </li>
+            </ol>
+          </nav>
+
+          <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <span
+                className={`inline-flex rounded-full px-2.5 py-1 text-[9px] font-bold tracking-[0.12em] uppercase ring-1 ${
+                  statusStyles[trip.status] ?? statusStyles.draft
+                }`}
+              >
+                {trip.status}
+              </span>
+              <h1 className="mt-4 text-[clamp(2rem,4vw,3.1rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
+                {trip.title}
+              </h1>
+              <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] font-semibold text-muted">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-pine" aria-hidden="true" />
+                  {place}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarDays className="h-3.5 w-3.5 text-pine" aria-hidden="true" />
+                  {formatRange(trip.start_date, trip.end_date)}
+                </span>
+              </p>
+              {trip.notes ? (
+                <p className="mt-3 max-w-xl text-[12.5px] leading-relaxed text-muted">{trip.notes}</p>
+              ) : null}
+            </div>
+
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+              <Link to="/saved-trips" className="btn btn-light btn-sm">
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                Saved trips
+              </Link>
+              <Link to="/#search" className="btn btn-dark btn-sm">
+                Plan another trip
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <button type="button" onClick={handleShare} className="btn btn-light btn-sm">
+                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Share
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="btn btn-light btn-sm"
+              >
+                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                Print
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteError('')
+                  setDeleteOpen(true)
+                }}
+                className="btn btn-light btn-sm hover:text-clay"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Delete
+              </button>
+            </div>
+          </div>
+        </Reveal>
+
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {stats.map((stat) => {
+            const Icon = stat.icon
+            return (
+              <div key={stat.label} className="rounded-2xl border border-line bg-white p-4 shadow-card">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime-soft text-forest">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <p className="mt-3 text-[9.5px] font-bold tracking-[0.13em] text-muted uppercase">
+                  {stat.label}
+                </p>
+                <p className="mt-1 text-[14px] font-extrabold tracking-[-0.02em]">{stat.value}</p>
+              </div>
+            )
+          })}
+        </div>
+
+        <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+          <Reveal>
+            <div className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card sm:p-8">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <span className="eyebrow text-pine">Day by day</span>
+                  <h2 className="mt-2 text-[20px] font-extrabold tracking-[-0.03em]">
+                    Your itinerary
+                  </h2>
+                </div>
+                <Bookmark className="h-5 w-5 text-pine/40" aria-hidden="true" />
+              </div>
+
+              {itinerary.length === 0 ? (
+                <p className="mt-5 rounded-2xl border border-dashed border-line bg-cream/50 px-4 py-3.5 text-[12.5px] leading-relaxed text-muted">
+                  This trip does not have itinerary items yet. The editor arrives in a later phase.
+                </p>
+              ) : (
+                <ol className="mt-5 space-y-3">
+                  {itinerary.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex gap-3 rounded-2xl border border-line/80 bg-cream/40 p-4"
+                    >
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-forest text-[11px] font-extrabold text-lime">
+                        D{item.day_number}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[14px] font-extrabold tracking-[-0.02em]">{item.title}</p>
+                        <p className="mt-1 flex items-center gap-1.5 text-[11px] text-muted">
+                          <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{item.location ?? place}</span>
+                        </p>
+                        {item.notes ? (
+                          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+                            {item.notes}
+                          </p>
+                        ) : null}
+                        {item.cost ? (
+                          <p className="mt-1.5 text-[11px] font-bold text-pine">
+                            {taka(Number(item.cost))}
+                          </p>
+                        ) : null}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.08}>
+            <div className="flex h-full flex-col rounded-[1.75rem] bg-forest p-6 text-cream shadow-soft sm:p-8">
+              <span className="eyebrow text-lime">Budget</span>
+              <h2 className="mt-2 text-[20px] font-extrabold tracking-[-0.03em]">
+                Estimated breakdown
+              </h2>
+
+              {budgetItems.length === 0 ? (
+                <p className="mt-5 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-[12px] leading-relaxed text-cream/60">
+                  No budget items were saved with this trip.
+                </p>
+              ) : (
+                <ul className="mt-5">
+                  {budgetItems.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex items-center justify-between gap-3 border-b border-white/10 py-2.5 text-[12.5px]"
+                    >
+                      <span className="capitalize text-cream/60">
+                        {item.label ?? item.category}
+                      </span>
+                      <span className="font-bold tabular-nums">{taka(Number(item.amount))}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/15 pt-4">
+                <span className="text-[10px] font-bold tracking-[0.12em] text-cream/55 uppercase">
+                  Estimated total
+                </span>
+                <span className="text-[20px] font-extrabold tabular-nums">
+                  {taka(estimatedTotal)}
+                </span>
+              </div>
+              <p className="mt-2 text-[10.5px] leading-relaxed text-cream/45">
+                About {taka(perPerson)} per traveller. Sample estimate — no live availability
+                checked.
+              </p>
+
+              <Link to="/#search" className="btn btn-lime btn-sm mt-5 w-full">
+                Adjust and plan again
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+
+        <Reveal>
+          <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[12px] leading-relaxed text-muted">
+              This trip is saved to your account. Reopen it from Saved trips any time.
+            </p>
+            <Link to="/destinations" className="btn btn-light btn-sm w-fit">
+              Browse destinations
+              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </Reveal>
+
+        <Modal
+          open={deleteOpen}
+          onClose={() => {
+            if (!deleting) setDeleteOpen(false)
+          }}
+          title="Delete this trip?"
+          description="This removes the trip, its itinerary, and its budget breakdown from your account. This cannot be undone."
+        >
+          {deleteError ? (
+            <p className="mb-4 rounded-xl bg-clay/10 px-3 py-2 text-[12px] leading-relaxed text-clay">
+              {deleteError}
+            </p>
+          ) : null}
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={() => setDeleteOpen(false)}
+              disabled={deleting}
+              className="btn btn-light btn-sm"
+            >
+              Keep trip
+            </button>
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={deleting}
+              className="btn btn-dark btn-sm disabled:opacity-60"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              {deleting ? 'Deleting…' : 'Delete trip'}
+            </button>
+          </div>
+        </Modal>
+        </div>
+      </div>
+    </section>
+  )
+}

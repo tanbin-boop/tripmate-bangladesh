@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUp, ArrowUpRight, Info, MapPin } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Logo } from './ui/Logo'
 import { Modal } from './ui/Modal'
 import { useToast } from './ui/toast'
@@ -12,17 +13,16 @@ const socials = [
 ]
 
 const exploreLinks = [
-  { label: 'Destinations', href: '#destinations' },
-  { label: 'Experiences', href: '#experiences' },
-  { label: 'Budget planner', href: '#budget' },
-  { label: 'How it works', href: '#how-it-works' },
+  { label: 'All Destinations', to: '/destinations' },
+  { label: 'Beach Destinations', to: '/destinations?category=Beach' },
+  { label: 'Mountain Destinations', to: '/destinations?category=Mountains' },
+  { label: 'Budget Trips', to: '/budget-planner' },
 ]
 
 const planLinks = [
-  { label: 'Build a trip', href: '#search' },
-  { label: 'Popular routes', href: '#destinations' },
-  { label: 'Group trips', href: '#search' },
-  { label: 'Trip notes', href: '#newsletter' },
+  { label: 'Plan My Trip', to: '/#search' },
+  { label: 'Budget Planner', to: '/budget-planner' },
+  { label: 'AI Travel Assistant', to: '/#features' },
 ]
 
 const credits = [
@@ -120,17 +120,17 @@ export function Footer() {
       <div className="container-x relative">
         <div className="grid gap-10 border-b border-white/10 py-14 lg:grid-cols-[1.35fr_0.65fr] lg:items-end lg:py-20">
           <div>
-            <a
-              href="#home"
+            <Link
+              to="/"
               aria-label="TripMate Bangladesh — back to top"
               className="inline-flex rounded-xl focus-visible:outline-offset-4"
             >
               <Logo />
-            </a>
+            </Link>
             <p className="mt-5 max-w-lg text-[13.5px] leading-relaxed text-cream/55">
               A clearer way to plan Bangladesh — routes, stays, food, activities, and budgets
-              in one place. This homepage is a frontend preview; bookings, accounts, and live
-              prices are not available yet.
+              in one place. Accounts and saved destinations are live; bookings and live prices
+              are not available yet.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[10.5px] font-semibold text-cream/60">
@@ -168,13 +168,13 @@ export function Footer() {
               <br />
               We’ll help with the rest.
             </p>
-            <a href="#search" className="btn btn-lime btn-sm group mt-5 w-full">
+            <Link to="/#search" className="btn btn-lime btn-sm group mt-5 w-full">
               Plan a trip
               <ArrowRight
                 className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -186,12 +186,12 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5">
               {exploreLinks.map((link) => (
                 <li key={link.label}>
-                  <a
-                    href={link.href}
+                  <Link
+                    to={link.to}
                     className="text-[12.5px] font-medium text-cream/60 transition hover:text-lime"
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -204,14 +204,23 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5">
               {planLinks.map((link) => (
                 <li key={link.label}>
-                  <a
-                    href={link.href}
+                  <Link
+                    to={link.to}
                     className="text-[12.5px] font-medium text-cream/60 transition hover:text-lime"
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
+              <li>
+                <button
+                  type="button"
+                  onClick={() => placeholder('The travel guide')}
+                  className="text-[12.5px] font-medium text-cream/60 transition hover:text-lime"
+                >
+                  Travel Guide
+                </button>
+              </li>
             </ul>
           </div>
 
@@ -221,30 +230,45 @@ export function Footer() {
             </h2>
             <ul className="mt-4 space-y-2.5">
               <li>
-                <button
-                  type="button"
-                  onClick={() => placeholder('The about page')}
+                <Link
+                  to="/about"
                   className="text-[12.5px] font-medium text-cream/60 transition hover:text-lime"
                 >
-                  About this preview
-                </button>
+                  About Us
+                </Link>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => placeholder('Contact')}
+                <Link
+                  to="/contact"
                   className="text-[12.5px] font-medium text-cream/60 transition hover:text-lime"
                 >
                   Contact
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/#faq"
+                  className="text-[12.5px] font-medium text-cream/60 transition hover:text-lime"
+                >
+                  FAQs
+                </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => placeholder('The privacy policy')}
+                  className="text-[12.5px] font-medium text-cream/60 transition hover:text-lime"
+                >
+                  Privacy Policy
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => placeholder('The privacy page')}
+                  onClick={() => placeholder('The terms of service')}
                   className="text-[12.5px] font-medium text-cream/60 transition hover:text-lime"
                 >
-                  Privacy
+                  Terms of Service
                 </button>
               </li>
               <li>
@@ -263,22 +287,26 @@ export function Footer() {
 
         <div className="flex flex-col gap-4 border-t border-white/10 py-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[10.5px] font-medium text-cream/35">
-            © 2026 TripMate Bangladesh. Frontend preview — not a live booking service.
+            © 2026 TripMate Bangladesh. Accounts are live; bookings are not.
           </p>
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1.5 text-[9px] font-bold tracking-[0.13em] text-cream/30 uppercase">
               <span className="h-1.5 w-1.5 rounded-full bg-lime/70" aria-hidden="true" />
               Preview build
             </span>
-            <a
-              href="#home"
+            <button
+              type="button"
+              onClick={() => {
+                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
+              }}
               className="group inline-flex items-center gap-1.5 text-[10.5px] font-bold text-cream/50 transition hover:text-lime"
             >
               Back to top
               <span className="grid h-6 w-6 place-items-center rounded-full border border-white/12 transition group-hover:border-lime/40">
                 <ArrowUp className="h-3 w-3" aria-hidden="true" />
               </span>
-            </a>
+            </button>
           </div>
         </div>
       </div>

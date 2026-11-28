@@ -1,7 +1,21 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import {
+  ArrowUpRight,
+  Bookmark,
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  UserRound,
+  X,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { useAuth } from '../context/auth'
+import type { Profile } from '../context/auth'
 import { Logo } from './ui/Logo'
+import { useToast } from './ui/toast'
 
 type AuthMode = 'login' | 'signup'
 
@@ -10,22 +24,36 @@ type NavbarProps = {
 }
 
 const links = [
-  { label: 'Home', href: '#home', id: 'home' },
-  { label: 'Explore', href: '#experiences', id: 'experiences' },
-  { label: 'Destinations', href: '#destinations', id: 'destinations' },
-  { label: 'How It Works', href: '#how-it-works', id: 'how-it-works' },
-  { label: 'About Us', href: '#about', id: 'about' },
+  { label: 'Home', to: '/', id: 'home' },
+  { label: 'Explore', to: '/explore', id: 'explore' },
+  { label: 'Destinations', to: '/destinations', id: 'destinations' },
+  { label: 'How It Works', to: '/#how-it-works', id: 'how-it-works' },
+  { label: 'About Us', to: '/#about', id: 'about' },
 ]
 
-const sectionIds = links.map((link) => link.id)
+const sectionIds = ['home', 'experiences', 'destinations', 'how-it-works', 'about']
 
 export function Navbar({ onOpenAuth }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
-  const [active, setActive] = useState('home')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState('home')
   const reduceMotion = useReducedMotion()
+  const location = useLocation()
+  const menuRef = useRef<HTMLDivElement>(null)
+  const { user, profile, signOut, loading } = useAuth()
+  const { notify } = useToast()
 
-  const solid = scrolled || open
+  const isHome = location.pathname === '/'
+  const solid = scrolled || open || !isHome
+  const active = isHome
+    ? activeSection
+    : (links.find((link) => {
+        if (link.to.includes('#') || link.to === '/') return false
+        return location.pathname === link.to || location.pathname.startsWith(`${link.to}/`)
+      })?.id ?? null)
+
+  const displayName = profile?.full_name?.trim() || user?.email?.split('@')[0] || 'Traveller'
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -35,10 +63,12 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
   }, [])
 
   useEffect(() => {
+    if (!isHome) return
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) setActive(entry.target.id)
+          if (entry.isIntersecting) setActiveSection(entry.target.id)
         }
       },
       { rootMargin: '-42% 0px -52% 0px', threshold: 0 },
@@ -50,7 +80,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
     }
 
     return () => observer.disconnect()
-  }, [])
+  }, [isHome])
 
   useEffect(() => {
     if (!open) return
@@ -70,9 +100,40 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
     }
   }, [open])
 
+  useEffect(() => {
+    if (!menuOpen) return
+
+    const onPointerDown = (event: MouseEvent | TouchEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false)
+      }
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('touchstart', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('touchstart', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
+
   function handleAuth(mode: AuthMode) {
     setOpen(false)
     onOpenAuth(mode)
+  }
+
+  async function handleSignOut() {
+    setMenuOpen(false)
+    setOpen(false)
+    await signOut()
+    notify('Signed out.')
   }
 
   return (
@@ -84,23 +145,27 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
       }`}
     >
       <nav aria-label="Primary" className="container-x flex h-20 items-center justify-between gap-6">
-        <a
-          href="#home"
+        <Link
+          to="/"
           className="rounded-xl focus-visible:outline-offset-4"
           aria-label="TripMate Bangladesh — home"
-          onClick={() => setOpen(false)}
+          onClick={() => {
+            setOpen(false)
+            setMenuOpen(false)
+          }}
         >
           <Logo dark={solid} />
-        </a>
+        </Link>
 
         <div className="hidden items-center gap-7 lg:flex">
           {links.map((link) => {
             const isActive = active === link.id
             return (
-              <a
+              <Link
                 key={link.id}
-                href={link.href}
+                to={link.to}
                 aria-current={isActive ? 'page' : undefined}
+                onClick={() => setMenuOpen(false)}
                 className={`relative rounded-md py-2 text-[13.5px] font-semibold tracking-[-0.01em] transition-colors duration-200 ${
                   isActive
                     ? solid
@@ -118,32 +183,117 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                     isActive ? 'opacity-100' : 'opacity-0'
                   }`}
                 />
-              </a>
+              </Link>
             )
           })}
         </div>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <button
-            type="button"
-            onClick={() => onOpenAuth('login')}
-            className={`rounded-full px-3 py-2 text-[13.5px] font-semibold transition-colors ${
-              solid ? 'text-muted hover:text-ink' : 'text-cream/75 hover:text-cream'
-            }`}
-          >
-            Login
-          </button>
-          <button
-            type="button"
-            onClick={() => onOpenAuth('signup')}
-            className="btn btn-lime btn-sm group"
-          >
-            Sign Up
-            <ArrowUpRight
-              className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          {loading ? (
+            <div
+              className={`h-9 w-28 animate-pulse rounded-full ${solid ? 'bg-line/70' : 'bg-white/20'}`}
               aria-hidden="true"
             />
-          </button>
+          ) : user ? (
+            <div className="relative" ref={menuRef}>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((value) => !value)}
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
+                className={`flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 ring-1 transition ${
+                  solid
+                    ? 'bg-white text-ink ring-line hover:ring-forest/25'
+                    : 'bg-white/10 text-cream ring-white/20 hover:bg-white/15'
+                }`}
+              >
+                <UserAvatar profile={profile} email={user.email} />
+                <span className="max-w-[8.5rem] truncate text-[13px] font-bold">{displayName}</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    menuOpen ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              <AnimatePresence>
+                {menuOpen ? (
+                  <motion.div
+                    role="menu"
+                    initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                    transition={{
+                      duration: reduceMotion ? 0 : 0.18,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-line bg-white p-1.5 shadow-lift"
+                  >
+                    <div className="px-3 py-2">
+                      <p className="truncate text-[13px] font-bold text-ink">{displayName}</p>
+                      <p className="truncate text-[11px] text-muted">{user.email}</p>
+                    </div>
+                    <div className="my-1 h-px bg-line" />
+                    <NavMenuItem
+                      to="/dashboard"
+                      icon={LayoutDashboard}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      Dashboard
+                    </NavMenuItem>
+                    <NavMenuItem
+                      to="/saved-trips"
+                      icon={Bookmark}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      Saved trips
+                    </NavMenuItem>
+                    <NavMenuItem
+                      to="/profile"
+                      icon={UserRound}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      Profile
+                    </NavMenuItem>
+                    <div className="my-1 h-px bg-line" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleSignOut}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[12.5px] font-semibold text-clay transition hover:bg-clay/8"
+                    >
+                      <LogOut className="h-4 w-4" aria-hidden="true" />
+                      Log out
+                    </button>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+            </div>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => onOpenAuth('login')}
+                className={`rounded-full px-3 py-2 text-[13.5px] font-semibold transition-colors ${
+                  solid ? 'text-muted hover:text-ink' : 'text-cream/75 hover:text-cream'
+                }`}
+              >
+                Login
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenAuth('signup')}
+                className="btn btn-lime btn-sm group"
+              >
+                Sign Up
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </button>
+            </>
+          )}
         </div>
 
         <button
@@ -190,49 +340,103 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
               <div className="mx-auto max-w-lg">
                 <div className="flex flex-col">
                   {links.map((link, index) => (
-                    <motion.a
+                    <motion.div
                       key={link.id}
-                      href={link.href}
-                      onClick={() => setOpen(false)}
                       initial={reduceMotion ? false : { opacity: 0, x: -8 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{
                         duration: reduceMotion ? 0 : 0.25,
                         delay: reduceMotion ? 0 : index * 0.04,
                       }}
-                      className={`flex items-center justify-between border-b border-line/80 py-4 text-[17px] font-bold tracking-[-0.02em] ${
-                        active === link.id ? 'text-forest' : 'text-ink'
-                      }`}
                     >
-                      <span className="flex items-center gap-3">
-                        {active === link.id ? (
-                          <span className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/30" />
-                        ) : (
-                          <span className="h-1.5 w-1.5 rounded-full bg-line" />
-                        )}
-                        {link.label}
-                      </span>
-                      <ArrowUpRight className="h-4 w-4 text-muted" aria-hidden="true" />
-                    </motion.a>
+                      <Link
+                        to={link.to}
+                        onClick={() => setOpen(false)}
+                        className={`flex items-center justify-between border-b border-line/80 py-4 text-[17px] font-bold tracking-[-0.02em] ${
+                          active === link.id ? 'text-forest' : 'text-ink'
+                        }`}
+                      >
+                        <span className="flex items-center gap-3">
+                          {active === link.id ? (
+                            <span className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/30" />
+                          ) : (
+                            <span className="h-1.5 w-1.5 rounded-full bg-line" />
+                          )}
+                          {link.label}
+                        </span>
+                        <ArrowUpRight className="h-4 w-4 text-muted" aria-hidden="true" />
+                      </Link>
+                    </motion.div>
                   ))}
                 </div>
 
-                <div className="mt-6 grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => handleAuth('login')}
-                    className="btn btn-light w-full"
-                  >
-                    Login
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleAuth('signup')}
-                    className="btn btn-lime w-full"
-                  >
-                    Sign Up
-                  </button>
-                </div>
+                {loading ? (
+                  <div
+                    className="mt-6 h-11 animate-pulse rounded-full bg-line/70"
+                    aria-hidden="true"
+                  />
+                ) : user ? (
+                  <div className="mt-6 rounded-2xl border border-line bg-white p-4">
+                    <div className="flex items-center gap-3">
+                      <UserAvatar profile={profile} email={user.email} />
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-bold">{displayName}</p>
+                        <p className="truncate text-[11px] text-muted">{user.email}</p>
+                      </div>
+                    </div>
+                    <div className="mt-4 grid gap-2">
+                      <Link
+                        to="/dashboard"
+                        onClick={() => setOpen(false)}
+                        className="btn btn-light btn-sm justify-between"
+                      >
+                        Dashboard
+                        <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                      <Link
+                        to="/saved-trips"
+                        onClick={() => setOpen(false)}
+                        className="btn btn-light btn-sm justify-between"
+                      >
+                        Saved trips
+                        <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                      <Link
+                        to="/profile"
+                        onClick={() => setOpen(false)}
+                        className="btn btn-light btn-sm justify-between"
+                      >
+                        Profile
+                        <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={handleSignOut}
+                        className="btn btn-light btn-sm justify-between text-clay"
+                      >
+                        Log out
+                        <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-6 grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => handleAuth('login')}
+                      className="btn btn-light w-full"
+                    >
+                      Login
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleAuth('signup')}
+                      className="btn btn-lime w-full"
+                    >
+                      Sign Up
+                    </button>
+                  </div>
+                )}
 
                 <p className="mt-5 text-center text-[11px] font-medium tracking-wide text-muted">
                   Made for travellers across Bangladesh.
@@ -243,5 +447,53 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
         ) : null}
       </AnimatePresence>
     </header>
+  )
+}
+
+function UserAvatar({ profile, email }: { profile: Profile | null; email?: string }) {
+  if (profile?.avatar_url) {
+    return (
+      <img
+        src={profile.avatar_url}
+        alt=""
+        className="h-8 w-8 rounded-full object-cover ring-1 ring-line"
+        referrerPolicy="no-referrer"
+      />
+    )
+  }
+
+  const initial = (profile?.full_name?.trim().charAt(0) || email?.charAt(0) || 'T').toUpperCase()
+
+  return (
+    <span
+      aria-hidden="true"
+      className="grid h-8 w-8 place-items-center rounded-full bg-forest text-[12px] font-bold text-lime"
+    >
+      {initial}
+    </span>
+  )
+}
+
+function NavMenuItem({
+  to,
+  icon: Icon,
+  children,
+  onClick,
+}: {
+  to: string
+  icon: LucideIcon
+  children: string
+  onClick: () => void
+}) {
+  return (
+    <Link
+      to={to}
+      role="menuitem"
+      onClick={onClick}
+      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12.5px] font-semibold text-ink transition hover:bg-cream"
+    >
+      <Icon className="h-4 w-4 text-muted" aria-hidden="true" />
+      {children}
+    </Link>
   )
 }
