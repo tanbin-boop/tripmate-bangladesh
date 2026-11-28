@@ -11,4 +11,4 @@ Disallow: /login
 Disallow: /register
 
 # Update this domain after your first Cloudflare Pages deploy.
-Sitemap: https://tripmate-bangladesh.pages.dev/sitemap.xml
+Sitemap: https://tripmate-bangladesh.tanbin47-mcpsc.workers.dev/sitemap.xml

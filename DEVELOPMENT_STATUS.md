@@ -144,8 +144,8 @@ Tables: `profiles`, `destinations`, `trips`, `itinerary_items`,
 10. **Supabase free pauses after 7 days idle.** Run the keepalive workflow (add
     `SUPABASE_URL` and `SUPABASE_ANON_KEY` as GitHub secrets) or point a free
     UptimeRobot monitor at the Supabase REST endpoint.
-11. **Sitemap and robots use a placeholder domain** (`tripmate-bangladesh.pages.dev`).
-    Update both files, and `index.html` OG image URLs, after the real Workers URL exists.
+11. **Live URL:** `https://tripmate-bangladesh.tanbin47-mcpsc.workers.dev`.
+    Sitemap, robots, and OG image tags use this URL; update them if a custom domain is added.
 12. **No automated tests.** `npm test` does not exist yet.
 
 ---
