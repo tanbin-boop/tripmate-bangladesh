@@ -3,7 +3,7 @@
 Last updated: 2026-11-28
 Current phase: **Phase 7 — Deploy and share (app side complete; awaiting Cloudflare deploy)**
 Backend: **Supabase Free** (Postgres + Auth + Row Level Security)
-Frontend host target: **Cloudflare Pages Free**
+Frontend host target: **Cloudflare Workers (Static Assets) Free**
 
 This document is the single source of truth for what is built, what is scaffolded,
 what is missing, and what comes next.
@@ -22,7 +22,7 @@ what is missing, and what comes next.
 | Routing | react-router-dom 7 | Lazy-loaded non-home routes |
 | Backend | Supabase (Postgres, Auth) | Free plan |
 | Auth client | `@supabase/supabase-js` | Publishable key only |
-| Hosting | Cloudflare Pages (target) | `public/_redirects` added |
+| Hosting | Cloudflare Workers (Static Assets) | `wrangler.jsonc` SPA fallback |
 | Lint | oxlint | `npm run lint` |
 
 ---
@@ -37,7 +37,7 @@ what is missing, and what comes next.
 | 4 | Normal trip planner + results | **Complete** |
 | 5 | Budget planner + optimization engine | **Complete** |
 | 6 | Reliability: trip delete/duplicate, fallback, error boundary | **Complete** |
-| 7 | Deploy & share: Cloudflare Pages, uptime ping, SEO, sitemap, print/share | **App side complete; deploy pending** |
+| 7 | Deploy & share: Cloudflare, uptime ping, SEO, sitemap, print/share | **App side complete; deploy pending** |
 | 8 | Speed & quality: WebP images, bundle split, tests + CI, accessibility | Next |
 | 9 | Content & discovery: more destinations, durations, map, compare | Not started |
 | 10 | Accounts & polish: password reset, avatars, Bengali, analytics, PWA | Not started |
@@ -79,8 +79,8 @@ usable, shareable, and hard to break before adding larger features.
   native share sheet on mobile, or print a clean PDF-ready layout.
 - **SEO** — per-page titles, descriptions, canonical URLs, Open Graph and Twitter tags;
   `public/robots.txt` and `public/sitemap.xml` are included.
-- **Deploy config** — `public/_redirects` for SPA routing, `public/_headers` for security
-  and caching, and `.nvmrc` for Node 22 on Cloudflare Pages.
+- **Deploy config** — `wrangler.jsonc` for Workers static assets with SPA fallback,
+  `public/_headers` for security and caching, and `.nvmrc` for Node 22.
 - **Uptime ping** — `.github/workflows/keepalive.yml` pings Supabase daily so the free
   project does not pause after 7 days idle (needs two GitHub secrets).
 - **Saved trips** — real Supabase query with loading, error, and empty states, plus the
@@ -139,13 +139,13 @@ Tables: `profiles`, `destinations`, `trips`, `itinerary_items`,
 6. **Attractions and restaurants are sample data** in `src/data/destinationExtras.ts`; no venue tables yet.
 7. **Budget estimates use sample prices** and a Dhaka-weighted transport base; other origins use a 12% factor. Not live quotes.
 8. **Destination fallback has no database IDs.** If the seed is missing or Supabase is unreachable, the directory shows the built-in 8 destinations; saving is disabled until live data returns.
-9. **Cloudflare Pages env vars** must be set in the dashboard for production:
+9. **Cloudflare env vars** must be set in the dashboard for production:
    `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_SITE_URL`.
 10. **Supabase free pauses after 7 days idle.** Run the keepalive workflow (add
     `SUPABASE_URL` and `SUPABASE_ANON_KEY` as GitHub secrets) or point a free
     UptimeRobot monitor at the Supabase REST endpoint.
 11. **Sitemap and robots use a placeholder domain** (`tripmate-bangladesh.pages.dev`).
-    Update both files, and `index.html` OG image URLs, after the real Pages URL exists.
+    Update both files, and `index.html` OG image URLs, after the real Workers URL exists.
 12. **No automated tests.** `npm test` does not exist yet.
 
 ---
@@ -165,7 +165,7 @@ Environment (`.env.local`, git-ignored):
 ```bash
 VITE_SUPABASE_URL=https://your-project-ref.supabase.co
 VITE_SUPABASE_ANON_KEY=your-publishable-or-anon-key
-VITE_SITE_URL=https://your-project.pages.dev
+VITE_SITE_URL=https://your-worker.your-subdomain.workers.dev
 ```
 
 Never put the `service_role` / secret key in the frontend.
@@ -184,11 +184,11 @@ Never put the `service_role` / secret key in the frontend.
 ## 9. Decisions resolved
 
 - **Backend/database:** Supabase Free.
-- **Frontend host:** Cloudflare Pages Free.
+- **Frontend host:** Cloudflare Workers (Static Assets) Free.
 - **Email confirmation:** disabled for the demo.
 - **Maps:** deferred (Leaflet + OpenStreetMap is the planned free option).
-- **AI provider:** deferred to Phase 8.
-- **Deployment:** Cloudflare Pages Free, via the GitHub integration.
+- **AI provider:** deferred to Phase 11.
+- **Deployment:** Cloudflare Workers (Static Assets), via the GitHub integration.
 - **Uptime:** daily GitHub Action plus optional UptimeRobot monitor.
 
 ---
@@ -196,12 +196,14 @@ Never put the `service_role` / secret key in the frontend.
 ## 10. Deploy checklist
 
 1. Push the repository to GitHub.
-2. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
-3. Build command `npm run build`; output directory `dist`; Node 22 (`.nvmrc`).
+2. Cloudflare dashboard → **Workers & Pages** → **Create** → **Workers** →
+   **Connect to Git** (or import the existing Worker project).
+3. Build command `npm run build`; deploy command `npx wrangler deploy`; Node 22 (`.nvmrc`).
+   `wrangler.jsonc` points static assets at `dist` and enables SPA fallback.
 4. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_SITE_URL` env vars.
-5. Deploy, then add the Pages URL to Supabase **Authentication → URL Configuration**.
+5. Deploy, then add the live Workers URL to Supabase **Authentication → URL Configuration**.
 6. Replace the placeholder domain in `public/robots.txt`, `public/sitemap.xml`, and the
-   `index.html` OG image URLs.
+   `index.html` OG image URLs, then redeploy.
 7. Add GitHub secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY`, then run the keepalive
    workflow once.
 8. Verify: register, save a trip, print/share it, open a deep link, and check
