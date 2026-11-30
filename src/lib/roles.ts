@@ -20,6 +20,10 @@ export function hasRole(roles: readonly AppRole[], role: AppRole) {
   return roles.includes(role)
 }
 
+export function hasPortalAccess(roles: readonly AppRole[], portal: AppRole) {
+  return hasRole(roles, portal) || (portal === 'guide' && hasRole(roles, 'admin'))
+}
+
 export function roleLabel(role: AppRole) {
   if (role === 'guide') return 'Guide'
   if (role === 'admin') return 'Admin'

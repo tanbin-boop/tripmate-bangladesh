@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/auth'
 import type { AppRole } from '../lib/roles'
-import { hasRole } from '../lib/roles'
+import { hasPortalAccess } from '../lib/roles'
 
 export function PortalLoading({ label = 'Checking your access' }: { label?: string }) {
   return (
@@ -36,7 +36,7 @@ export function RequireRole({ role, loginPath, children }: RequireRoleProps) {
     return <Navigate to={loginPath} replace state={{ from: location }} />
   }
 
-  if (!hasRole(roles, role)) {
+  if (!hasPortalAccess(roles, role)) {
     return <Navigate to={loginPath} replace state={{ from: location, denied: true }} />
   }
 

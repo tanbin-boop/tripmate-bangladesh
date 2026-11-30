@@ -24,7 +24,7 @@ what is missing, and what comes next.
 | Auth client | `@supabase/supabase-js` | Publishable key only |
 | Hosting | Cloudflare Workers (Static Assets) | `wrangler.jsonc` SPA fallback |
 | Lint | oxlint | `npm run lint` |
-| Tests | Vitest | `npm test`; 16 unit tests |
+| Tests | Vitest | `npm test`; 17 unit tests |
 
 ---
 
@@ -107,7 +107,8 @@ the marketplace never dead-ends.
   `admin`; guide profiles, services, service areas, verification documents, availability,
   bookings, reviews, notifications, reports, and immutable admin audit logs.
 - **Role-aware auth** — `AuthProvider` loads database roles; guide/admin logins reject
-  accounts without the required role; traveller login is unchanged.
+  accounts without the required role; traveller login is unchanged. Administrators can
+  enter the guide portal, but guides cannot enter the admin portal.
 - **Portal shells** — `/guide` and `/admin` are outside the public layout, use their own
   sidebar shells, and are protected by `RequireRole` on the client plus RLS in the database.
   Role-aware links appear in the account menu only for authorised users.
@@ -203,9 +204,9 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
     matching JPG for maximum platform compatibility.
 13. **Admin account is manual.** Create the admin auth user in Supabase Dashboard, then run
     `supabase/admin_setup.sql`. Admin self-registration is intentionally impossible.
-14. **Portal entry points are role-aware.** The account menu shows Guide portal and Admin
-    portal only when `user_roles` grants that role; direct URLs also work at
-    `/guide/login` and `/admin/login`.
+14. **Portal entry points are role-aware.** The account menu shows Guide portal for guides
+    and admins, and Admin portal for admins; direct URLs also work at `/guide/login` and
+    `/admin/login`.
 15. **Roles load from `user_roles` after login.** If the guide/admin SQL has not been run,
     the portals will deny access even for an existing account.
 

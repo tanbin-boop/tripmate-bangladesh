@@ -4,7 +4,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/auth'
 import { usePageMeta } from '../../hooks/usePageMeta'
 import type { AppRole } from '../../lib/roles'
-import { hasRole } from '../../lib/roles'
+import { hasPortalAccess } from '../../lib/roles'
 import { PortalLoading } from '../RequireRole'
 import { useToast } from '../ui/toast'
 import { AuthPageShell } from './AuthPageShell'
@@ -46,7 +46,7 @@ export function RoleLoginPage({
     return <PortalLoading label="Checking your account" />
   }
 
-  if (user && hasRole(roles, role)) {
+  if (user && hasPortalAccess(roles, role)) {
     return <Navigate to={redirectTo} replace />
   }
 

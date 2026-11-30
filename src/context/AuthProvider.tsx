@@ -5,7 +5,7 @@ import { AuthContext } from './auth'
 import type { AuthResult, Profile, ProfileInput, SignUpResult } from './auth'
 import { authErrorMessage } from '../lib/auth-errors'
 import type { AppRole } from '../lib/roles'
-import { hasRole, toAppRoles } from '../lib/roles'
+import { hasPortalAccess, toAppRoles } from '../lib/roles'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -160,7 +160,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const nextRoles = toAppRoles(roleRows)
 
-      if (!hasRole(nextRoles, requiredRole)) {
+      if (!hasPortalAccess(nextRoles, requiredRole)) {
         await supabase.auth.signOut()
         return {
           error:

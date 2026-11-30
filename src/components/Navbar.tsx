@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/auth'
 import type { Profile } from '../context/auth'
-import { hasRole } from '../lib/roles'
+import { hasPortalAccess } from '../lib/roles'
 import { Logo } from './ui/Logo'
 import { useToast } from './ui/toast'
 
@@ -259,7 +259,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                     >
                       Profile
                     </NavMenuItem>
-                    {hasRole(roles, 'guide') ? (
+                    {hasPortalAccess(roles, 'guide') ? (
                       <NavMenuItem
                         to="/guide"
                         icon={BadgeCheck}
@@ -268,7 +268,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                         Guide portal
                       </NavMenuItem>
                     ) : null}
-                    {hasRole(roles, 'admin') ? (
+                    {hasPortalAccess(roles, 'admin') ? (
                       <NavMenuItem
                         to="/admin"
                         icon={ShieldCheck}
@@ -430,7 +430,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                         Profile
                         <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
-                      {hasRole(roles, 'guide') ? (
+                      {hasPortalAccess(roles, 'guide') ? (
                         <Link
                           to="/guide"
                           onClick={() => setOpen(false)}
@@ -440,7 +440,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                           <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       ) : null}
-                      {hasRole(roles, 'admin') ? (
+                      {hasPortalAccess(roles, 'admin') ? (
                         <Link
                           to="/admin"
                           onClick={() => setOpen(false)}

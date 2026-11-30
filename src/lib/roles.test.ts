@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hasRole, isAppRole, roleLabel, toAppRoles } from './roles'
+import { hasPortalAccess, hasRole, isAppRole, roleLabel, toAppRoles } from './roles'
 
 describe('roles', () => {
   it('accepts known roles only', () => {
@@ -29,6 +29,13 @@ describe('roles', () => {
   it('checks membership', () => {
     expect(hasRole(['traveler', 'admin'], 'admin')).toBe(true)
     expect(hasRole(['traveler'], 'guide')).toBe(false)
+  })
+
+  it('lets admins open the guide portal but not the reverse', () => {
+    expect(hasPortalAccess(['admin'], 'guide')).toBe(true)
+    expect(hasPortalAccess(['traveler', 'admin'], 'guide')).toBe(true)
+    expect(hasPortalAccess(['guide'], 'admin')).toBe(false)
+    expect(hasPortalAccess(['guide'], 'guide')).toBe(true)
   })
 
   it('labels roles for the UI', () => {
