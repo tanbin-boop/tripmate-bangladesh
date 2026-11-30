@@ -119,7 +119,7 @@ export function HeroSection({ onSelectDestination }: HeroSectionProps) {
               className="h-full w-full"
             >
               <Photo
-                src="/images/hero-coxs.jpg"
+                src="/images/hero-coxs.webp"
                 alt="Aerial view of the long coastline at Cox's Bazar, where the forest meets the Bay of Bengal"
                 className="h-full w-full object-cover object-center saturate-[1.04]"
                 loading="eager"
@@ -155,7 +155,7 @@ export function HeroSection({ onSelectDestination }: HeroSectionProps) {
             aria-label="Plan a trip to Cox's Bazar"
           >
             <Photo
-              src="/images/coxs-thumb.jpg"
+              src="/images/coxs-thumb.webp"
               alt=""
               className="h-12 w-12 shrink-0 rounded-xl object-cover sm:h-14 sm:w-14"
               width={240}

@@ -275,7 +275,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
               </div>
             </div>
             {errors.destination ? (
-              <p id="destination-error" className="mt-1.5 text-[11px] font-medium text-clay">
+              <p id="destination-error" role="alert" className="mt-1.5 text-[11px] font-medium text-clay">
                 {errors.destination}
               </p>
             ) : null}
@@ -309,7 +309,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
               </div>
             </div>
             {errors.departure ? (
-              <p id="departure-error" className="mt-1.5 text-[11px] font-medium text-clay">
+              <p id="departure-error" role="alert" className="mt-1.5 text-[11px] font-medium text-clay">
                 {errors.departure}
               </p>
             ) : null}
@@ -339,7 +339,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
               </div>
             </div>
             {errors.returnDate ? (
-              <p id="return-error" className="mt-1.5 text-[11px] font-medium text-clay">
+              <p id="return-error" role="alert" className="mt-1.5 text-[11px] font-medium text-clay">
                 {errors.returnDate}
               </p>
             ) : null}

@@ -35,7 +35,7 @@ export function DestinationDetails() {
     title: destination ? `${destination.name} — ${destination.location}` : 'Destination',
     description: destination?.description,
     path: `/destinations/${slug ?? ''}`,
-    image: destination?.image,
+    image: destination?.image.replace(/\.webp$/, '.jpg'),
   })
 
   const related = useMemo(() => {

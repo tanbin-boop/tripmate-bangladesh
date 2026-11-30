@@ -1,7 +1,7 @@
 # TripMate Bangladesh — Development Status
 
 Last updated: 2026-11-28
-Current phase: **Phase 7 — Deploy and share (app side complete; awaiting Cloudflare deploy)**
+Current phase: **Phase 8 — Speed and quality (complete; deploy pending)**
 Backend: **Supabase Free** (Postgres + Auth + Row Level Security)
 Frontend host target: **Cloudflare Workers (Static Assets) Free**
 
@@ -24,6 +24,7 @@ what is missing, and what comes next.
 | Auth client | `@supabase/supabase-js` | Publishable key only |
 | Hosting | Cloudflare Workers (Static Assets) | `wrangler.jsonc` SPA fallback |
 | Lint | oxlint | `npm run lint` |
+| Tests | Vitest | `npm test`; 11 unit tests |
 
 ---
 
@@ -37,9 +38,9 @@ what is missing, and what comes next.
 | 4 | Normal trip planner + results | **Complete** |
 | 5 | Budget planner + optimization engine | **Complete** |
 | 6 | Reliability: trip delete/duplicate, fallback, error boundary | **Complete** |
-| 7 | Deploy & share: Cloudflare, uptime ping, SEO, sitemap, print/share | **App side complete; deploy pending** |
-| 8 | Speed & quality: WebP images, bundle split, tests + CI, accessibility | Next |
-| 9 | Content & discovery: more destinations, durations, map, compare | Not started |
+| 7 | Deploy & share: Cloudflare, uptime ping, SEO, sitemap, print/share | **Complete** |
+| 8 | Speed & quality: WebP images, bundle split, tests + CI, accessibility | **Complete; deploy pending** |
+| 9 | Content & discovery: more destinations, durations, map, compare | Next |
 | 10 | Accounts & polish: password reset, avatars, Bengali, analytics, PWA | Not started |
 | 11 | Itinerary editor, AI assistant, admin panel | Deferred |
 
@@ -86,7 +87,13 @@ usable, shareable, and hard to break before adding larger features.
 - **Saved trips** — real Supabase query with loading, error, and empty states, plus the
   saved-destinations section; saved trips link to their detail page.
 - **Database** — 6 tables, indexes, RLS policies, profile trigger, 8 seeded destinations.
-- **Quality gates** — `npm run lint` clean; `npm run build` passes.
+- **Performance** — UI images converted to WebP (roughly 57% smaller), route-level lazy
+  loading, and vendor chunks for React, Supabase, Framer Motion, and icons.
+- **Quality** — Vitest unit tests for budget estimates, suggestions, and auth errors; a
+  GitHub Actions CI workflow runs lint, test, and build on every push and pull request.
+- **Accessibility** — skip-to-content link, labelled forms and icon buttons, focus-visible
+  rings, `role="alert"` form errors, and reduced-motion support.
+- **Quality gates** — `npm run lint`, `npm test`, and `npm run build` all pass.
 
 ### One-time setup still required
 
@@ -125,7 +132,6 @@ Tables: `profiles`, `destinations`, `trips`, `itinerary_items`,
 - AI assistant and admin UI (Phase 11, deferred).
 - Password-reset UI (needs custom SMTP; built-in email is limited).
 - Avatar uploads (URL field only; Supabase Storage comes later).
-- Automated tests (Phase 8).
 
 ---
 
@@ -133,7 +139,8 @@ Tables: `profiles`, `destinations`, `trips`, `itinerary_items`,
 
 1. **One-time SQL step.** Auth works without it, but profiles, destinations, and trips need the schema.
 2. **Email confirmation is disabled** for the demo. Password-reset emails need SMTP.
-3. **Main bundle ~736 kB** (Supabase + Framer Motion + homepage). Not an error; split in Phase 10.
+3. **Initial JS is split into vendor chunks.** The entry is ~118 kB; React (~258 kB),
+   Supabase (~218 kB), and Framer Motion (~143 kB) load as separate cached chunks.
 4. **Avatar is a URL field**; no file upload yet.
 5. **Trips can be deleted, but not edited or rescheduled yet.** Duplicate saves open the existing trip.
 6. **Attractions and restaurants are sample data** in `src/data/destinationExtras.ts`; no venue tables yet.
@@ -146,7 +153,8 @@ Tables: `profiles`, `destinations`, `trips`, `itinerary_items`,
     UptimeRobot monitor at the Supabase REST endpoint.
 11. **Live URL:** `https://tripmate-bangladesh.tanbin47-mcpsc.workers.dev`.
     Sitemap, robots, and OG image tags use this URL; update them if a custom domain is added.
-12. **No automated tests.** `npm test` does not exist yet.
+12. **Social preview images use JPG.** UI images are WebP; destination OG tags point at the
+    matching JPG for maximum platform compatibility.
 
 ---
 
@@ -156,6 +164,7 @@ Tables: `profiles`, `destinations`, `trips`, `itinerary_items`,
 npm install
 npm run dev      # http://localhost:5173
 npm run lint
+npm test
 npm run build
 npm run preview
 ```
@@ -202,8 +211,8 @@ Never put the `service_role` / secret key in the frontend.
    `wrangler.jsonc` points static assets at `dist` and enables SPA fallback.
 4. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_SITE_URL` env vars.
 5. Deploy, then add the live Workers URL to Supabase **Authentication → URL Configuration**.
-6. Replace the placeholder domain in `public/robots.txt`, `public/sitemap.xml`, and the
-   `index.html` OG image URLs, then redeploy.
+6. The live Workers URL is already used in `public/robots.txt`, `public/sitemap.xml`, and
+   the `index.html` OG image tags. Update them if a custom domain is added.
 7. Add GitHub secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY`, then run the keepalive
    workflow once.
 8. Verify: register, save a trip, print/share it, open a deep link, and check
@@ -211,5 +220,5 @@ Never put the `service_role` / secret key in the frontend.
 
 ## 11. Next step
 
-**Phase 8:** speed and quality — WebP images, bundle splitting, automated tests + CI, and
-an accessibility pass. Phase 7 is complete once the Cloudflare deploy is live.
+**Phase 9:** content and discovery — more destinations, trip-duration guidance, a free map,
+and a compare view. Phase 8 is complete once these changes are deployed and CI is green.

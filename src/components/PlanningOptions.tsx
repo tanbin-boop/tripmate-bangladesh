@@ -40,7 +40,7 @@ export function PlanningOptions() {
             <article className="group flex h-full flex-col overflow-hidden rounded-[2rem] border border-line bg-white p-2.5 shadow-card transition duration-500 hover:-translate-y-1 hover:shadow-lift">
               <div className="relative overflow-hidden rounded-[1.55rem] bg-pine">
                 <Photo
-                  src="/images/tanguar.jpg"
+                  src="/images/tanguar.webp"
                   alt="A traditional houseboat on the calm water of Tanguar Haor, Bangladesh"
                   className="h-52 w-full object-cover transition duration-700 ease-out group-hover:scale-[1.035] sm:h-60"
                   width={1200}
@@ -100,7 +100,7 @@ export function PlanningOptions() {
               />
               <div className="relative overflow-hidden rounded-[1.55rem] bg-pine">
                 <Photo
-                  src="/images/friends.jpg"
+                  src="/images/friends.webp"
                   alt="A group of friends with backpacks laughing together on a mountain trip"
                   className="h-52 w-full object-cover transition duration-700 ease-out group-hover:scale-[1.035] sm:h-60"
                   width={1200}

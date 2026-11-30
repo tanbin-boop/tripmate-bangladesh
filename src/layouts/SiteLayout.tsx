@@ -32,9 +32,15 @@ export function SiteLayout() {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-cream">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[110] focus:rounded-full focus:bg-forest focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-cream"
+      >
+        Skip to content
+      </a>
       <RouteScroll />
       <Navbar onOpenAuth={openAuth} />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Suspense
           fallback={
             <div className="flex min-h-[60vh] items-center justify-center bg-cream pt-20">

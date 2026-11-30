@@ -105,7 +105,7 @@ export function BudgetPlanner() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <Photo
-                    src="/images/coxs-thumb.jpg"
+                    src="/images/coxs-thumb.webp"
                     alt=""
                     className="h-12 w-12 rounded-xl object-cover ring-1 ring-line"
                     width={240}

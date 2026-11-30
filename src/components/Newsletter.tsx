@@ -35,7 +35,7 @@ export function Newsletter() {
         <Reveal>
           <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-forest-deep text-cream sm:rounded-[2.25rem]">
             <Photo
-              src="/images/cta-coast.jpg"
+              src="/images/cta-coast.webp"
               alt="A quiet stretch of coastline in Bangladesh at golden hour"
               className="absolute inset-0 -z-20 h-full w-full object-cover"
               width={1600}
