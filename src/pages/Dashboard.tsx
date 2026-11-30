@@ -12,12 +12,13 @@ import { Link } from 'react-router-dom'
 import { Reveal } from '../components/ui/Reveal'
 import { useAuth } from '../context/auth'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { roleLabel } from '../lib/roles'
 import { supabase } from '../lib/supabase'
 
 export function Dashboard() {
   usePageMeta({ title: 'Dashboard', noindex: true })
 
-  const { user, profile } = useAuth()
+  const { user, profile, roles } = useAuth()
   const [counts, setCounts] = useState({ trips: 0, saved: 0 })
 
   useEffect(() => {
@@ -182,7 +183,9 @@ export function Dashboard() {
               </div>
               <div className="flex items-center justify-between gap-3">
                 <span className="text-cream/55">Role</span>
-                <span className="font-bold capitalize">{profile?.role ?? 'user'}</span>
+                <span className="font-bold">
+                  {roles.length ? roles.map(roleLabel).join(' · ') : 'Traveller'}
+                </span>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <span className="text-cream/55">Member since</span>

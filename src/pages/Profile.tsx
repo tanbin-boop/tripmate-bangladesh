@@ -16,13 +16,14 @@ import { useToast } from '../components/ui/toast'
 import { useAuth } from '../context/auth'
 import type { AuthResult, Profile as ProfileRecord, ProfileInput } from '../context/auth'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { roleLabel } from '../lib/roles'
 
 type Notify = (message: string) => void
 
 export function Profile() {
   usePageMeta({ title: 'Your profile', noindex: true })
 
-  const { user, profile, updateProfile, changePassword, signOut } = useAuth()
+  const { user, profile, roles, updateProfile, changePassword, signOut } = useAuth()
   const { notify } = useToast()
 
   const displayName = profile?.full_name?.trim() || user?.email?.split('@')[0] || 'Traveller'
@@ -100,7 +101,9 @@ export function Profile() {
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   Role
                 </dt>
-                <dd className="font-semibold text-ink capitalize">{profile?.role ?? 'user'}</dd>
+                <dd className="font-semibold text-ink">
+                  {roles.length ? roles.map(roleLabel).join(' · ') : 'Traveller'}
+                </dd>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <dt className="flex items-center gap-2 text-muted">

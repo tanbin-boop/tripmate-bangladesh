@@ -8,6 +8,7 @@ type AuthPageShellProps = {
   description: string
   benefits: string[]
   children: ReactNode
+  footnote?: string
 }
 
 export function AuthPageShell({
@@ -16,6 +17,7 @@ export function AuthPageShell({
   description,
   benefits,
   children,
+  footnote = 'Free to use. No card required.',
 }: AuthPageShellProps) {
   return (
     <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
@@ -64,7 +66,7 @@ export function AuthPageShell({
               </ul>
 
               <p className="mt-auto pt-10 text-[11px] font-medium tracking-wide text-cream/45">
-                Free to use. No card required.
+                {footnote}
               </p>
             </div>
           </div>

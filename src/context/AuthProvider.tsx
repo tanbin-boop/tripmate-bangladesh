@@ -4,13 +4,17 @@ import type { Session, User } from '@supabase/supabase-js'
 import { AuthContext } from './auth'
 import type { AuthResult, Profile, ProfileInput, SignUpResult } from './auth'
 import { authErrorMessage } from '../lib/auth-errors'
+import type { AppRole } from '../lib/roles'
+import { hasRole, toAppRoles } from '../lib/roles'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [user, setUser] = useState<User | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
+  const [roles, setRoles] = useState<AppRole[]>([])
   const [loading, setLoading] = useState(isSupabaseConfigured)
+  const [rolesLoading, setRolesLoading] = useState(isSupabaseConfigured)
 
   const loadProfile = useCallback(async (nextUser: User) => {
     if (!isSupabaseConfigured) return
@@ -48,33 +52,67 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfile(created as Profile)
   }, [])
 
+  const loadRoles = useCallback(async (nextUser: User) => {
+    if (!isSupabaseConfigured) return
+
+    setRolesLoading(true)
+
+    try {
+      const { data, error } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', nextUser.id)
+
+      if (error) {
+        setRoles([])
+        return
+      }
+
+      setRoles(toAppRoles(data))
+    } finally {
+      setRolesLoading(false)
+    }
+  }, [])
+
   useEffect(() => {
     if (!isSupabaseConfigured) return
 
     let active = true
 
-    supabase.auth
-      .getSession()
-      .then(({ data }) => {
+    void (async () => {
+      try {
+        const { data } = await supabase.auth.getSession()
         if (!active) return
+
         setSession(data.session)
         setUser(data.session?.user ?? null)
-        if (data.session?.user) void loadProfile(data.session.user)
-        setLoading(false)
-      })
-      .catch(() => {
+
+        if (data.session?.user) {
+          await Promise.all([loadProfile(data.session.user), loadRoles(data.session.user)])
+        } else {
+          setRoles([])
+          setRolesLoading(false)
+        }
+      } catch {
+        if (active) setRolesLoading(false)
+      } finally {
         if (active) setLoading(false)
-      })
+      }
+    })()
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession)
       setUser(nextSession?.user ?? null)
+
       if (nextSession?.user) {
         void loadProfile(nextSession.user)
+        void loadRoles(nextSession.user)
       } else {
         setProfile(null)
+        setRoles([])
+        setRolesLoading(false)
       }
     })
 
@@ -82,7 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false
       subscription.unsubscribe()
     }
-  }, [loadProfile])
+  }, [loadProfile, loadRoles])
 
   const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
     if (!isSupabaseConfigured) {
@@ -92,6 +130,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     return { error: error ? authErrorMessage(error.message) : null }
   }, [])
+
+  const signInWithRole = useCallback(
+    async (email: string, password: string, requiredRole: AppRole): Promise<AuthResult> => {
+      if (!isSupabaseConfigured) {
+        return { error: 'Authentication is not configured yet.' }
+      }
+
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+
+      if (error) {
+        return { error: authErrorMessage(error.message) }
+      }
+
+      if (!data.user) {
+        await supabase.auth.signOut()
+        return { error: 'Could not sign you in. Please try again.' }
+      }
+
+      const { data: roleRows, error: rolesError } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', data.user.id)
+
+      if (rolesError) {
+        await supabase.auth.signOut()
+        return { error: 'Could not verify your access. Please try again.' }
+      }
+
+      const nextRoles = toAppRoles(roleRows)
+
+      if (!hasRole(nextRoles, requiredRole)) {
+        await supabase.auth.signOut()
+        return {
+          error:
+            requiredRole === 'admin'
+              ? 'This account does not have administrator access.'
+              : 'This account does not have guide access. Contact TripMate if this is a mistake.',
+        }
+      }
+
+      setRoles(nextRoles)
+      setRolesLoading(false)
+      return { error: null }
+    },
+    [],
+  )
 
   const signUp = useCallback(
     async (input: {
@@ -122,6 +206,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!isSupabaseConfigured) return
     await supabase.auth.signOut()
     setProfile(null)
+    setRoles([])
+    setRolesLoading(false)
   }, [])
 
   const updateProfile = useCallback(
@@ -156,17 +242,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const refreshProfile = useCallback(async () => {
-    if (user) await loadProfile(user)
-  }, [user, loadProfile])
+    if (!user) return
+    await Promise.all([loadProfile(user), loadRoles(user)])
+  }, [user, loadProfile, loadRoles])
 
   const value = useMemo(
     () => ({
       session,
       user,
       profile,
+      roles,
       loading,
+      rolesLoading,
       configured: isSupabaseConfigured,
       signIn,
+      signInWithRole,
       signUp,
       signOut,
       updateProfile,
@@ -177,8 +267,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       user,
       profile,
+      roles,
       loading,
+      rolesLoading,
       signIn,
+      signInWithRole,
       signUp,
       signOut,
       updateProfile,

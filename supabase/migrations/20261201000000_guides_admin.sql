@@ -1,0 +1,881 @@
+-- TripMate Bangladesh — Guide marketplace and administrator foundation
+-- Run this once in Supabase SQL Editor after supabase/setup.sql.
+-- It is idempotent and safe to re-run.
+
+begin;
+
+-- ---------------------------------------------------------------------------
+-- Extensions
+-- ---------------------------------------------------------------------------
+create extension if not exists pgcrypto;
+create extension if not exists btree_gist;
+
+-- ---------------------------------------------------------------------------
+-- Profiles, roles and account status
+-- ---------------------------------------------------------------------------
+alter table public.profiles
+  add column if not exists account_status text not null default 'active';
+
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles
+  add constraint profiles_role_check check (role in ('user', 'guide', 'admin'));
+
+alter table public.profiles drop constraint if exists profiles_account_status_check;
+alter table public.profiles
+  add constraint profiles_account_status_check
+  check (account_status in ('active', 'suspended', 'deactivated'));
+
+create table if not exists public.user_roles (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  role text not null check (role in ('traveler', 'guide', 'admin')),
+  created_at timestamptz not null default now(),
+  primary key (user_id, role)
+);
+
+create index if not exists user_roles_role_idx on public.user_roles (role);
+
+insert into public.user_roles (user_id, role)
+select
+  id,
+  case
+    when role = 'admin' then 'admin'
+    when role = 'guide' then 'guide'
+    else 'traveler'
+  end
+from public.profiles
+on conflict do nothing;
+
+-- ---------------------------------------------------------------------------
+-- Helper functions
+-- ---------------------------------------------------------------------------
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.user_roles
+    where user_id = auth.uid() and role = 'admin'
+  );
+$$;
+
+create or replace function public.has_role(required_role text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.user_roles
+    where user_id = auth.uid() and role = required_role
+  );
+$$;
+
+create or replace function public.is_active_user()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and account_status = 'active'
+  );
+$$;
+
+create or replace function public.is_active_account(target uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = target and account_status = 'active'
+  );
+$$;
+
+create or replace function public.log_admin_action(
+  action text,
+  resource_type text,
+  resource_id text default null,
+  before_value jsonb default null,
+  after_value jsonb default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'not authorized';
+  end if;
+
+  insert into public.admin_audit_logs
+    (admin_id, action, resource_type, resource_id, before_value, after_value)
+  values
+    (auth.uid(), action, resource_type, resource_id, before_value, after_value);
+end;
+$$;
+
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, full_name)
+  values (new.id, coalesce(new.raw_user_meta_data ->> 'full_name', ''))
+  on conflict (id) do nothing;
+
+  insert into public.user_roles (user_id, role)
+  values (new.id, 'traveler')
+  on conflict do nothing;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+create or replace function public.protect_profile_columns()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is not null and not public.is_admin() then
+    new.role := old.role;
+    new.account_status := old.account_status;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists profiles_protect_columns on public.profiles;
+create trigger profiles_protect_columns
+  before update on public.profiles
+  for each row execute function public.protect_profile_columns();
+
+-- ---------------------------------------------------------------------------
+-- Guide tables
+-- ---------------------------------------------------------------------------
+create table if not exists public.guide_profiles (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null unique references auth.users(id) on delete cascade,
+  display_name text not null,
+  full_name text not null,
+  phone text,
+  bio text,
+  base_location text,
+  languages text[] not null default '{}',
+  specialties text[] not null default '{}',
+  years_experience integer not null default 0 check (years_experience >= 0),
+  qualifications text,
+  profile_photo_url text,
+  cover_photo_url text,
+  verification_status text not null default 'pending'
+    check (verification_status in ('pending', 'under_review', 'approved', 'rejected', 'suspended')),
+  verification_notes text,
+  verified_at timestamptz,
+  verified_by uuid references auth.users(id) on delete set null,
+  is_active boolean not null default true,
+  is_hidden boolean not null default false,
+  profile_views integer not null default 0 check (profile_views >= 0),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create or replace function public.is_public_guide(target uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.guide_profiles g
+    join public.profiles p on p.id = g.user_id
+    where g.id = target
+      and g.verification_status = 'approved'
+      and g.is_active
+      and not g.is_hidden
+      and p.account_status = 'active'
+  );
+$$;
+
+create or replace function public.owns_guide(target uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.guide_profiles
+    where id = target and user_id = auth.uid()
+  );
+$$;
+
+create table if not exists public.guide_service_areas (
+  guide_id uuid not null references public.guide_profiles(id) on delete cascade,
+  destination_slug text not null references public.destinations(slug)
+    on update cascade on delete cascade,
+  primary key (guide_id, destination_slug)
+);
+
+create table if not exists public.guide_services (
+  id uuid primary key default gen_random_uuid(),
+  guide_id uuid not null references public.guide_profiles(id) on delete cascade,
+  title text not null,
+  description text,
+  pricing_type text not null
+    check (pricing_type in ('hourly', 'half_day', 'full_day', 'per_person', 'custom')),
+  price_bdt integer not null check (price_bdt >= 0),
+  duration_hours numeric(5, 2) check (duration_hours is null or duration_hours > 0),
+  min_people integer not null default 1 check (min_people > 0),
+  max_people integer not null default 1 check (max_people >= min_people),
+  included text[] not null default '{}',
+  excluded text[] not null default '{}',
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.guide_verification_documents (
+  id uuid primary key default gen_random_uuid(),
+  guide_id uuid not null references public.guide_profiles(id) on delete cascade,
+  document_type text not null
+    check (document_type in ('national_id', 'passport', 'driving_license', 'other')),
+  storage_path text not null,
+  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  notes text,
+  uploaded_at timestamptz not null default now(),
+  reviewed_at timestamptz,
+  reviewed_by uuid references auth.users(id) on delete set null
+);
+
+create table if not exists public.guide_availability (
+  id uuid primary key default gen_random_uuid(),
+  guide_id uuid not null references public.guide_profiles(id) on delete cascade,
+  date date not null,
+  status text not null default 'available' check (status in ('available', 'unavailable')),
+  note text,
+  created_at timestamptz not null default now(),
+  unique (guide_id, date)
+);
+
+create table if not exists public.guide_bookings (
+  id uuid primary key default gen_random_uuid(),
+  traveler_id uuid not null references auth.users(id) on delete cascade,
+  guide_id uuid not null references public.guide_profiles(id) on delete restrict,
+  service_id uuid references public.guide_services(id) on delete set null,
+  destination_slug text references public.destinations(slug) on delete set null,
+  start_date date not null,
+  end_date date not null,
+  start_time time,
+  travellers integer not null default 1 check (travellers > 0),
+  agreed_price_bdt integer not null check (agreed_price_bdt >= 0),
+  conditions text,
+  status text not null default 'pending'
+    check (status in ('pending', 'accepted', 'rejected', 'confirmed', 'completed', 'cancelled')),
+  guide_response text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (end_date >= start_date)
+);
+
+alter table public.guide_bookings drop constraint if exists guide_bookings_no_overlap;
+alter table public.guide_bookings
+  add constraint guide_bookings_no_overlap
+  exclude using gist (
+    guide_id with =,
+    daterange(start_date, end_date, '[]') with &&
+  ) where (status in ('accepted', 'confirmed'));
+
+create table if not exists public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  booking_id uuid not null unique references public.guide_bookings(id) on delete cascade,
+  guide_id uuid not null references public.guide_profiles(id) on delete cascade,
+  traveler_id uuid not null references auth.users(id) on delete cascade,
+  rating integer not null check (rating between 1 and 5),
+  comment text,
+  status text not null default 'published' check (status in ('published', 'hidden', 'removed')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  type text not null check (type in ('booking_request', 'booking_update', 'verification', 'system')),
+  title text not null,
+  body text,
+  link text,
+  read_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.reports (
+  id uuid primary key default gen_random_uuid(),
+  reporter_id uuid not null references auth.users(id) on delete cascade,
+  target_type text not null check (target_type in ('user', 'guide', 'booking', 'review', 'listing')),
+  target_id text not null,
+  reason text not null,
+  details text,
+  status text not null default 'open' check (status in ('open', 'reviewing', 'resolved', 'dismissed')),
+  resolution_notes text,
+  resolved_by uuid references auth.users(id) on delete set null,
+  resolved_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.admin_audit_logs (
+  id uuid primary key default gen_random_uuid(),
+  admin_id uuid references auth.users(id) on delete set null,
+  action text not null,
+  resource_type text not null,
+  resource_id text,
+  before_value jsonb,
+  after_value jsonb,
+  created_at timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------------------
+-- Indexes
+-- ---------------------------------------------------------------------------
+create index if not exists guide_profiles_user_id_idx on public.guide_profiles (user_id);
+create index if not exists guide_profiles_public_idx
+  on public.guide_profiles (verification_status, is_active, is_hidden);
+create index if not exists guide_service_areas_destination_idx
+  on public.guide_service_areas (destination_slug);
+create index if not exists guide_services_guide_id_idx on public.guide_services (guide_id);
+create index if not exists guide_services_active_idx on public.guide_services (guide_id, is_active);
+create index if not exists guide_verification_documents_guide_idx
+  on public.guide_verification_documents (guide_id);
+create index if not exists guide_availability_guide_date_idx
+  on public.guide_availability (guide_id, date);
+create index if not exists guide_bookings_traveler_idx on public.guide_bookings (traveler_id);
+create index if not exists guide_bookings_guide_idx on public.guide_bookings (guide_id);
+create index if not exists guide_bookings_dates_idx on public.guide_bookings (start_date, end_date);
+create index if not exists reviews_guide_idx on public.reviews (guide_id, status);
+create index if not exists notifications_user_idx on public.notifications (user_id, read_at);
+create index if not exists reports_status_idx on public.reports (status, created_at desc);
+create index if not exists admin_audit_logs_created_idx on public.admin_audit_logs (created_at desc);
+
+-- ---------------------------------------------------------------------------
+-- Views used by the marketplace (Phase C)
+-- ---------------------------------------------------------------------------
+create or replace view public.guide_ratings
+with (security_invoker = true) as
+select
+  guide_id,
+  count(*)::integer as review_count,
+  round(avg(rating)::numeric, 2) as average_rating
+from public.reviews
+where status = 'published'
+group by guide_id;
+
+create or replace view public.guide_starting_prices
+with (security_invoker = true) as
+select guide_id, min(price_bdt)::integer as starting_price_bdt
+from public.guide_services
+where is_active
+group by guide_id;
+
+create or replace view public.guide_directory
+with (security_invoker = true) as
+select
+  g.id,
+  g.display_name,
+  g.full_name,
+  g.bio,
+  g.base_location,
+  g.languages,
+  g.specialties,
+  g.years_experience,
+  g.qualifications,
+  g.profile_photo_url,
+  g.cover_photo_url,
+  g.verification_status,
+  g.is_active,
+  g.is_hidden,
+  g.profile_views,
+  coalesce(r.average_rating, 0) as average_rating,
+  coalesce(r.review_count, 0) as review_count,
+  p.starting_price_bdt
+from public.guide_profiles g
+left join public.guide_ratings r on r.guide_id = g.id
+left join public.guide_starting_prices p on p.guide_id = g.id;
+
+-- ---------------------------------------------------------------------------
+-- Updated-at triggers
+-- ---------------------------------------------------------------------------
+drop trigger if exists guide_profiles_set_updated_at on public.guide_profiles;
+create trigger guide_profiles_set_updated_at
+  before update on public.guide_profiles
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists guide_services_set_updated_at on public.guide_services;
+create trigger guide_services_set_updated_at
+  before update on public.guide_services
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists guide_bookings_set_updated_at on public.guide_bookings;
+create trigger guide_bookings_set_updated_at
+  before update on public.guide_bookings
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists reviews_set_updated_at on public.reviews;
+create trigger reviews_set_updated_at
+  before update on public.reviews
+  for each row execute function public.set_updated_at();
+
+-- ---------------------------------------------------------------------------
+-- Guide write protection: only admins can change verification and visibility
+-- ---------------------------------------------------------------------------
+create or replace function public.protect_guide_columns()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is not null and not public.is_admin() then
+    new.verification_status := old.verification_status;
+    new.verification_notes := old.verification_notes;
+    new.verified_at := old.verified_at;
+    new.verified_by := old.verified_by;
+    new.is_active := old.is_active;
+    new.is_hidden := old.is_hidden;
+    new.profile_views := old.profile_views;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists guide_profiles_protect_columns on public.guide_profiles;
+create trigger guide_profiles_protect_columns
+  before update on public.guide_profiles
+  for each row execute function public.protect_guide_columns();
+
+-- ---------------------------------------------------------------------------
+-- Row Level Security
+-- ---------------------------------------------------------------------------
+alter table public.profiles enable row level security;
+alter table public.user_roles enable row level security;
+alter table public.guide_profiles enable row level security;
+alter table public.guide_service_areas enable row level security;
+alter table public.guide_services enable row level security;
+alter table public.guide_verification_documents enable row level security;
+alter table public.guide_availability enable row level security;
+alter table public.guide_bookings enable row level security;
+alter table public.reviews enable row level security;
+alter table public.notifications enable row level security;
+alter table public.reports enable row level security;
+alter table public.admin_audit_logs enable row level security;
+
+-- Profiles
+drop policy if exists "Users can insert own profile" on public.profiles;
+create policy "Users can insert own profile"
+  on public.profiles for insert to authenticated
+  with check (auth.uid() = id and role = 'user' and account_status = 'active');
+
+drop policy if exists "Admins update profiles" on public.profiles;
+create policy "Admins update profiles"
+  on public.profiles for update to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- User roles
+drop policy if exists "Users view own roles" on public.user_roles;
+create policy "Users view own roles"
+  on public.user_roles for select to authenticated
+  using (user_id = auth.uid() or public.is_admin());
+
+drop policy if exists "Admins manage non-admin roles" on public.user_roles;
+create policy "Admins manage non-admin roles"
+  on public.user_roles for all to authenticated
+  using (public.is_admin() and role in ('traveler', 'guide'))
+  with check (public.is_admin() and role in ('traveler', 'guide'));
+
+-- Guide profiles
+drop policy if exists "Public can view approved guides" on public.guide_profiles;
+create policy "Public can view approved guides"
+  on public.guide_profiles for select to anon, authenticated
+  using (
+    verification_status = 'approved'
+    and is_active
+    and not is_hidden
+    and public.is_active_account(user_id)
+  );
+
+drop policy if exists "Guides view own profile" on public.guide_profiles;
+create policy "Guides view own profile"
+  on public.guide_profiles for select to authenticated
+  using (user_id = auth.uid() or public.is_admin());
+
+drop policy if exists "Guides insert own profile" on public.guide_profiles;
+create policy "Guides insert own profile"
+  on public.guide_profiles for insert to authenticated
+  with check (
+    user_id = auth.uid()
+    and verification_status = 'pending'
+    and not is_hidden
+    and public.is_active_user()
+  );
+
+drop policy if exists "Guides update own profile" on public.guide_profiles;
+create policy "Guides update own profile"
+  on public.guide_profiles for update to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid() and public.is_active_user());
+
+drop policy if exists "Admins manage guide profiles" on public.guide_profiles;
+create policy "Admins manage guide profiles"
+  on public.guide_profiles for all to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- Guide service areas
+drop policy if exists "Public can view guide service areas" on public.guide_service_areas;
+create policy "Public can view guide service areas"
+  on public.guide_service_areas for select to anon, authenticated
+  using (public.is_public_guide(guide_id));
+
+drop policy if exists "Guides manage own service areas" on public.guide_service_areas;
+create policy "Guides manage own service areas"
+  on public.guide_service_areas for all to authenticated
+  using (public.owns_guide(guide_id) and public.is_active_user())
+  with check (public.owns_guide(guide_id) and public.is_active_user());
+
+drop policy if exists "Admins manage guide service areas" on public.guide_service_areas;
+create policy "Admins manage guide service areas"
+  on public.guide_service_areas for all to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- Guide services
+drop policy if exists "Public can view active guide services" on public.guide_services;
+create policy "Public can view active guide services"
+  on public.guide_services for select to anon, authenticated
+  using (is_active and public.is_public_guide(guide_id));
+
+drop policy if exists "Guides manage own services" on public.guide_services;
+create policy "Guides manage own services"
+  on public.guide_services for all to authenticated
+  using (public.owns_guide(guide_id) and public.is_active_user())
+  with check (public.owns_guide(guide_id) and public.is_active_user());
+
+drop policy if exists "Admins manage guide services" on public.guide_services;
+create policy "Admins manage guide services"
+  on public.guide_services for all to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- Verification documents
+drop policy if exists "Guides view own documents" on public.guide_verification_documents;
+create policy "Guides view own documents"
+  on public.guide_verification_documents for select to authenticated
+  using (public.owns_guide(guide_id));
+
+drop policy if exists "Guides upload own documents" on public.guide_verification_documents;
+create policy "Guides upload own documents"
+  on public.guide_verification_documents for insert to authenticated
+  with check (public.owns_guide(guide_id) and public.is_active_user());
+
+drop policy if exists "Admins manage verification documents" on public.guide_verification_documents;
+create policy "Admins manage verification documents"
+  on public.guide_verification_documents for all to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- Availability
+drop policy if exists "Public can view guide availability" on public.guide_availability;
+create policy "Public can view guide availability"
+  on public.guide_availability for select to anon, authenticated
+  using (public.is_public_guide(guide_id) and date >= current_date);
+
+drop policy if exists "Guides manage own availability" on public.guide_availability;
+create policy "Guides manage own availability"
+  on public.guide_availability for all to authenticated
+  using (public.owns_guide(guide_id) and public.is_active_user())
+  with check (public.owns_guide(guide_id) and public.is_active_user());
+
+drop policy if exists "Admins manage guide availability" on public.guide_availability;
+create policy "Admins manage guide availability"
+  on public.guide_availability for all to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- Bookings
+drop policy if exists "Travelers view own guide bookings" on public.guide_bookings;
+create policy "Travelers view own guide bookings"
+  on public.guide_bookings for select to authenticated
+  using (traveler_id = auth.uid() or public.owns_guide(guide_id) or public.is_admin());
+
+drop policy if exists "Travelers create own guide bookings" on public.guide_bookings;
+create policy "Travelers create own guide bookings"
+  on public.guide_bookings for insert to authenticated
+  with check (
+    traveler_id = auth.uid()
+    and status = 'pending'
+    and public.is_active_user()
+    and public.is_public_guide(guide_id)
+  );
+
+drop policy if exists "Guides update own bookings" on public.guide_bookings;
+create policy "Guides update own bookings"
+  on public.guide_bookings for update to authenticated
+  using (public.owns_guide(guide_id) and public.is_active_user())
+  with check (public.owns_guide(guide_id) and public.is_active_user());
+
+drop policy if exists "Travelers cancel own guide bookings" on public.guide_bookings;
+create policy "Travelers cancel own guide bookings"
+  on public.guide_bookings for update to authenticated
+  using (traveler_id = auth.uid())
+  with check (traveler_id = auth.uid() and status = 'cancelled');
+
+drop policy if exists "Admins manage guide bookings" on public.guide_bookings;
+create policy "Admins manage guide bookings"
+  on public.guide_bookings for all to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- Reviews
+drop policy if exists "Public can view published reviews" on public.reviews;
+create policy "Public can view published reviews"
+  on public.reviews for select to anon, authenticated
+  using (status = 'published' and public.is_public_guide(guide_id));
+
+drop policy if exists "Travelers review completed bookings" on public.reviews;
+create policy "Travelers review completed bookings"
+  on public.reviews for insert to authenticated
+  with check (
+    traveler_id = auth.uid()
+    and status = 'published'
+    and public.is_active_user()
+    and exists (
+      select 1 from public.guide_bookings b
+      where b.id = booking_id
+        and b.traveler_id = auth.uid()
+        and b.guide_id = guide_id
+        and b.status = 'completed'
+    )
+  );
+
+drop policy if exists "Guides view own reviews" on public.reviews;
+create policy "Guides view own reviews"
+  on public.reviews for select to authenticated
+  using (public.owns_guide(guide_id) or public.is_admin());
+
+drop policy if exists "Admins manage reviews" on public.reviews;
+create policy "Admins manage reviews"
+  on public.reviews for all to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- Notifications
+drop policy if exists "Users view own notifications" on public.notifications;
+create policy "Users view own notifications"
+  on public.notifications for select to authenticated
+  using (user_id = auth.uid() or public.is_admin());
+
+drop policy if exists "Users update own notifications" on public.notifications;
+create policy "Users update own notifications"
+  on public.notifications for update to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+drop policy if exists "Admins create notifications" on public.notifications;
+create policy "Admins create notifications"
+  on public.notifications for insert to authenticated
+  with check (public.is_admin());
+
+-- Reports
+drop policy if exists "Users create own reports" on public.reports;
+create policy "Users create own reports"
+  on public.reports for insert to authenticated
+  with check (reporter_id = auth.uid() and status = 'open');
+
+drop policy if exists "Users view own reports" on public.reports;
+create policy "Users view own reports"
+  on public.reports for select to authenticated
+  using (reporter_id = auth.uid() or public.is_admin());
+
+drop policy if exists "Admins manage reports" on public.reports;
+create policy "Admins manage reports"
+  on public.reports for all to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- Audit logs: readable and append-only for admins
+drop policy if exists "Admins view audit logs" on public.admin_audit_logs;
+create policy "Admins view audit logs"
+  on public.admin_audit_logs for select to authenticated
+  using (public.is_admin());
+
+drop policy if exists "Admins insert audit logs" on public.admin_audit_logs;
+create policy "Admins insert audit logs"
+  on public.admin_audit_logs for insert to authenticated
+  with check (public.is_admin());
+
+-- ---------------------------------------------------------------------------
+-- Storage buckets and policies
+-- ---------------------------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values
+  (
+    'guide-photos',
+    'guide-photos',
+    true,
+    5242880,
+    array['image/jpeg', 'image/png', 'image/webp']
+  ),
+  (
+    'guide-documents',
+    'guide-documents',
+    false,
+    5242880,
+    array['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+  )
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "Guide photos are public" on storage.objects;
+create policy "Guide photos are public"
+  on storage.objects for select to anon, authenticated
+  using (bucket_id = 'guide-photos');
+
+drop policy if exists "Guides upload own photos" on storage.objects;
+create policy "Guides upload own photos"
+  on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'guide-photos'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+drop policy if exists "Guides update own photos" on storage.objects;
+create policy "Guides update own photos"
+  on storage.objects for update to authenticated
+  using (
+    bucket_id = 'guide-photos'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  )
+  with check (
+    bucket_id = 'guide-photos'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+drop policy if exists "Guides delete own photos" on storage.objects;
+create policy "Guides delete own photos"
+  on storage.objects for delete to authenticated
+  using (
+    bucket_id = 'guide-photos'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+drop policy if exists "Admins manage guide photos" on storage.objects;
+create policy "Admins manage guide photos"
+  on storage.objects for all to authenticated
+  using (bucket_id = 'guide-photos' and public.is_admin())
+  with check (bucket_id = 'guide-photos' and public.is_admin());
+
+drop policy if exists "Guides read own documents" on storage.objects;
+create policy "Guides read own documents"
+  on storage.objects for select to authenticated
+  using (
+    bucket_id = 'guide-documents'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+drop policy if exists "Guides upload own documents" on storage.objects;
+create policy "Guides upload own documents"
+  on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'guide-documents'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+drop policy if exists "Admins read guide documents" on storage.objects;
+create policy "Admins read guide documents"
+  on storage.objects for select to authenticated
+  using (bucket_id = 'guide-documents' and public.is_admin());
+
+drop policy if exists "Admins manage guide documents" on storage.objects;
+create policy "Admins manage guide documents"
+  on storage.objects for all to authenticated
+  using (bucket_id = 'guide-documents' and public.is_admin())
+  with check (bucket_id = 'guide-documents' and public.is_admin());
+
+-- ---------------------------------------------------------------------------
+-- Grants
+-- ---------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.has_role(text) to authenticated;
+grant execute on function public.is_active_user() to authenticated;
+grant execute on function public.is_active_account(uuid) to anon, authenticated;
+grant execute on function public.is_public_guide(uuid) to anon, authenticated;
+grant execute on function public.owns_guide(uuid) to authenticated;
+grant execute on function public.log_admin_action(text, text, text, jsonb, jsonb) to authenticated;
+
+grant select on public.guide_profiles to anon, authenticated;
+grant select on public.guide_service_areas to anon, authenticated;
+grant select on public.guide_services to anon, authenticated;
+grant select on public.guide_availability to anon, authenticated;
+grant select on public.reviews to anon, authenticated;
+grant select on public.guide_ratings to anon, authenticated;
+grant select on public.guide_starting_prices to anon, authenticated;
+grant select on public.guide_directory to anon, authenticated;
+
+grant select, insert, update, delete on public.user_roles to authenticated;
+grant select, insert, update, delete on public.guide_profiles to authenticated;
+grant select, insert, update, delete on public.guide_service_areas to authenticated;
+grant select, insert, update, delete on public.guide_services to authenticated;
+grant select, insert, update, delete on public.guide_verification_documents to authenticated;
+grant select, insert, update, delete on public.guide_availability to authenticated;
+grant select, insert, update, delete on public.guide_bookings to authenticated;
+grant select, insert, update, delete on public.reviews to authenticated;
+grant select, insert, update on public.notifications to authenticated;
+grant select, insert, update on public.reports to authenticated;
+grant select, insert on public.admin_audit_logs to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Existing data consistency
+-- ---------------------------------------------------------------------------
+update public.destinations
+set image_url = replace(image_url, '.jpg', '.webp')
+where image_url like '%.jpg';
+
+alter table public.budget_items drop constraint if exists budget_items_category_check;
+alter table public.budget_items
+  add constraint budget_items_category_check
+  check (category in ('transport', 'accommodation', 'food', 'activities', 'shopping', 'other', 'guide'));
+
+commit;

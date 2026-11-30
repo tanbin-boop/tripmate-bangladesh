@@ -1,7 +1,7 @@
 # TripMate Bangladesh — Development Status
 
-Last updated: 2026-11-28
-Current phase: **Phase 8 — Speed and quality (complete; deploy pending)**
+Last updated: 2026-11-30
+Current phase: **Phase 9/A — Guide marketplace foundation (code complete; SQL and admin setup pending)**
 Backend: **Supabase Free** (Postgres + Auth + Row Level Security)
 Frontend host target: **Cloudflare Workers (Static Assets) Free**
 
@@ -24,7 +24,7 @@ what is missing, and what comes next.
 | Auth client | `@supabase/supabase-js` | Publishable key only |
 | Hosting | Cloudflare Workers (Static Assets) | `wrangler.jsonc` SPA fallback |
 | Lint | oxlint | `npm run lint` |
-| Tests | Vitest | `npm test`; 11 unit tests |
+| Tests | Vitest | `npm test`; 16 unit tests |
 
 ---
 
@@ -39,21 +39,30 @@ what is missing, and what comes next.
 | 5 | Budget planner + optimization engine | **Complete** |
 | 6 | Reliability: trip delete/duplicate, fallback, error boundary | **Complete** |
 | 7 | Deploy & share: Cloudflare, uptime ping, SEO, sitemap, print/share | **Complete** |
-| 8 | Speed & quality: WebP images, bundle split, tests + CI, accessibility | **Complete; deploy pending** |
-| 9 | Content & discovery: more destinations, durations, map, compare | Next |
-| 10 | Accounts & polish: password reset, avatars, Bengali, analytics, PWA | Not started |
-| 11 | Itinerary editor, AI assistant, admin panel | Deferred |
+| 8 | Speed & quality: WebP images, bundle split, tests + CI, accessibility | **Complete; live** |
+| 9/A | Guide/admin roles, schema, RLS, storage, route guards, portal shells | **Code complete; SQL setup pending** |
+| 10/B | Guide registration, photo/ID upload, verification, admin review | Next |
+| 11/C | Public guide marketplace: directory, profiles, filters | Not started |
+| 12/D | Guide dashboard: services, pricing, availability | Not started |
+| 13/E | Booking requests, statuses, overlap protection | Not started |
+| 14/F | Traveller guide selection and budget integration | Not started |
+| 15/G | Full admin dashboard: users, guides, trips, bookings | Not started |
+| 16/H | Content management, reports, moderation, audit UI | Not started |
+| 17 | Content & discovery: more destinations, durations, map, compare | Deferred |
+| 18 | Accounts & polish: password reset, avatars, Bengali, analytics, PWA | Deferred |
+| 19 | Itinerary editor, AI assistant | Deferred |
 
-**Delivery order note:** reliability, deployment, and performance now come before the
-itinerary editor, AI assistant, and admin panel. The goal is to make the current product
-usable, shareable, and hard to break before adding larger features.
+**Delivery order note:** reliability, deployment, and performance came first. The guide
+marketplace and administrator portal now take priority over the remaining content polish,
+itinerary editor, and AI assistant. Admin login and manual guide review are built early so
+the marketplace never dead-ends.
 
 ---
 
 ## 3. What works today
 
 - **Homepage** — fully preserved; interactive search, budget preview, FAQ, newsletter.
-- **Routing** — all 16 URLs plus a 404; deep links work with SPA fallback.
+- **Routing** — all public URLs plus guide/admin portal routes and a 404; deep links work with SPA fallback.
 - **Shared shell** — one Navbar, Footer, auth modal, and toast provider.
 - **Real authentication** — email/password register, login, logout, persistent session.
 - **Protected routes** — `/dashboard`, `/saved-trips`, `/profile` redirect to `/login`.
@@ -86,40 +95,72 @@ usable, shareable, and hard to break before adding larger features.
   project does not pause after 7 days idle (needs two GitHub secrets).
 - **Saved trips** — real Supabase query with loading, error, and empty states, plus the
   saved-destinations section; saved trips link to their detail page.
-- **Database** — 6 tables, indexes, RLS policies, profile trigger, 8 seeded destinations.
+- **Database** — core planning tables plus guide marketplace and admin tables, indexes,
+  RLS policies, triggers, and 8 seeded destinations.
 - **Performance** — UI images converted to WebP (roughly 57% smaller), route-level lazy
   loading, and vendor chunks for React, Supabase, Framer Motion, and icons.
 - **Quality** — Vitest unit tests for budget estimates, suggestions, and auth errors; a
   GitHub Actions CI workflow runs lint, test, and build on every push and pull request.
 - **Accessibility** — skip-to-content link, labelled forms and icon buttons, focus-visible
   rings, `role="alert"` form errors, and reduced-motion support.
+- **Guide/admin foundation (Phase 9/A)** — `user_roles` with `traveler`, `guide`, and
+  `admin`; guide profiles, services, service areas, verification documents, availability,
+  bookings, reviews, notifications, reports, and immutable admin audit logs.
+- **Role-aware auth** — `AuthProvider` loads database roles; guide/admin logins reject
+  accounts without the required role; traveller login is unchanged.
+- **Portal shells** — `/guide` and `/admin` are outside the public layout, use their own
+  sidebar shells, and are protected by `RequireRole` on the client plus RLS in the database.
+  Role-aware links appear in the account menu only for authorised users.
+- **Private verification storage** — `guide-photos` (public) and `guide-documents`
+  (private) buckets with owner/admin storage policies.
 - **Quality gates** — `npm run lint`, `npm test`, and `npm run build` all pass.
 
 ### One-time setup still required
 
-The database schema must be applied once before profile features work:
+The base schema must be applied once before profile features work:
 
 1. Open your Supabase project → **SQL Editor** → **New query**.
 2. Paste the entire contents of `supabase/setup.sql`.
 3. Click **Run**. It is idempotent and safe to re-run.
 
-`supabase/migrations/20251126000000_init.sql` and `supabase/seed.sql` are the
-split versions for future CLI use.
+Then apply the guide/admin foundation:
+
+4. Run `supabase/guides_admin.sql` in a new SQL Editor query.
+5. Create the admin auth user in **Authentication → Users** (never in code).
+6. Run `supabase/admin_setup.sql` to assign the `admin` role to
+   `tanbin47.mcpsc@gmail.com`.
+
+`supabase/migrations/20251126000000_init.sql`, `supabase/migrations/20261201000000_guides_admin.sql`,
+and `supabase/seed.sql` are the split versions for future CLI use.
 
 ---
 
 ## 4. Database
 
-Tables: `profiles`, `destinations`, `trips`, `itinerary_items`,
+Core tables: `profiles`, `destinations`, `trips`, `itinerary_items`,
 `budget_items`, `saved_destinations`.
+
+Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
+`guide_services`, `guide_verification_documents`, `guide_availability`,
+`guide_bookings`, `reviews`, `notifications`, `reports`, and `admin_audit_logs`.
 
 - `destinations` is publicly readable.
 - All user-owned tables are protected by RLS (`auth.uid()` owner checks).
-- `handle_new_user()` creates a profile automatically on signup.
-- `is_admin()` is a security-definer helper for future admin policies.
-- `profiles.role` defaults to `user`.
+- `handle_new_user()` creates a profile and a `traveler` role on signup.
+- `is_admin()` reads `user_roles`; `has_role()` checks any role; `is_public_guide()`
+  gates marketplace visibility.
+- `profiles.role` defaults to `user` for legacy compatibility; access control now uses
+  `user_roles`. Profile and guide column-protection triggers stop non-admins from
+  escalating roles, verification status, or visibility.
+- Guide applications require an active account. Public marketplace queries only see
+  approved, active, non-hidden guides.
+- `guide_bookings` uses a GiST exclusion constraint to block overlapping accepted or
+  confirmed dates for the same guide.
+- Storage buckets: `guide-photos` (public read) and `guide-documents` (private, owner and
+  admin only).
 - Saving a plan writes one `trips` row, three `itinerary_items`, and four `budget_items`
-  (transport, accommodation, food, activities).
+  (transport, accommodation, food, activities). `guide` is now a valid budget category
+  for the upcoming marketplace integration.
 
 ---
 
@@ -129,7 +170,12 @@ Tables: `profiles`, `destinations`, `trips`, `itinerary_items`,
   stays a placeholder; destination search lives at `/destinations?q=`.
 - Saving a budget directly to a trip (the planner currently hands off to the trip form).
 - Budget history and deeper dashboard reporting.
-- AI assistant and admin UI (Phase 11, deferred).
+- Guide registration form, guide photo/ID upload UI, and the admin review queue (Phase B).
+- Public guide marketplace, service pricing pages, availability calendar, booking flow,
+  and traveller budget integration (Phases C–F).
+- Full admin user/trip/booking management, content management, reports, and audit UI
+  (Phases G–H).
+- AI assistant and itinerary editor (Phase 19).
 - Password-reset UI (needs custom SMTP; built-in email is limited).
 - Avatar uploads (URL field only; Supabase Storage comes later).
 
@@ -137,7 +183,7 @@ Tables: `profiles`, `destinations`, `trips`, `itinerary_items`,
 
 ## 6. Known issues / limitations
 
-1. **One-time SQL step.** Auth works without it, but profiles, destinations, and trips need the schema.
+1. **Two SQL steps.** Auth works without them, but profiles/trips need `supabase/setup.sql`, and guide/admin portals need `supabase/guides_admin.sql` plus `supabase/admin_setup.sql`.
 2. **Email confirmation is disabled** for the demo. Password-reset emails need SMTP.
 3. **Initial JS is split into vendor chunks.** The entry is ~118 kB; React (~258 kB),
    Supabase (~218 kB), and Framer Motion (~143 kB) load as separate cached chunks.
@@ -155,6 +201,13 @@ Tables: `profiles`, `destinations`, `trips`, `itinerary_items`,
     Sitemap, robots, and OG image tags use this URL; update them if a custom domain is added.
 12. **Social preview images use JPG.** UI images are WebP; destination OG tags point at the
     matching JPG for maximum platform compatibility.
+13. **Admin account is manual.** Create the admin auth user in Supabase Dashboard, then run
+    `supabase/admin_setup.sql`. Admin self-registration is intentionally impossible.
+14. **Portal entry points are role-aware.** The account menu shows Guide portal and Admin
+    portal only when `user_roles` grants that role; direct URLs also work at
+    `/guide/login` and `/admin/login`.
+15. **Roles load from `user_roles` after login.** If the guide/admin SQL has not been run,
+    the portals will deny access even for an existing account.
 
 ---
 
@@ -186,6 +239,11 @@ Never put the `service_role` / secret key in the frontend.
 - Only the publishable/anon key ships to the browser; RLS enforces access.
 - `.env.local` is git-ignored; `.env.example` is committed.
 - All user tables are owner-scoped.
+- Guide/admin access is server-enforced through `user_roles` and RLS; client guards are
+  convenience only.
+- Guide identity documents live in a private bucket and are readable only by the owner
+  and admins.
+- Admin accounts are created manually in Supabase; there is no public admin signup.
 - No credentials are logged.
 
 ---
@@ -196,9 +254,14 @@ Never put the `service_role` / secret key in the frontend.
 - **Frontend host:** Cloudflare Workers (Static Assets) Free.
 - **Email confirmation:** disabled for the demo.
 - **Maps:** deferred (Leaflet + OpenStreetMap is the planned free option).
-- **AI provider:** deferred to Phase 11.
+- **AI provider:** deferred to Phase 19.
 - **Deployment:** Cloudflare Workers (Static Assets), via the GitHub integration.
 - **Uptime:** daily GitHub Action plus optional UptimeRobot monitor.
+- **Guide marketplace:** one account can be traveller + guide; guides are manually
+  reviewed; reviews require a completed booking; notifications are in-app only.
+- **Payments:** none for now; bookings store the agreed BDT price.
+- **Admin email:** `tanbin47.mcpsc@gmail.com`; admin is assigned via SQL, not code.
+- **Content scope:** destinations, guides, packages, and reviews first; venues later.
 
 ---
 
@@ -220,5 +283,7 @@ Never put the `service_role` / secret key in the frontend.
 
 ## 11. Next step
 
-**Phase 9:** content and discovery — more destinations, trip-duration guidance, a free map,
-and a compare view. Phase 8 is complete once these changes are deployed and CI is green.
+**Phase 10/B:** guide registration and verification — a real application form, profile and
+cover photo upload, private ID document upload, and the minimal admin review queue. Phase
+9/A is complete once the SQL is applied, the admin user is created, and `/admin` and
+`/guide` are verified in production.

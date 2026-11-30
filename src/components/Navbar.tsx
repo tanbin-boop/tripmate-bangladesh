@@ -1,11 +1,13 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowUpRight,
+  BadgeCheck,
   Bookmark,
   ChevronDown,
   LayoutDashboard,
   LogOut,
   Menu,
+  ShieldCheck,
   UserRound,
   X,
 } from 'lucide-react'
@@ -14,6 +16,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/auth'
 import type { Profile } from '../context/auth'
+import { hasRole } from '../lib/roles'
 import { Logo } from './ui/Logo'
 import { useToast } from './ui/toast'
 
@@ -41,7 +44,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
   const reduceMotion = useReducedMotion()
   const location = useLocation()
   const menuRef = useRef<HTMLDivElement>(null)
-  const { user, profile, signOut, loading } = useAuth()
+  const { user, profile, roles, signOut, loading } = useAuth()
   const { notify } = useToast()
 
   const isHome = location.pathname === '/'
@@ -256,6 +259,24 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                     >
                       Profile
                     </NavMenuItem>
+                    {hasRole(roles, 'guide') ? (
+                      <NavMenuItem
+                        to="/guide"
+                        icon={BadgeCheck}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        Guide portal
+                      </NavMenuItem>
+                    ) : null}
+                    {hasRole(roles, 'admin') ? (
+                      <NavMenuItem
+                        to="/admin"
+                        icon={ShieldCheck}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        Admin portal
+                      </NavMenuItem>
+                    ) : null}
                     <div className="my-1 h-px bg-line" />
                     <button
                       type="button"
@@ -409,6 +430,26 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                         Profile
                         <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
+                      {hasRole(roles, 'guide') ? (
+                        <Link
+                          to="/guide"
+                          onClick={() => setOpen(false)}
+                          className="btn btn-light btn-sm justify-between"
+                        >
+                          Guide portal
+                          <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
+                      ) : null}
+                      {hasRole(roles, 'admin') ? (
+                        <Link
+                          to="/admin"
+                          onClick={() => setOpen(false)}
+                          className="btn btn-light btn-sm justify-between"
+                        >
+                          Admin portal
+                          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
+                      ) : null}
                       <button
                         type="button"
                         onClick={handleSignOut}
