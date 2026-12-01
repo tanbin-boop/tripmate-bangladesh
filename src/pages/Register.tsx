@@ -1,17 +1,22 @@
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AuthForm } from '../components/auth/AuthForm'
 import { AuthPageShell } from '../components/auth/AuthPageShell'
 import { useAuth } from '../context/auth'
 import { usePageMeta } from '../hooks/usePageMeta'
+
+type RegisterState = { from?: { pathname?: string } } | null
 
 export function Register() {
   usePageMeta({ title: 'Create an account', noindex: true })
 
   const { user, loading } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const state = location.state as RegisterState
+  const redirectTo = state?.from?.pathname ?? '/dashboard'
 
   if (!loading && user) {
-    return <Navigate to="/dashboard" replace />
+    return <Navigate to={redirectTo} replace />
   }
 
   return (
@@ -29,7 +34,7 @@ export function Register() {
         'Keep your itinerary in one place',
       ]}
     >
-      <AuthForm mode="signup" onSuccess={() => navigate('/dashboard', { replace: true })} />
+      <AuthForm mode="signup" onSuccess={() => navigate(redirectTo, { replace: true })} />
     </AuthPageShell>
   )
 }

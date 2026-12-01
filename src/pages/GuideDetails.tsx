@@ -1,0 +1,379 @@
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
+  CalendarDays,
+  CheckCircle2,
+  Languages,
+  MapPin,
+  Sparkles,
+  Star,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { useDestinations } from '../hooks/useDestinations'
+import { usePageMeta } from '../hooks/usePageMeta'
+import { fetchPublicGuide } from '../lib/guideDirectory'
+import type { PublicGuide } from '../lib/guideDirectory'
+
+export function GuideDetails() {
+  const { guideId } = useParams<{ guideId: string }>()
+  const { data: destinations } = useDestinations()
+  const [guide, setGuide] = useState<PublicGuide | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
+  const [loadedGuideId, setLoadedGuideId] = useState<string | null>(null)
+
+  usePageMeta({
+    title: guide ? `${guide.display_name} — Local guide` : 'Local guide',
+    description:
+      guide?.bio?.slice(0, 160) ||
+      'Meet a verified local guide in Bangladesh and see where they guide.',
+    image: guide?.cover_photo_url ?? guide?.profile_photo_url ?? undefined,
+  })
+
+  useEffect(() => {
+    if (!guideId) return
+
+    let active = true
+
+    fetchPublicGuide(guideId).then((result) => {
+      if (!active) return
+      setGuide(result.data)
+      setError(result.error ?? '')
+      setLoadedGuideId(guideId)
+      setLoading(false)
+    })
+
+    return () => {
+      active = false
+    }
+  }, [guideId, reloadKey])
+
+  const destinationNames = useMemo(
+    () => new Map(destinations.map((item) => [item.id, item.name])),
+    [destinations],
+  )
+
+  if (loading || (guideId !== undefined && loadedGuideId !== guideId)) {
+    return (
+      <section className="bg-cream pt-28 pb-16 md:pt-32 md:pb-24">
+        <div className="container-x max-w-5xl">
+          <div className="h-[46vh] animate-pulse rounded-[2rem] bg-white/70" />
+          <div className="mt-6 h-40 animate-pulse rounded-[1.5rem] bg-white/60" />
+        </div>
+      </section>
+    )
+  }
+
+  if (error) {
+    return (
+      <section className="bg-cream pt-28 pb-20 md:pt-32">
+        <div className="container-x max-w-2xl">
+          <div className="rounded-[1.5rem] border border-line bg-white p-6 shadow-card sm:p-8">
+            <AlertCircle className="h-6 w-6 text-clay" aria-hidden="true" />
+            <h1 className="mt-3 text-[24px] font-extrabold tracking-[-0.04em]">
+              Could not load this guide.
+            </h1>
+            <p className="mt-2 text-[13px] text-muted">{error}</p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setLoading(true)
+                  setReloadKey((key) => key + 1)
+                }}
+                className="btn btn-dark btn-sm"
+              >
+                Try again
+              </button>
+              <Link to="/guides" className="btn btn-light btn-sm">
+                All guides
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  if (!guide) {
+    return (
+      <section className="bg-cream pt-28 pb-20 md:pt-32">
+        <div className="container-x max-w-2xl">
+          <div className="rounded-[1.5rem] border border-line bg-white p-6 shadow-card sm:p-8">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lime-soft text-forest">
+              <Sparkles className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <h1 className="mt-4 text-[26px] font-extrabold tracking-[-0.04em]">
+              This guide is not listed.
+            </h1>
+            <p className="mt-2 text-[13px] leading-relaxed text-muted">
+              The profile may still be under review or no longer available.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Link to="/guides" className="btn btn-dark btn-sm">
+                Browse guides
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <Link to="/guide/apply" className="btn btn-light btn-sm">
+                Become a guide
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  const areaNames = guide.service_areas.map((slug) => ({
+    slug,
+    name: destinationNames.get(slug) ?? slug,
+  }))
+
+  return (
+    <section className="bg-cream pt-28 pb-16 md:pt-32 md:pb-24">
+      <div className="container-x max-w-5xl">
+        <Link
+          to="/guides"
+          className="inline-flex items-center gap-1.5 text-[11px] font-bold text-muted transition hover:text-ink"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          All local guides
+        </Link>
+
+        <div className="mt-4 overflow-hidden rounded-[2rem] border border-line bg-white shadow-card">
+          <div className="relative aspect-[16/6] min-h-40 bg-forest">
+            {guide.cover_photo_url ? (
+              <img src={guide.cover_photo_url} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-24 right-6 h-52 w-52 rounded-full border border-white/10"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-10 -bottom-24 h-52 w-52 rounded-full bg-lime/10 blur-3xl"
+                />
+              </>
+            )}
+          </div>
+
+          <div className="px-5 pb-6 sm:px-7 sm:pb-7">
+            <div className="-mt-12 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between">
+              <div className="flex items-end gap-4">
+                {guide.profile_photo_url ? (
+                  <img
+                    src={guide.profile_photo_url}
+                    alt={`Portrait of ${guide.display_name}`}
+                    className="h-24 w-24 shrink-0 rounded-[1.4rem] border-4 border-white object-cover shadow-card sm:h-32 sm:w-32"
+                  />
+                ) : (
+                  <span className="grid h-24 w-24 shrink-0 place-items-center rounded-[1.4rem] border-4 border-white bg-lime-soft text-[32px] font-extrabold text-forest shadow-card sm:h-32 sm:w-32">
+                    {guide.display_name.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+                <div className="min-w-0 pb-1">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-soft px-2.5 py-1 text-[9px] font-bold tracking-[0.1em] text-forest uppercase">
+                    <BadgeCheck className="h-3 w-3" aria-hidden="true" />
+                    Approved guide
+                  </span>
+                  <h1 className="mt-2 text-[clamp(1.9rem,4vw,3rem)] leading-[1.02] font-extrabold tracking-[-0.05em]">
+                    {guide.display_name}
+                  </h1>
+                  <p className="mt-1.5 inline-flex items-center gap-1.5 text-[12px] font-medium text-muted">
+                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                    {guide.base_location || 'Bangladesh'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+                <Link to="/plan-trip" className="btn btn-dark btn-sm">
+                  Plan a trip
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+                <p className="text-[10px] text-muted">Guide booking requests are coming next.</p>
+              </div>
+            </div>
+
+            <div className="mt-6 grid grid-cols-3 gap-2 border-t border-line pt-4">
+              <Stat
+                icon={CalendarDays}
+                value={guide.years_experience > 0 ? `${guide.years_experience} yrs` : 'New'}
+                label="Experience"
+              />
+              <Stat icon={Languages} value={String(guide.languages.length)} label="Languages" />
+              <Stat icon={MapPin} value={String(areaNames.length)} label="Destinations" />
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-5 grid gap-5 lg:grid-cols-[1.3fr_0.7fr] lg:items-start">
+          <div className="space-y-4">
+            <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+              <span className="eyebrow text-pine">About</span>
+              <p className="mt-3 text-[13.5px] leading-relaxed whitespace-pre-line text-ink/80">
+                {guide.bio ||
+                  `${guide.display_name} is a local guide based in ${
+                    guide.base_location || 'Bangladesh'
+                  }, ready to help travellers see the places they know best.`}
+              </p>
+
+              {guide.specialties.length > 0 ? (
+                <div className="mt-5">
+                  <p className="field-label">Specialties</p>
+                  <div className="flex flex-wrap gap-2">
+                    {guide.specialties.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-full bg-lime-soft px-3 py-1.5 text-[10.5px] font-bold text-forest"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </section>
+
+            <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+              <span className="eyebrow text-pine">Where they guide</span>
+              {areaNames.length === 0 ? (
+                <p className="mt-3 text-[12px] text-muted">Service areas are not listed yet.</p>
+              ) : (
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {areaNames.map((area) => (
+                    <Link
+                      key={area.slug}
+                      to={`/destinations/${area.slug}`}
+                      className="group flex items-center justify-between gap-3 rounded-2xl border border-line/80 bg-cream/40 px-3.5 py-3 transition hover:border-pine/25 hover:bg-cream"
+                    >
+                      <span className="inline-flex items-center gap-2 text-[12px] font-bold">
+                        <MapPin className="h-3.5 w-3.5 text-pine" aria-hidden="true" />
+                        {area.name}
+                      </span>
+                      <ArrowRight
+                        className="h-3.5 w-3.5 text-muted transition group-hover:translate-x-0.5 group-hover:text-pine"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+              <div className="flex items-center justify-between gap-3">
+                <span className="eyebrow text-pine">Reviews</span>
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-muted">
+                  <Star className="h-3 w-3" aria-hidden="true" />
+                  No reviews yet
+                </span>
+              </div>
+              <p className="mt-3 text-[12.5px] leading-relaxed text-muted">
+                Reviews are written only after a completed trip. This guide has not been reviewed
+                yet.
+              </p>
+            </section>
+          </div>
+
+          <aside className="space-y-4 lg:sticky lg:top-24">
+            <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+              <h2 className="text-[15px] font-extrabold tracking-[-0.03em]">At a glance</h2>
+              <dl className="mt-4 grid gap-3">
+                <Detail label="Base" value={guide.base_location || 'Bangladesh'} />
+                <Detail
+                  label="Languages"
+                  value={guide.languages.join(', ') || 'Not listed'}
+                />
+                <Detail
+                  label="Experience"
+                  value={
+                    guide.years_experience > 0
+                      ? `${guide.years_experience} ${
+                          guide.years_experience === 1 ? 'year' : 'years'
+                        }`
+                      : 'New guide'
+                  }
+                />
+              </dl>
+              <Link to="/plan-trip" className="btn btn-dark btn-sm mt-5 w-full">
+                Plan a trip
+              </Link>
+              <p className="mt-2 text-center text-[10px] text-muted">
+                Booking requests arrive in the marketplace phase.
+              </p>
+            </section>
+
+            <section className="rounded-[1.5rem] bg-forest p-5 text-cream shadow-soft">
+              <span className="eyebrow text-lime">Why this is safe</span>
+              <ul className="mt-4 grid gap-2.5 text-[12px] leading-relaxed text-cream/75">
+                {[
+                  'Identity reviewed manually',
+                  'Profile approved by TripMate',
+                  'Public details exclude private documents',
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-lime" aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </aside>
+        </div>
+
+        <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-[1.75rem] border border-line bg-white p-5 shadow-card sm:flex-row sm:items-center sm:p-6">
+          <div>
+            <p className="text-[14px] font-extrabold tracking-[-0.03em]">
+              Want to guide travellers yourself?
+            </p>
+            <p className="mt-1 text-[11.5px] text-muted">
+              Build a profile and submit it for manual review.
+            </p>
+          </div>
+          <Link to="/guide/apply" className="btn btn-lime btn-sm shrink-0">
+            Become a guide
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Stat({
+  icon: Icon,
+  value,
+  label,
+}: {
+  icon: LucideIcon
+  value: string
+  label: string
+}) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-cream text-pine">
+        <Icon className="h-4 w-4" aria-hidden="true" />
+      </span>
+      <div>
+        <p className="text-[13px] leading-none font-extrabold tracking-[-0.03em]">{value}</p>
+        <p className="mt-1 text-[8.5px] font-bold tracking-[0.1em] text-muted uppercase">{label}</p>
+      </div>
+    </div>
+  )
+}
+
+function Detail({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-[9.5px] font-bold tracking-[0.12em] text-muted uppercase">{label}</dt>
+      <dd className="mt-1 text-[12.5px] leading-relaxed font-medium">{value}</dd>
+    </div>
+  )
+}

@@ -29,6 +29,7 @@ type NavbarProps = {
 const links = [
   { label: 'Home', to: '/', id: 'home' },
   { label: 'Explore', to: '/explore', id: 'explore' },
+  { label: 'Guides', to: '/guides', id: 'guides' },
   { label: 'Destinations', to: '/destinations', id: 'destinations' },
   { label: 'How It Works', to: '/#how-it-works', id: 'how-it-works' },
   { label: 'About Us', to: '/#about', id: 'about' },
@@ -259,6 +260,15 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                     >
                       Profile
                     </NavMenuItem>
+                    {!hasPortalAccess(roles, 'guide') ? (
+                      <NavMenuItem
+                        to="/guide/apply"
+                        icon={BadgeCheck}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        Become a guide
+                      </NavMenuItem>
+                    ) : null}
                     {hasPortalAccess(roles, 'guide') ? (
                       <NavMenuItem
                         to="/guide"
@@ -430,6 +440,16 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                         Profile
                         <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
+                      {!hasPortalAccess(roles, 'guide') ? (
+                        <Link
+                          to="/guide/apply"
+                          onClick={() => setOpen(false)}
+                          className="btn btn-light btn-sm justify-between"
+                        >
+                          Become a guide
+                          <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
+                      ) : null}
                       {hasPortalAccess(roles, 'guide') ? (
                         <Link
                           to="/guide"

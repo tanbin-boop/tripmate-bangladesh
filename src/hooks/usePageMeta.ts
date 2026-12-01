@@ -39,6 +39,7 @@ function setCanonical(href: string) {
 }
 
 function absoluteUrl(path: string) {
+  if (/^https?:\/\//.test(path)) return path
   const base = (import.meta.env.VITE_SITE_URL || window.location.origin).replace(/\/$/, '')
   return `${base}${path.startsWith('/') ? path : `/${path}`}`
 }

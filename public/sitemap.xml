@@ -19,6 +19,12 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://tripmate-bangladesh.tanbin47-mcpsc.workers.dev/guides</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://tripmate-bangladesh.tanbin47-mcpsc.workers.dev/budget-planner</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>

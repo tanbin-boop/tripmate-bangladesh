@@ -14,6 +14,7 @@ const socials = [
 
 const exploreLinks = [
   { label: 'All Destinations', to: '/destinations' },
+  { label: 'Find a Local Guide', to: '/guides' },
   { label: 'Beach Destinations', to: '/destinations?category=Beach' },
   { label: 'Mountain Destinations', to: '/destinations?category=Mountains' },
   { label: 'Budget Trips', to: '/budget-planner' },
@@ -23,6 +24,7 @@ const planLinks = [
   { label: 'Plan My Trip', to: '/#search' },
   { label: 'Budget Planner', to: '/budget-planner' },
   { label: 'AI Travel Assistant', to: '/#features' },
+  { label: 'Become a Guide', to: '/guide/apply' },
 ]
 
 const credits = [

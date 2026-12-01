@@ -10,7 +10,8 @@ Disallow: /itinerary/
 Disallow: /login
 Disallow: /register
 Disallow: /admin
-Disallow: /guide
+Disallow: /guide/
+Disallow: /guide$
 
 # Live Cloudflare Worker URL.
 Sitemap: https://tripmate-bangladesh.tanbin47-mcpsc.workers.dev/sitemap.xml

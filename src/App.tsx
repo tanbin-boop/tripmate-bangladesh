@@ -13,6 +13,10 @@ import { SiteLayout } from './layouts/SiteLayout'
 import { Home } from './pages/Home'
 
 const Explore = lazy(() => import('./pages/Explore').then((m) => ({ default: m.Explore })))
+const Guides = lazy(() => import('./pages/Guides').then((m) => ({ default: m.Guides })))
+const GuideDetails = lazy(() =>
+  import('./pages/GuideDetails').then((m) => ({ default: m.GuideDetails })),
+)
 const Destinations = lazy(() =>
   import('./pages/Destinations').then((m) => ({ default: m.Destinations })),
 )
@@ -43,6 +47,9 @@ const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About
 const Contact = lazy(() => import('./pages/Contact').then((m) => ({ default: m.Contact })))
 const FaqPage = lazy(() => import('./pages/FaqPage').then((m) => ({ default: m.FaqPage })))
 const NotFound = lazy(() => import('./pages/NotFound').then((m) => ({ default: m.NotFound })))
+const GuideApply = lazy(() =>
+  import('./pages/GuideApply').then((m) => ({ default: m.GuideApply })),
+)
 const GuideLogin = lazy(() =>
   import('./pages/portal/GuideLogin').then((m) => ({ default: m.GuideLogin })),
 )
@@ -52,8 +59,24 @@ const AdminLogin = lazy(() =>
 const GuideDashboard = lazy(() =>
   import('./pages/portal/GuideDashboard').then((m) => ({ default: m.GuideDashboard })),
 )
+const GuideProfilePage = lazy(() =>
+  import('./pages/portal/GuideProfilePage').then((m) => ({ default: m.GuideProfilePage })),
+)
+const GuideVerificationPage = lazy(() =>
+  import('./pages/portal/GuideVerificationPage').then((m) => ({
+    default: m.GuideVerificationPage,
+  })),
+)
 const AdminDashboard = lazy(() =>
   import('./pages/portal/AdminDashboard').then((m) => ({ default: m.AdminDashboard })),
+)
+const AdminGuideQueue = lazy(() =>
+  import('./pages/portal/AdminGuideQueue').then((m) => ({ default: m.AdminGuideQueue })),
+)
+const AdminGuideReviewPage = lazy(() =>
+  import('./pages/portal/AdminGuideReviewPage').then((m) => ({
+    default: m.AdminGuideReviewPage,
+  })),
 )
 const PortalPlaceholderPage = lazy(() =>
   import('./pages/portal/PortalPlaceholderPage').then((m) => ({
@@ -73,6 +96,8 @@ function App() {
                   <Route element={<SiteLayout />}>
                     <Route index element={<Home />} />
                     <Route path="explore" element={<Explore />} />
+                    <Route path="guides" element={<Guides />} />
+                    <Route path="guides/:guideId" element={<GuideDetails />} />
                     <Route path="destinations" element={<Destinations />} />
                     <Route path="destinations/:slug" element={<DestinationDetails />} />
                     <Route path="plan-trip" element={<PlanTrip />} />
@@ -107,6 +132,14 @@ function App() {
                     <Route path="login" element={<Login />} />
                     <Route path="register" element={<Register />} />
                     <Route path="about" element={<About />} />
+                    <Route
+                      path="guide/apply"
+                      element={
+                        <ProtectedRoute>
+                          <GuideApply />
+                        </ProtectedRoute>
+                      }
+                    />
                     <Route path="contact" element={<Contact />} />
                     <Route path="faq" element={<FaqPage />} />
                     <Route path="*" element={<NotFound />} />
@@ -122,21 +155,7 @@ function App() {
                     }
                   >
                     <Route index element={<GuideDashboard />} />
-                    <Route
-                      path="verification"
-                      element={
-                        <PortalPlaceholderPage
-                          title="Identity verification"
-                          description="Upload a government ID for manual review. Documents stay private and are only visible to you and authorised TripMate staff."
-                          phase="Phase B"
-                          bullets={[
-                            'Upload National ID, passport, or driving licence',
-                            'Documents stored in a private bucket',
-                            'Manual review with an approval note',
-                          ]}
-                        />
-                      }
-                    />
+                    <Route path="verification" element={<GuideVerificationPage />} />
                     <Route
                       path="services"
                       element={
@@ -167,21 +186,7 @@ function App() {
                         />
                       }
                     />
-                    <Route
-                      path="profile"
-                      element={
-                        <PortalPlaceholderPage
-                          title="Guide profile"
-                          description="Tell travellers who you are, where you guide, and what makes your trips different."
-                          phase="Phase B"
-                          bullets={[
-                            'Bio, languages, and specialties',
-                            'Service areas linked to destinations',
-                            'Profile and cover photos',
-                          ]}
-                        />
-                      }
-                    />
+                    <Route path="profile" element={<GuideProfilePage />} />
                     <Route
                       path="*"
                       element={
@@ -205,21 +210,8 @@ function App() {
                     }
                   >
                     <Route index element={<AdminDashboard />} />
-                    <Route
-                      path="guides"
-                      element={
-                        <PortalPlaceholderPage
-                          title="Guide applications"
-                          description="Review guide profiles and identity documents, then approve, reject, or request more information."
-                          phase="Phase B"
-                          bullets={[
-                            'Pending and under-review queue',
-                            'Approve, reject, or suspend with notes',
-                            'Every decision written to the audit log',
-                          ]}
-                        />
-                      }
-                    />
+                    <Route path="guides" element={<AdminGuideQueue />} />
+                    <Route path="guides/:guideId" element={<AdminGuideReviewPage />} />
                     <Route
                       path="users"
                       element={

@@ -5,6 +5,7 @@ import {
   Flag,
   LayoutDashboard,
   Users,
+  UserRound,
 } from 'lucide-react'
 import { DashboardShell } from './DashboardShell'
 import type { PortalNavItem } from './DashboardShell'
@@ -16,6 +17,7 @@ const nav: PortalNavItem[] = [
   { label: 'Bookings', to: '/admin/bookings', icon: CalendarDays },
   { label: 'Content', to: '/admin/content', icon: BookOpen },
   { label: 'Reports', to: '/admin/reports', icon: Flag },
+  { label: 'Guide portal', to: '/guide', icon: UserRound },
 ]
 
 export function AdminLayout() {

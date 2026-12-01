@@ -1,7 +1,7 @@
 # TripMate Bangladesh — Development Status
 
-Last updated: 2026-11-30
-Current phase: **Phase 9/A — Guide marketplace foundation (code complete; SQL and admin setup pending)**
+Last updated: 2026-12-01
+Current phase: **Phase 11/C — Public guide directory and profiles (code complete; verify in production)**
 Backend: **Supabase Free** (Postgres + Auth + Row Level Security)
 Frontend host target: **Cloudflare Workers (Static Assets) Free**
 
@@ -24,7 +24,7 @@ what is missing, and what comes next.
 | Auth client | `@supabase/supabase-js` | Publishable key only |
 | Hosting | Cloudflare Workers (Static Assets) | `wrangler.jsonc` SPA fallback |
 | Lint | oxlint | `npm run lint` |
-| Tests | Vitest | `npm test`; 17 unit tests |
+| Tests | Vitest | `npm test`; 28 unit tests |
 
 ---
 
@@ -40,10 +40,10 @@ what is missing, and what comes next.
 | 6 | Reliability: trip delete/duplicate, fallback, error boundary | **Complete** |
 | 7 | Deploy & share: Cloudflare, uptime ping, SEO, sitemap, print/share | **Complete** |
 | 8 | Speed & quality: WebP images, bundle split, tests + CI, accessibility | **Complete; live** |
-| 9/A | Guide/admin roles, schema, RLS, storage, route guards, portal shells | **Code complete; SQL setup pending** |
-| 10/B | Guide registration, photo/ID upload, verification, admin review | Next |
-| 11/C | Public guide marketplace: directory, profiles, filters | Not started |
-| 12/D | Guide dashboard: services, pricing, availability | Not started |
+| 9/A | Guide/admin roles, schema, RLS, storage, route guards, portal shells | **Complete; verified** |
+| 10/B | Guide registration, photo/ID upload, verification, admin review | **Complete; verified** |
+| 11/C | Public guide marketplace: directory, profiles, filters | **Code complete; verify** |
+| 12/D | Guide dashboard: services, pricing, availability | Next |
 | 13/E | Booking requests, statuses, overlap protection | Not started |
 | 14/F | Traveller guide selection and budget integration | Not started |
 | 15/G | Full admin dashboard: users, guides, trips, bookings | Not started |
@@ -99,8 +99,9 @@ the marketplace never dead-ends.
   RLS policies, triggers, and 8 seeded destinations.
 - **Performance** — UI images converted to WebP (roughly 57% smaller), route-level lazy
   loading, and vendor chunks for React, Supabase, Framer Motion, and icons.
-- **Quality** — Vitest unit tests for budget estimates, suggestions, and auth errors; a
-  GitHub Actions CI workflow runs lint, test, and build on every push and pull request.
+- **Quality** — Vitest unit tests for budget estimates, suggestions, auth errors, role
+  helpers, and guide list/status helpers; a GitHub Actions CI workflow runs lint, test, and
+  build on every push and pull request.
 - **Accessibility** — skip-to-content link, labelled forms and icon buttons, focus-visible
   rings, `role="alert"` form errors, and reduced-motion support.
 - **Guide/admin foundation (Phase 9/A)** — `user_roles` with `traveler`, `guide`, and
@@ -114,7 +115,28 @@ the marketplace never dead-ends.
   Role-aware links appear in the account menu only for authorised users.
 - **Private verification storage** — `guide-photos` (public) and `guide-documents`
   (private) buckets with owner/admin storage policies.
-- **Quality gates** — `npm run lint`, `npm test`, and `npm run build` all pass.
+- **Guide application (Phase 10/B)** — authenticated travellers can apply at
+  `/guide/apply`, create or edit their profile, upload profile and cover photos, choose
+  service areas, and join the guide portal without waiting for approval.
+- **Guide verification** — `/guide/verification` uploads National ID, passport, driving
+  licence, or other documents to the private bucket; rejected guides can read reviewer
+  notes and resubmit.
+- **Admin guide review** — `/admin/guides` filters open/approved/rejected applications;
+  `/admin/guides/:id` shows profile, service areas, and signed document links with approve,
+  reject, and under-review actions. Decisions write a notification and audit-log entry.
+- **Profile visibility** — guide accounts stay private until an admin approves them; public
+  marketplace queries only see approved, active, non-hidden guides.
+- **Public guide directory (Phase 11/C)** — `/guides` lists approved guides with search,
+  destination, and language filters. Cards show photos, base district, languages,
+  specialties, experience, and service areas.
+- **Public guide profiles** — `/guides/:id` shows the approved guide’s story, service-area
+  links, languages, experience, and a verified badge. Private documents and full legal names
+  are never exposed.
+- **District dropdown** — guide applications choose a base district from all 64 districts,
+  grouped by division, instead of typing a free-text location.
+- **Public discovery links** — “Guides” is in the main navigation, footer, and sitemap;
+  `/guides` stays indexable while the private `/guide/` portal is blocked in robots.
+- **Quality gates** — `npm run lint`, `npm test` (28 tests), and `npm run build` all pass.
 
 ### One-time setup still required
 
@@ -130,6 +152,10 @@ Then apply the guide/admin foundation:
 5. Create the admin auth user in **Authentication → Users** (never in code).
 6. Run `supabase/admin_setup.sql` to assign the `admin` role to
    `tanbin47.mcpsc@gmail.com`.
+
+Phase 10/B added the guide self-service policy and the `save_guide_profile` /
+`admin_review_guide` RPCs. Re-run the current `supabase/guides_admin.sql` once if you applied
+an earlier Phase 9/A copy; it is idempotent.
 
 `supabase/migrations/20251126000000_init.sql`, `supabase/migrations/20261201000000_guides_admin.sql`,
 and `supabase/seed.sql` are the split versions for future CLI use.
@@ -171,9 +197,8 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
   stays a placeholder; destination search lives at `/destinations?q=`.
 - Saving a budget directly to a trip (the planner currently hands off to the trip form).
 - Budget history and deeper dashboard reporting.
-- Guide registration form, guide photo/ID upload UI, and the admin review queue (Phase B).
-- Public guide marketplace, service pricing pages, availability calendar, booking flow,
-  and traveller budget integration (Phases C–F).
+- Guide service pricing, availability calendar, booking flow, and traveller budget
+  integration (Phases D–F). The public directory and profiles are now live.
 - Full admin user/trip/booking management, content management, reports, and audit UI
   (Phases G–H).
 - AI assistant and itinerary editor (Phase 19).
@@ -184,7 +209,7 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
 
 ## 6. Known issues / limitations
 
-1. **Two SQL steps.** Auth works without them, but profiles/trips need `supabase/setup.sql`, and guide/admin portals need `supabase/guides_admin.sql` plus `supabase/admin_setup.sql`.
+1. **Three SQL steps.** Auth works without them, but profiles/trips need `supabase/setup.sql`, guide/admin portals need `supabase/guides_admin.sql`, and the admin role needs `supabase/admin_setup.sql`. Re-run `guides_admin.sql` after pulling Phase 10/B.
 2. **Email confirmation is disabled** for the demo. Password-reset emails need SMTP.
 3. **Initial JS is split into vendor chunks.** The entry is ~118 kB; React (~258 kB),
    Supabase (~218 kB), and Framer Motion (~143 kB) load as separate cached chunks.
@@ -209,6 +234,13 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
     `/admin/login`.
 15. **Roles load from `user_roles` after login.** If the guide/admin SQL has not been run,
     the portals will deny access even for an existing account.
+16. **Guide accounts join themselves.** Applying creates the guide profile and inserts the
+    `guide` role so the applicant can enter the guide portal while review is pending. Public
+    listing still requires admin approval.
+17. **Phase 10/B needs the new RPCs.** If the guide form reports a missing function or the
+    portal cannot be unlocked, re-run the current `supabase/guides_admin.sql`.
+18. **Public guides live at `/guides`.** The private guide portal is under `/guide/`.
+    `robots.txt` blocks `/guide/` and exact `/guide$`, so `/guides` stays indexable.
 
 ---
 
@@ -284,7 +316,6 @@ Never put the `service_role` / secret key in the frontend.
 
 ## 11. Next step
 
-**Phase 10/B:** guide registration and verification — a real application form, profile and
-cover photo upload, private ID document upload, and the minimal admin review queue. Phase
-9/A is complete once the SQL is applied, the admin user is created, and `/admin` and
-`/guide` are verified in production.
+**Phase 12/D:** guide services, BDT pricing, group limits, included/excluded items, and
+availability. Before starting, verify `/guides` and `/guides/:id` with an approved guide,
+including the destination and language filters.

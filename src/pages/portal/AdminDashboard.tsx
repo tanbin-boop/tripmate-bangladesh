@@ -6,23 +6,18 @@ import {
   Flag,
   Users,
 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/auth'
 import { usePageMeta } from '../../hooks/usePageMeta'
-
-const stats = [
-  { label: 'Guide applications', value: '0', icon: BadgeCheck },
-  { label: 'Travellers', value: '0', icon: Users },
-  { label: 'Guide bookings', value: '0', icon: CalendarDays },
-  { label: 'Open reports', value: '0', icon: Flag },
-]
+import { fetchGuideApplications } from '../../lib/guides'
 
 const actions = [
   {
     title: 'Review guide applications',
     description: 'Check identity documents and approve or reject guides.',
     to: '/admin/guides',
-    phase: 'Phase B',
+    phase: 'Live',
   },
   {
     title: 'Manage travellers',
@@ -47,7 +42,7 @@ const actions = [
 const liveChecks = [
   'Admin-only sign-in uses the user_roles table',
   'Row Level Security protects every guide table',
-  'Audit logging is ready for admin actions',
+  'Guide decisions write to the audit log',
   'Private guide documents are not public',
 ]
 
@@ -55,7 +50,32 @@ export function AdminDashboard() {
   usePageMeta({ title: 'Admin dashboard', noindex: true })
 
   const { user, profile } = useAuth()
+  const [openCount, setOpenCount] = useState<number | null>(null)
   const name = profile?.full_name?.trim() || user?.email?.split('@')[0] || 'Admin'
+
+  useEffect(() => {
+    let active = true
+
+    fetchGuideApplications('open').then((result) => {
+      if (!active) return
+      setOpenCount(result.data.length)
+    })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const stats = [
+    {
+      label: 'Guide applications',
+      value: openCount === null ? '…' : `${openCount} open`,
+      icon: BadgeCheck,
+    },
+    { label: 'Travellers', value: '0', icon: Users },
+    { label: 'Guide bookings', value: '0', icon: CalendarDays },
+    { label: 'Open reports', value: '0', icon: Flag },
+  ]
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -66,13 +86,13 @@ export function AdminDashboard() {
             Admin <span className="serif-accent text-pine">control room.</span>
           </h1>
           <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-muted">
-            Signed in as {name}. The marketplace schema and access rules are in place; review
-            tools arrive next.
+            Signed in as {name}. Guide applications and identity review are live now; the rest of
+            the marketplace tools follow in later phases.
           </p>
         </div>
         <span className="inline-flex w-fit items-center gap-2 rounded-full bg-lime-soft px-3.5 py-2 text-[10px] font-bold tracking-[0.12em] text-forest uppercase">
           <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-          Foundation live
+          Guide review live
         </span>
       </div>
 
