@@ -14,6 +14,7 @@ const guides: PublicGuide[] = [
     profile_photo_url: null,
     cover_photo_url: null,
     service_areas: ['sylhet', 'sajek-valley'],
+    starting_price_bdt: 4500,
   },
   {
     id: 'guide-2',
@@ -26,6 +27,7 @@ const guides: PublicGuide[] = [
     profile_photo_url: null,
     cover_photo_url: null,
     service_areas: ['coxs-bazar', 'saint-martin'],
+    starting_price_bdt: 3200,
   },
 ]
 

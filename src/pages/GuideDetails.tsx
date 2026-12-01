@@ -4,24 +4,37 @@ import {
   ArrowRight,
   BadgeCheck,
   CalendarDays,
+  Check,
   CheckCircle2,
   Languages,
   MapPin,
   Sparkles,
   Star,
+  Users,
+  X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useDestinations } from '../hooks/useDestinations'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { formatDateKey } from '../lib/calendar'
 import { fetchPublicGuide } from '../lib/guideDirectory'
 import type { PublicGuide } from '../lib/guideDirectory'
+import {
+  fetchNextAvailableDate,
+  fetchPublicGuideServices,
+  formatBdt,
+  pricingTypeLabel,
+} from '../lib/guideServices'
+import type { GuideService } from '../lib/guideServices'
 
 export function GuideDetails() {
   const { guideId } = useParams<{ guideId: string }>()
   const { data: destinations } = useDestinations()
   const [guide, setGuide] = useState<PublicGuide | null>(null)
+  const [services, setServices] = useState<GuideService[]>([])
+  const [nextAvailable, setNextAvailable] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
@@ -40,10 +53,16 @@ export function GuideDetails() {
 
     let active = true
 
-    fetchPublicGuide(guideId).then((result) => {
+    Promise.all([
+      fetchPublicGuide(guideId),
+      fetchPublicGuideServices(guideId),
+      fetchNextAvailableDate(guideId),
+    ]).then(([guideResult, servicesResult, availabilityResult]) => {
       if (!active) return
-      setGuide(result.data)
-      setError(result.error ?? '')
+      setGuide(guideResult.data)
+      setServices(servicesResult.data)
+      setNextAvailable(availabilityResult.date)
+      setError(guideResult.error ?? '')
       setLoadedGuideId(guideId)
       setLoading(false)
     })
@@ -193,6 +212,11 @@ export function GuideDetails() {
               </div>
 
               <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+                {guide.starting_price_bdt !== null ? (
+                  <p className="text-[11px] font-bold text-pine">
+                    From {formatBdt(guide.starting_price_bdt)}
+                  </p>
+                ) : null}
                 <Link to="/plan-trip" className="btn btn-dark btn-sm">
                   Plan a trip
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -239,6 +263,82 @@ export function GuideDetails() {
                   </div>
                 </div>
               ) : null}
+            </section>
+
+            <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <span className="eyebrow text-pine">Services and pricing</span>
+                  <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
+                    Prices are set in BDT by the guide.
+                  </p>
+                </div>
+                {guide.starting_price_bdt !== null ? (
+                  <span className="rounded-full bg-lime-soft px-3 py-1.5 text-[10px] font-bold text-forest">
+                    From {formatBdt(guide.starting_price_bdt)}
+                  </span>
+                ) : null}
+              </div>
+
+              {services.length === 0 ? (
+                <p className="mt-4 text-[12px] text-muted">
+                  This guide has not listed services yet.
+                </p>
+              ) : (
+                <div className="mt-4 grid gap-3">
+                  {services.map((service) => (
+                    <article
+                      key={service.id}
+                      className="rounded-2xl border border-line/80 bg-cream/35 p-4"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h3 className="text-[13.5px] font-extrabold tracking-[-0.02em]">
+                            {service.title}
+                          </h3>
+                          <p className="mt-1 inline-flex flex-wrap items-center gap-1.5 text-[10px] text-muted">
+                            <span>{pricingTypeLabel(service.pricing_type)}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{serviceDuration(service)}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className="inline-flex items-center gap-1">
+                              <Users className="h-3 w-3" aria-hidden="true" />
+                              {service.min_people}–{service.max_people} travellers
+                            </span>
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-[16px] leading-none font-extrabold tracking-[-0.03em]">
+                            {formatBdt(service.price_bdt)}
+                          </p>
+                          <p className="mt-1 text-[8.5px] font-bold tracking-[0.1em] text-muted uppercase">
+                            {pricingTypeLabel(service.pricing_type)}
+                          </p>
+                        </div>
+                      </div>
+
+                      {service.description ? (
+                        <p className="mt-2.5 text-[11.5px] leading-relaxed text-ink/75">
+                          {service.description}
+                        </p>
+                      ) : null}
+
+                      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                        <ServiceList title="Included" items={service.included} tone="lime" />
+                        <ServiceList
+                          title="Not included"
+                          items={service.excluded}
+                          tone="clay"
+                        />
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+
+              <p className="mt-4 text-[10px] text-muted">
+                Booking requests arrive in the marketplace phase.
+              </p>
             </section>
 
             <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
@@ -301,6 +401,16 @@ export function GuideDetails() {
                       : 'New guide'
                   }
                 />
+                <Detail
+                  label="Next available"
+                  value={nextAvailable ? formatDateKey(nextAvailable) : 'Not listed'}
+                />
+                {guide.starting_price_bdt !== null ? (
+                  <Detail
+                    label="Starting price"
+                    value={formatBdt(guide.starting_price_bdt)}
+                  />
+                ) : null}
               </dl>
               <Link to="/plan-trip" className="btn btn-dark btn-sm mt-5 w-full">
                 Plan a trip
@@ -344,6 +454,47 @@ export function GuideDetails() {
         </div>
       </div>
     </section>
+  )
+}
+
+function serviceDuration(service: GuideService) {
+  if (service.duration_hours === null) return 'Flexible duration'
+  const hours = Number(service.duration_hours)
+  return `${hours} ${hours === 1 ? 'hour' : 'hours'}`
+}
+
+function ServiceList({
+  title,
+  items,
+  tone,
+}: {
+  title: string
+  items: string[]
+  tone: 'lime' | 'clay'
+}) {
+  const Icon = tone === 'lime' ? Check : X
+
+  return (
+    <div>
+      <p className="text-[8.5px] font-bold tracking-[0.1em] text-muted uppercase">{title}</p>
+      {items.length === 0 ? (
+        <p className="mt-1 text-[10.5px] text-muted">Not listed</p>
+      ) : (
+        <ul className="mt-1.5 space-y-1">
+          {items.map((item) => (
+            <li key={item} className="flex items-start gap-1.5 text-[10.5px] leading-relaxed">
+              <Icon
+                className={`mt-0.5 h-3 w-3 shrink-0 ${
+                  tone === 'lime' ? 'text-pine' : 'text-clay'
+                }`}
+                aria-hidden="true"
+              />
+              {item}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
 

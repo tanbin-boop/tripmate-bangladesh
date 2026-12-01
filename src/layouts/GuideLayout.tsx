@@ -2,6 +2,7 @@ import {
   BadgeCheck,
   Briefcase,
   CalendarDays,
+  CalendarRange,
   LayoutDashboard,
   ShieldCheck,
   UserRound,
@@ -15,6 +16,7 @@ const baseNav: PortalNavItem[] = [
   { label: 'Overview', to: '/guide', icon: LayoutDashboard, end: true },
   { label: 'Verification', to: '/guide/verification', icon: BadgeCheck },
   { label: 'Services', to: '/guide/services', icon: Briefcase },
+  { label: 'Availability', to: '/guide/availability', icon: CalendarRange },
   { label: 'Bookings', to: '/guide/bookings', icon: CalendarDays },
   { label: 'Guide profile', to: '/guide/profile', icon: UserRound },
 ]

@@ -405,12 +405,13 @@ from public.guide_services
 where is_active
 group by guide_id;
 
-create or replace view public.guide_directory
+drop view if exists public.guide_directory;
+
+create view public.guide_directory
 with (security_invoker = true) as
 select
   g.id,
   g.display_name,
-  g.full_name,
   g.bio,
   g.base_location,
   g.languages,

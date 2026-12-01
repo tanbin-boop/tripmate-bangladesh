@@ -22,6 +22,7 @@ import {
   verificationTone,
 } from '../../lib/guides'
 import type { GuideNotification } from '../../lib/guides'
+import { fetchGuideServices } from '../../lib/guideServices'
 import { hasRole } from '../../lib/roles'
 
 export function GuideDashboard() {
@@ -30,6 +31,7 @@ export function GuideDashboard() {
   const { user, profile, roles } = useAuth()
   const { profile: guideProfile, loading } = useMyGuideProfile(user?.id)
   const [notifications, setNotifications] = useState<GuideNotification[]>([])
+  const [serviceCount, setServiceCount] = useState<number | null>(null)
   const isAdmin = hasRole(roles, 'admin')
 
   const firstName =
@@ -53,6 +55,21 @@ export function GuideDashboard() {
     }
   }, [user])
 
+  useEffect(() => {
+    if (!guideProfile) return
+
+    let active = true
+
+    fetchGuideServices(guideProfile.id).then((result) => {
+      if (!active) return
+      setServiceCount(result.data.length)
+    })
+
+    return () => {
+      active = false
+    }
+  }, [guideProfile])
+
   async function markRead(id: string) {
     setNotifications((current) =>
       current.map((notification) =>
@@ -64,13 +81,20 @@ export function GuideDashboard() {
     await markNotificationRead(id)
   }
 
+  const approved = guideProfile?.verification_status === 'approved'
+  const hasServices = (serviceCount ?? 0) > 0
+
   const stats = [
     {
       label: 'Verification',
       value: guideProfile ? verificationLabel(guideProfile.verification_status) : 'Not started',
       icon: BadgeCheck,
     },
-    { label: 'Services', value: '0', icon: Briefcase },
+    {
+      label: 'Services',
+      value: guideProfile ? (serviceCount === null ? '…' : String(serviceCount)) : '0',
+      icon: Briefcase,
+    },
     { label: 'Bookings', value: '0', icon: CalendarDays },
     { label: 'Rating', value: '—', icon: Star },
   ]
@@ -99,9 +123,16 @@ export function GuideDashboard() {
     },
     {
       title: 'Publish your services',
-      description: 'Set pricing, group size, and what is included.',
+      description: 'Set BDT pricing, group size, and what is included.',
       to: '/guide/services',
-      state: 'Phase D',
+      state: hasServices ? (approved ? 'Live' : 'Draft') : 'Start',
+      done: hasServices && approved,
+    },
+    {
+      title: 'Set your availability',
+      description: 'Mark dates you can guide and block the days you cannot.',
+      to: '/guide/availability',
+      state: guideProfile ? 'Open' : 'Locked',
       done: false,
     },
     {
@@ -123,7 +154,7 @@ export function GuideDashboard() {
           </h1>
           <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-muted">
             {guideProfile
-              ? 'Manage your profile, keep verification current, and get ready for your first travellers.'
+              ? 'Manage your profile, services, and availability while you get ready for your first travellers.'
               : 'Create your guide profile and upload an identity document to join the review queue.'}
           </p>
         </div>
@@ -202,7 +233,7 @@ export function GuideDashboard() {
             <div>
               <h2 className="text-[16px] font-extrabold tracking-[-0.03em]">Your next steps</h2>
               <p className="mt-1 text-[12px] text-muted">
-                Profile and verification are live now. Services and bookings come next.
+                Profile, services, and availability are live now. Bookings come next.
               </p>
             </div>
           </div>

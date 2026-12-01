@@ -20,6 +20,7 @@ import {
   filterPublicGuides,
 } from '../lib/guideDirectory'
 import type { PublicGuide } from '../lib/guideDirectory'
+import { formatBdt } from '../lib/guideServices'
 
 export function Guides() {
   usePageMeta({
@@ -264,6 +265,11 @@ export function Guides() {
                       <BadgeCheck className="h-3 w-3 text-lime" aria-hidden="true" />
                       Verified
                     </span>
+                    {guide.starting_price_bdt !== null ? (
+                      <span className="absolute right-3 bottom-3 rounded-full bg-white/90 px-2.5 py-1.5 text-[10px] font-extrabold text-forest shadow-card backdrop-blur">
+                        From {formatBdt(guide.starting_price_bdt)}
+                      </span>
+                    ) : null}
                   </div>
 
                   <div className="flex flex-1 flex-col p-5">

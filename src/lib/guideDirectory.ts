@@ -11,6 +11,7 @@ export type PublicGuide = {
   profile_photo_url: string | null
   cover_photo_url: string | null
   service_areas: string[]
+  starting_price_bdt: number | null
 }
 
 export type PublicGuideFilters = {
@@ -22,7 +23,7 @@ export type PublicGuideFilters = {
 type PublicGuideRow = Omit<PublicGuide, 'service_areas'>
 
 const guideColumns =
-  'id,display_name,bio,base_location,languages,specialties,years_experience,profile_photo_url,cover_photo_url'
+  'id,display_name,bio,base_location,languages,specialties,years_experience,profile_photo_url,cover_photo_url,starting_price_bdt'
 
 async function attachServiceAreas(rows: PublicGuideRow[]): Promise<PublicGuide[]> {
   if (rows.length === 0) return []
@@ -48,12 +49,12 @@ async function attachServiceAreas(rows: PublicGuideRow[]): Promise<PublicGuide[]
 
 export async function fetchPublicGuides() {
   const { data, error } = await supabase
-    .from('guide_profiles')
+    .from('guide_directory')
     .select(guideColumns)
     .eq('verification_status', 'approved')
     .eq('is_active', true)
     .eq('is_hidden', false)
-    .order('created_at', { ascending: false })
+    .order('display_name', { ascending: true })
 
   if (error) {
     return { data: [] as PublicGuide[], error: 'Could not load guides right now.' }
@@ -64,7 +65,7 @@ export async function fetchPublicGuides() {
 
 export async function fetchPublicGuide(guideId: string) {
   const { data, error } = await supabase
-    .from('guide_profiles')
+    .from('guide_directory')
     .select(guideColumns)
     .eq('id', guideId)
     .eq('verification_status', 'approved')

@@ -1,7 +1,7 @@
 # TripMate Bangladesh — Development Status
 
 Last updated: 2026-12-01
-Current phase: **Phase 11/C — Public guide directory and profiles (code complete; verify in production)**
+Current phase: **Phase 12/D — Guide services, BDT pricing, and availability (code complete; verify in production)**
 Backend: **Supabase Free** (Postgres + Auth + Row Level Security)
 Frontend host target: **Cloudflare Workers (Static Assets) Free**
 
@@ -24,7 +24,7 @@ what is missing, and what comes next.
 | Auth client | `@supabase/supabase-js` | Publishable key only |
 | Hosting | Cloudflare Workers (Static Assets) | `wrangler.jsonc` SPA fallback |
 | Lint | oxlint | `npm run lint` |
-| Tests | Vitest | `npm test`; 28 unit tests |
+| Tests | Vitest | `npm test`; 38 unit tests |
 
 ---
 
@@ -42,8 +42,9 @@ what is missing, and what comes next.
 | 8 | Speed & quality: WebP images, bundle split, tests + CI, accessibility | **Complete; live** |
 | 9/A | Guide/admin roles, schema, RLS, storage, route guards, portal shells | **Complete; verified** |
 | 10/B | Guide registration, photo/ID upload, verification, admin review | **Complete; verified** |
-| 11/C | Public guide marketplace: directory, profiles, filters | **Code complete; verify** |
-| 12/D | Guide dashboard: services, pricing, availability | Next |
+| 11/C | Public guide marketplace: directory, profiles, filters | **Complete; verified** |
+| 12/D | Guide services, BDT pricing, group limits, availability | **Code complete; verify** |
+| 13/E | Booking requests: accept/decline, date blocking, notifications | Next |
 | 13/E | Booking requests, statuses, overlap protection | Not started |
 | 14/F | Traveller guide selection and budget integration | Not started |
 | 15/G | Full admin dashboard: users, guides, trips, bookings | Not started |
@@ -100,8 +101,8 @@ the marketplace never dead-ends.
 - **Performance** — UI images converted to WebP (roughly 57% smaller), route-level lazy
   loading, and vendor chunks for React, Supabase, Framer Motion, and icons.
 - **Quality** — Vitest unit tests for budget estimates, suggestions, auth errors, role
-  helpers, and guide list/status helpers; a GitHub Actions CI workflow runs lint, test, and
-  build on every push and pull request.
+  helpers, guide list/status helpers, service pricing validation, and calendar dates; a
+  GitHub Actions CI workflow runs lint, test, and build on every push and pull request.
 - **Accessibility** — skip-to-content link, labelled forms and icon buttons, focus-visible
   rings, `role="alert"` form errors, and reduced-motion support.
 - **Guide/admin foundation (Phase 9/A)** — `user_roles` with `traveler`, `guide`, and
@@ -132,11 +133,20 @@ the marketplace never dead-ends.
 - **Public guide profiles** — `/guides/:id` shows the approved guide’s story, service-area
   links, languages, experience, and a verified badge. Private documents and full legal names
   are never exposed.
+- **Guide services and BDT pricing (Phase 12/D)** — `/guide/services` creates, edits, hides,
+  and deletes services with half-day, full-day, hourly, per-person, or custom pricing.
+  Services store group limits plus included and excluded items. Public profiles show active
+  services and a starting price; inactive services stay private.
+- **Guide availability** — `/guide/availability` is a month calendar for marking dates
+  available or unavailable, with optional notes. Only today and future dates are public.
+  Public profiles show the next available date.
+- **Starting prices in the directory** — `/guides` cards show “From ৳…” when an approved guide
+  has at least one active service.
 - **District dropdown** — guide applications choose a base district from all 64 districts,
   grouped by division, instead of typing a free-text location.
 - **Public discovery links** — “Guides” is in the main navigation, footer, and sitemap;
   `/guides` stays indexable while the private `/guide/` portal is blocked in robots.
-- **Quality gates** — `npm run lint`, `npm test` (28 tests), and `npm run build` all pass.
+- **Quality gates** — `npm run lint`, `npm test` (38 tests), and `npm run build` all pass.
 
 ### One-time setup still required
 
@@ -155,7 +165,9 @@ Then apply the guide/admin foundation:
 
 Phase 10/B added the guide self-service policy and the `save_guide_profile` /
 `admin_review_guide` RPCs. Re-run the current `supabase/guides_admin.sql` once if you applied
-an earlier Phase 9/A copy; it is idempotent.
+an earlier Phase 9/A copy; it is idempotent. Phase 12/D uses the existing `guide_services` and
+`guide_availability` tables. Re-run `guides_admin.sql` once more to remove the private
+`full_name` column from the public `guide_directory` view.
 
 `supabase/migrations/20251126000000_init.sql`, `supabase/migrations/20261201000000_guides_admin.sql`,
 and `supabase/seed.sql` are the split versions for future CLI use.
@@ -197,8 +209,8 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
   stays a placeholder; destination search lives at `/destinations?q=`.
 - Saving a budget directly to a trip (the planner currently hands off to the trip form).
 - Budget history and deeper dashboard reporting.
-- Guide service pricing, availability calendar, booking flow, and traveller budget
-  integration (Phases D–F). The public directory and profiles are now live.
+- Guide booking flow, traveller budget integration, and post-trip reviews (Phases E–F).
+  Service pricing and availability are now live.
 - Full admin user/trip/booking management, content management, reports, and audit UI
   (Phases G–H).
 - AI assistant and itinerary editor (Phase 19).
@@ -316,6 +328,6 @@ Never put the `service_role` / secret key in the frontend.
 
 ## 11. Next step
 
-**Phase 12/D:** guide services, BDT pricing, group limits, included/excluded items, and
-availability. Before starting, verify `/guides` and `/guides/:id` with an approved guide,
-including the destination and language filters.
+**Phase 13/E:** booking requests. Add traveller request forms, guide accept/decline actions,
+date-overlap blocking, status notifications, and the booking list for both portals. Verify
+services, pricing, availability, and public profile display before starting.

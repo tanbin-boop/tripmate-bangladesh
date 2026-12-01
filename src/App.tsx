@@ -62,6 +62,14 @@ const GuideDashboard = lazy(() =>
 const GuideProfilePage = lazy(() =>
   import('./pages/portal/GuideProfilePage').then((m) => ({ default: m.GuideProfilePage })),
 )
+const GuideServicesPage = lazy(() =>
+  import('./pages/portal/GuideServicesPage').then((m) => ({ default: m.GuideServicesPage })),
+)
+const GuideAvailabilityPage = lazy(() =>
+  import('./pages/portal/GuideAvailabilityPage').then((m) => ({
+    default: m.GuideAvailabilityPage,
+  })),
+)
 const GuideVerificationPage = lazy(() =>
   import('./pages/portal/GuideVerificationPage').then((m) => ({
     default: m.GuideVerificationPage,
@@ -156,21 +164,8 @@ function App() {
                   >
                     <Route index element={<GuideDashboard />} />
                     <Route path="verification" element={<GuideVerificationPage />} />
-                    <Route
-                      path="services"
-                      element={
-                        <PortalPlaceholderPage
-                          title="Your services"
-                          description="Create the guided experiences travellers can book, with transparent BDT pricing and group limits."
-                          phase="Phase D"
-                          bullets={[
-                            'Hourly, half-day, full-day, and per-person pricing',
-                            'Included and excluded items',
-                            'Minimum and maximum group size',
-                          ]}
-                        />
-                      }
-                    />
+                    <Route path="services" element={<GuideServicesPage />} />
+                    <Route path="availability" element={<GuideAvailabilityPage />} />
                     <Route
                       path="bookings"
                       element={
