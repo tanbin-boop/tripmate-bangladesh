@@ -17,6 +17,14 @@ const Guides = lazy(() => import('./pages/Guides').then((m) => ({ default: m.Gui
 const GuideDetails = lazy(() =>
   import('./pages/GuideDetails').then((m) => ({ default: m.GuideDetails })),
 )
+const GuideBookingRequestPage = lazy(() =>
+  import('./pages/GuideBookingRequestPage').then((m) => ({
+    default: m.GuideBookingRequestPage,
+  })),
+)
+const BookingsPage = lazy(() =>
+  import('./pages/BookingsPage').then((m) => ({ default: m.BookingsPage })),
+)
 const Destinations = lazy(() =>
   import('./pages/Destinations').then((m) => ({ default: m.Destinations })),
 )
@@ -70,6 +78,11 @@ const GuideAvailabilityPage = lazy(() =>
     default: m.GuideAvailabilityPage,
   })),
 )
+const GuideBookingsPage = lazy(() =>
+  import('./pages/portal/GuideBookingsPage').then((m) => ({
+    default: m.GuideBookingsPage,
+  })),
+)
 const GuideVerificationPage = lazy(() =>
   import('./pages/portal/GuideVerificationPage').then((m) => ({
     default: m.GuideVerificationPage,
@@ -106,6 +119,14 @@ function App() {
                     <Route path="explore" element={<Explore />} />
                     <Route path="guides" element={<Guides />} />
                     <Route path="guides/:guideId" element={<GuideDetails />} />
+                    <Route
+                      path="guides/:guideId/book"
+                      element={
+                        <ProtectedRoute>
+                          <GuideBookingRequestPage />
+                        </ProtectedRoute>
+                      }
+                    />
                     <Route path="destinations" element={<Destinations />} />
                     <Route path="destinations/:slug" element={<DestinationDetails />} />
                     <Route path="plan-trip" element={<PlanTrip />} />
@@ -118,6 +139,14 @@ function App() {
                       element={
                         <ProtectedRoute>
                           <Dashboard />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="bookings"
+                      element={
+                        <ProtectedRoute>
+                          <BookingsPage />
                         </ProtectedRoute>
                       }
                     />
@@ -166,21 +195,7 @@ function App() {
                     <Route path="verification" element={<GuideVerificationPage />} />
                     <Route path="services" element={<GuideServicesPage />} />
                     <Route path="availability" element={<GuideAvailabilityPage />} />
-                    <Route
-                      path="bookings"
-                      element={
-                        <PortalPlaceholderPage
-                          title="Booking requests"
-                          description="Respond to traveller requests, confirm dates, and mark completed trips."
-                          phase="Phase E"
-                          bullets={[
-                            'Accept or reject requests',
-                            'Overlapping dates are blocked',
-                            'Notifications for every status change',
-                          ]}
-                        />
-                      }
-                    />
+                    <Route path="bookings" element={<GuideBookingsPage />} />
                     <Route path="profile" element={<GuideProfilePage />} />
                     <Route
                       path="*"

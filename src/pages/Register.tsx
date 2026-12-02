@@ -4,7 +4,7 @@ import { AuthPageShell } from '../components/auth/AuthPageShell'
 import { useAuth } from '../context/auth'
 import { usePageMeta } from '../hooks/usePageMeta'
 
-type RegisterState = { from?: { pathname?: string } } | null
+type RegisterState = { from?: { pathname?: string; search?: string } } | null
 
 export function Register() {
   usePageMeta({ title: 'Create an account', noindex: true })
@@ -13,7 +13,9 @@ export function Register() {
   const navigate = useNavigate()
   const location = useLocation()
   const state = location.state as RegisterState
-  const redirectTo = state?.from?.pathname ?? '/dashboard'
+  const redirectTo = state?.from
+    ? `${state.from.pathname ?? '/dashboard'}${state.from.search ?? ''}`
+    : '/dashboard'
 
   if (!loading && user) {
     return <Navigate to={redirectTo} replace />

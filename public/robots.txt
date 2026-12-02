@@ -4,6 +4,7 @@ Allow: /
 # Private account pages — keep out of search results.
 Disallow: /dashboard
 Disallow: /saved-trips
+Disallow: /bookings
 Disallow: /profile
 Disallow: /trip/
 Disallow: /itinerary/
@@ -11,6 +12,7 @@ Disallow: /login
 Disallow: /register
 Disallow: /admin
 Disallow: /guide/
+Disallow: /guides/*/book
 Disallow: /guide$
 
 # Live Cloudflare Worker URL.

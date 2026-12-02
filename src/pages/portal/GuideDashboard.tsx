@@ -22,6 +22,7 @@ import {
   verificationTone,
 } from '../../lib/guides'
 import type { GuideNotification } from '../../lib/guides'
+import { fetchGuideBookings } from '../../lib/bookings'
 import { fetchGuideServices } from '../../lib/guideServices'
 import { hasRole } from '../../lib/roles'
 
@@ -32,6 +33,7 @@ export function GuideDashboard() {
   const { profile: guideProfile, loading } = useMyGuideProfile(user?.id)
   const [notifications, setNotifications] = useState<GuideNotification[]>([])
   const [serviceCount, setServiceCount] = useState<number | null>(null)
+  const [pendingBookings, setPendingBookings] = useState<number | null>(null)
   const isAdmin = hasRole(roles, 'admin')
 
   const firstName =
@@ -65,6 +67,13 @@ export function GuideDashboard() {
       setServiceCount(result.data.length)
     })
 
+    fetchGuideBookings(guideProfile.id).then((result) => {
+      if (!active) return
+      setPendingBookings(
+        result.data.filter((booking) => booking.status === 'pending').length,
+      )
+    })
+
     return () => {
       active = false
     }
@@ -95,7 +104,11 @@ export function GuideDashboard() {
       value: guideProfile ? (serviceCount === null ? '…' : String(serviceCount)) : '0',
       icon: Briefcase,
     },
-    { label: 'Bookings', value: '0', icon: CalendarDays },
+    {
+      label: 'Pending requests',
+      value: pendingBookings === null ? '…' : String(pendingBookings),
+      icon: CalendarDays,
+    },
     { label: 'Rating', value: '—', icon: Star },
   ]
 
@@ -139,7 +152,12 @@ export function GuideDashboard() {
       title: 'Manage booking requests',
       description: 'Accept, decline, and complete traveller bookings.',
       to: '/guide/bookings',
-      state: 'Phase E',
+      state:
+        pendingBookings === null
+          ? '…'
+          : pendingBookings > 0
+            ? `${pendingBookings} pending`
+            : 'Open',
       done: false,
     },
   ]
@@ -233,7 +251,7 @@ export function GuideDashboard() {
             <div>
               <h2 className="text-[16px] font-extrabold tracking-[-0.03em]">Your next steps</h2>
               <p className="mt-1 text-[12px] text-muted">
-                Profile, services, and availability are live now. Bookings come next.
+                Profile, services, availability, and booking requests are live now.
               </p>
             </div>
           </div>

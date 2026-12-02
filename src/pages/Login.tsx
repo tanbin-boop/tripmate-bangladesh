@@ -4,7 +4,7 @@ import { AuthPageShell } from '../components/auth/AuthPageShell'
 import { useAuth } from '../context/auth'
 import { usePageMeta } from '../hooks/usePageMeta'
 
-type LoginState = { from?: { pathname?: string } } | null
+type LoginState = { from?: { pathname?: string; search?: string } } | null
 
 export function Login() {
   usePageMeta({ title: 'Log in', noindex: true })
@@ -13,7 +13,9 @@ export function Login() {
   const navigate = useNavigate()
   const location = useLocation()
   const state = location.state as LoginState
-  const redirectTo = state?.from?.pathname ?? '/dashboard'
+  const redirectTo = state?.from
+    ? `${state.from.pathname ?? '/dashboard'}${state.from.search ?? ''}`
+    : '/dashboard'
 
   if (!loading && user) {
     return <Navigate to={redirectTo} replace />

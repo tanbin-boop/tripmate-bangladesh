@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   BadgeCheck,
   Bookmark,
+  CalendarDays,
   ChevronDown,
   LayoutDashboard,
   LogOut,
@@ -254,6 +255,13 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                       Saved trips
                     </NavMenuItem>
                     <NavMenuItem
+                      to="/bookings"
+                      icon={CalendarDays}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      My bookings
+                    </NavMenuItem>
+                    <NavMenuItem
                       to="/profile"
                       icon={UserRound}
                       onClick={() => setMenuOpen(false)}
@@ -431,6 +439,14 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                       >
                         Saved trips
                         <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                      <Link
+                        to="/bookings"
+                        onClick={() => setOpen(false)}
+                        className="btn btn-light btn-sm justify-between"
+                      >
+                        My bookings
+                        <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                       <Link
                         to="/profile"

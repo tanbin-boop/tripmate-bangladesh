@@ -217,11 +217,18 @@ export function GuideDetails() {
                     From {formatBdt(guide.starting_price_bdt)}
                   </p>
                 ) : null}
-                <Link to="/plan-trip" className="btn btn-dark btn-sm">
-                  Plan a trip
+                <Link
+                  to={services.length > 0 ? `/guides/${guide.id}/book` : '/plan-trip'}
+                  className="btn btn-dark btn-sm"
+                >
+                  {services.length > 0 ? 'Request booking' : 'Plan a trip'}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
-                <p className="text-[10px] text-muted">Guide booking requests are coming next.</p>
+                <p className="text-[10px] text-muted">
+                  {services.length > 0
+                    ? 'Free to request. The guide accepts or declines.'
+                    : 'Services are not listed yet.'}
+                </p>
               </div>
             </div>
 
@@ -331,13 +338,23 @@ export function GuideDetails() {
                           tone="clay"
                         />
                       </div>
+
+                      <div className="mt-3 flex justify-end">
+                        <Link
+                          to={`/guides/${guide.id}/book?service=${service.id}`}
+                          className="btn btn-light btn-sm"
+                        >
+                          Request this service
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
+                      </div>
                     </article>
                   ))}
                 </div>
               )}
 
               <p className="mt-4 text-[10px] text-muted">
-                Booking requests arrive in the marketplace phase.
+                Sending a request is free. The guide responds before the booking is confirmed.
               </p>
             </section>
 
@@ -412,11 +429,16 @@ export function GuideDetails() {
                   />
                 ) : null}
               </dl>
-              <Link to="/plan-trip" className="btn btn-dark btn-sm mt-5 w-full">
-                Plan a trip
+              <Link
+                to={services.length > 0 ? `/guides/${guide.id}/book` : '/plan-trip'}
+                className="btn btn-dark btn-sm mt-5 w-full"
+              >
+                {services.length > 0 ? 'Request booking' : 'Plan a trip'}
               </Link>
               <p className="mt-2 text-center text-[10px] text-muted">
-                Booking requests arrive in the marketplace phase.
+                {services.length > 0
+                  ? 'Free to request. The guide accepts or declines.'
+                  : 'Services are not listed yet.'}
               </p>
             </section>
 

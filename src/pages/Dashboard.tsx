@@ -19,7 +19,7 @@ export function Dashboard() {
   usePageMeta({ title: 'Dashboard', noindex: true })
 
   const { user, profile, roles } = useAuth()
-  const [counts, setCounts] = useState({ trips: 0, saved: 0 })
+  const [counts, setCounts] = useState({ trips: 0, saved: 0, bookings: 0 })
 
   useEffect(() => {
     if (!user) return
@@ -27,16 +27,24 @@ export function Dashboard() {
     let active = true
 
     async function load() {
-      const [trips, saved] = await Promise.all([
+      const [trips, saved, bookings] = await Promise.all([
         supabase.from('trips').select('id', { count: 'exact', head: true }).eq('user_id', userId),
         supabase
           .from('saved_destinations')
           .select('destination_id', { count: 'exact', head: true })
           .eq('user_id', userId),
+        supabase
+          .from('guide_bookings')
+          .select('id', { count: 'exact', head: true })
+          .eq('traveler_id', userId),
       ])
 
       if (!active) return
-      setCounts({ trips: trips.count ?? 0, saved: saved.count ?? 0 })
+      setCounts({
+        trips: trips.count ?? 0,
+        saved: saved.count ?? 0,
+        bookings: bookings.count ?? 0,
+      })
     }
 
     void load()
@@ -55,6 +63,7 @@ export function Dashboard() {
 
   const stats = [
     { label: 'Trips planned', value: counts.trips, icon: CalendarDays, to: '/saved-trips' },
+    { label: 'Guide bookings', value: counts.bookings, icon: Compass, to: '/bookings' },
     { label: 'Saved destinations', value: counts.saved, icon: Bookmark, to: '/saved-trips' },
     { label: 'Member since', value: memberSince, icon: UserRound, to: '/profile' },
   ]
@@ -71,6 +80,12 @@ export function Dashboard() {
       description: 'Explore Cox’s Bazar, Sylhet, and more.',
       to: '/destinations',
       icon: MapPin,
+    },
+    {
+      label: 'My bookings',
+      description: 'Track guide requests and replies.',
+      to: '/bookings',
+      icon: CalendarDays,
     },
     {
       label: 'Budget planner',
@@ -103,7 +118,7 @@ export function Dashboard() {
                 Welcome back, <span className="serif-accent text-pine">{firstName}.</span>
               </h1>
               <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-muted">
-                Your trips, saved places, and planning tools in one place.
+                Your trips, guide bookings, saved places, and planning tools in one place.
               </p>
             </div>
             <Link to="/#search" className="btn btn-dark btn-sm w-fit">
@@ -113,7 +128,7 @@ export function Dashboard() {
           </div>
         </Reveal>
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-3">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat) => {
             const Icon = stat.icon
             return (
