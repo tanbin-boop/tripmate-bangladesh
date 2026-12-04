@@ -6,12 +6,15 @@ import {
   CheckCircle2,
   Clock,
   MapPin,
+  Star,
   Users,
   Wallet,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { Modal } from '../components/ui/Modal'
 import { useToast } from '../components/ui/toast'
 import { useAuth } from '../context/auth'
 import { usePageMeta } from '../hooks/usePageMeta'
@@ -24,6 +27,7 @@ import {
 } from '../lib/bookings'
 import type { Booking, BookingStatus } from '../lib/bookings'
 import { formatBdt } from '../lib/guideServices'
+import { submitGuideReview, validateReview } from '../lib/reviews'
 
 type BookingFilter = 'all' | 'pending' | 'accepted' | 'completed' | 'closed'
 
@@ -57,6 +61,11 @@ export function BookingsPage() {
   const [reloadKey, setReloadKey] = useState(0)
   const [filter, setFilter] = useState<BookingFilter>('all')
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [reviewBooking, setReviewBooking] = useState<Booking | null>(null)
+  const [rating, setRating] = useState(5)
+  const [comment, setComment] = useState('')
+  const [reviewError, setReviewError] = useState('')
+  const [savingReview, setSavingReview] = useState(false)
 
   useEffect(() => {
     if (!user) return
@@ -93,6 +102,41 @@ export function BookingsPage() {
   function refresh() {
     setLoading(true)
     setReloadKey((key) => key + 1)
+  }
+
+  function openReview(booking: Booking) {
+    setReviewBooking(booking)
+    setRating(5)
+    setComment('')
+    setReviewError('')
+  }
+
+  async function handleReview(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!reviewBooking) return
+
+    const validationError = validateReview(rating, comment)
+    if (validationError) {
+      setReviewError(validationError)
+      return
+    }
+
+    setSavingReview(true)
+    const result = await submitGuideReview(reviewBooking.id, rating, comment)
+    setSavingReview(false)
+
+    if (result.error || !result.data) {
+      setReviewError(result.error ?? 'Could not save your review.')
+      return
+    }
+
+    setBookings((current) =>
+      current.map((item) =>
+        item.id === reviewBooking.id ? { ...item, review: result.data } : item,
+      ),
+    )
+    notify('Review published.')
+    setReviewBooking(null)
   }
 
   async function handleCancel(booking: Booking) {
@@ -284,9 +328,19 @@ export function BookingsPage() {
                 </div>
 
                 <div className="mt-4 rounded-2xl bg-cream/55 px-4 py-3">
-                  <p className="text-[9px] font-bold tracking-[0.12em] text-muted uppercase">
-                    {booking.service?.title ?? booking.service_title ?? 'Guide service'}
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[9px] font-bold tracking-[0.12em] text-muted uppercase">
+                      {booking.service?.title ?? booking.service_title ?? 'Guide service'}
+                    </p>
+                    {booking.trip ? (
+                      <Link
+                        to={`/trip/${booking.trip.id}`}
+                        className="text-[10px] font-bold text-pine underline underline-offset-2"
+                      >
+                        {booking.trip.title}
+                      </Link>
+                    ) : null}
+                  </div>
                   {booking.conditions ? (
                     <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink/75">
                       {booking.conditions}
@@ -302,6 +356,22 @@ export function BookingsPage() {
                   <p className="mt-3 rounded-2xl border border-pine/15 bg-lime-soft/50 px-4 py-3 text-[11.5px] leading-relaxed text-forest">
                     <span className="font-bold">Guide note:</span> {booking.guide_response}
                   </p>
+                ) : null}
+
+                {booking.review ? (
+                  <div className="mt-3 rounded-2xl border border-line bg-white px-4 py-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Stars rating={booking.review.rating} />
+                      <span className="text-[10px] font-bold text-muted">
+                        Your review
+                      </span>
+                    </div>
+                    {booking.review.comment ? (
+                      <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink/75">
+                        {booking.review.comment}
+                      </p>
+                    ) : null}
+                  </div>
                 ) : null}
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -330,6 +400,16 @@ export function BookingsPage() {
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                     ) : null}
+                    {booking.status === 'completed' && !booking.review ? (
+                      <button
+                        type="button"
+                        onClick={() => openReview(booking)}
+                        className="btn btn-dark btn-sm"
+                      >
+                        <Star className="h-3.5 w-3.5" aria-hidden="true" />
+                        Leave a review
+                      </button>
+                    ) : null}
                     <Link to={`/guides/${booking.guide_id}`} className="btn btn-dark btn-sm">
                       View guide
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -341,7 +421,99 @@ export function BookingsPage() {
           </div>
         )}
       </div>
+
+      <Modal
+        open={reviewBooking !== null}
+        onClose={() => {
+          if (!savingReview) setReviewBooking(null)
+        }}
+        title="Review your guide"
+        description={
+          reviewBooking?.guide?.display_name
+            ? `How was your trip with ${reviewBooking.guide.display_name}?`
+            : 'How was your guided trip?'
+        }
+      >
+        <form onSubmit={handleReview}>
+          <div>
+            <span className="field-label">Rating</span>
+            <div className="mt-2 flex gap-1.5">
+              {[1, 2, 3, 4, 5].map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setRating(value)}
+                  aria-label={`${value} star${value === 1 ? '' : 's'}`}
+                  aria-pressed={rating === value}
+                  className={`grid h-10 w-10 place-items-center rounded-xl border transition ${
+                    value <= rating
+                      ? 'border-lime bg-lime-soft text-forest'
+                      : 'border-line bg-white text-muted hover:border-pine/30'
+                  }`}
+                >
+                  <Star
+                    className="h-4 w-4"
+                    fill={value <= rating ? 'currentColor' : 'none'}
+                    aria-hidden="true"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <label className="mt-4 block">
+            <span className="field-label">Comment (optional)</span>
+            <textarea
+              value={comment}
+              onChange={(event) => setComment(event.target.value)}
+              rows={4}
+              maxLength={1200}
+              placeholder="What did the guide do well? What should other travellers know?"
+              className="field-control mt-1.5 resize-y"
+            />
+          </label>
+
+          {reviewError ? (
+            <p role="alert" className="mt-3 rounded-xl bg-clay/10 px-3 py-2 text-[12px] text-clay">
+              {reviewError}
+            </p>
+          ) : null}
+
+          <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={() => setReviewBooking(null)}
+              disabled={savingReview}
+              className="btn btn-light btn-sm"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={savingReview}
+              className="btn btn-dark btn-sm disabled:opacity-60"
+            >
+              {savingReview ? 'Publishing…' : 'Publish review'}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </section>
+  )
+}
+
+function Stars({ rating }: { rating: number }) {
+  return (
+    <span className="inline-flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((value) => (
+        <Star
+          key={value}
+          className={`h-3.5 w-3.5 ${value <= rating ? 'text-[#b7791f]' : 'text-line'}`}
+          fill={value <= rating ? 'currentColor' : 'none'}
+          aria-hidden="true"
+        />
+      ))}
+    </span>
   )
 }
 

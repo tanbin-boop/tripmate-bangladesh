@@ -1,7 +1,7 @@
 # TripMate Bangladesh — Development Status
 
 Last updated: 2026-12-02
-Current phase: **Phase 13/E — Guide booking requests, statuses, notifications, and overlap blocking (code complete; verify in production)**
+Current phase: **Phase 14/F — Guide booking budget integration and completed-trip reviews (code complete; verify in production)**
 Backend: **Supabase Free** (Postgres + Auth + Row Level Security)
 Frontend host target: **Cloudflare Workers (Static Assets) Free**
 
@@ -24,7 +24,7 @@ what is missing, and what comes next.
 | Auth client | `@supabase/supabase-js` | Publishable key only |
 | Hosting | Cloudflare Workers (Static Assets) | `wrangler.jsonc` SPA fallback |
 | Lint | oxlint | `npm run lint` |
-| Tests | Vitest | `npm test`; 42 unit tests |
+| Tests | Vitest | `npm test`; 44 unit tests |
 
 ---
 
@@ -45,7 +45,7 @@ what is missing, and what comes next.
 | 11/C | Public guide marketplace: directory, profiles, filters | **Complete; verified** |
 | 12/D | Guide services, BDT pricing, group limits, availability | **Complete; verify** |
 | 13/E | Booking requests: accept/decline, date blocking, notifications | **Code complete; verify** |
-| 14/F | Traveller guide selection and budget integration | Not started |
+| 14/F | Traveller guide selection, budget integration, and post-trip reviews | **Code complete; verify** |
 | 15/G | Full admin dashboard: users, guides, trips, bookings | Not started |
 | 16/H | Content management, reports, moderation, audit UI | Not started |
 | 17 | Content & discovery: more destinations, durations, map, compare | Deferred |
@@ -73,6 +73,9 @@ the marketplace never dead-ends.
 - **Destinations** — searchable, filterable directory synced to `?q=` and `?category=`.
 - **Destination details** — hero, cost stats, highlights, attractions, restaurants, related
   places, save button, and a plan CTA that preselects the destination on the homepage.
+- **Destination imagery** — refreshed photos for Cox's Bazar, Sylhet, Sajek Valley, and
+  Kuakata; added Sundarbans as a featured wildlife destination. Images use versioned
+  filenames so the long-lived `/images/*` cache does not keep stale files.
 - **Saved destinations** — heart/save buttons across tiles and detail pages; the saved list
   appears on `/saved-trips`; signed-out users get the auth modal.
 - **Trip saving** — “Save this plan” creates a real trip, three itinerary items, and a
@@ -96,7 +99,7 @@ the marketplace never dead-ends.
 - **Saved trips** — real Supabase query with loading, error, and empty states, plus the
   saved-destinations section; saved trips link to their detail page.
 - **Database** — core planning tables plus guide marketplace and admin tables, indexes,
-  RLS policies, triggers, and 8 seeded destinations.
+  RLS policies, triggers, and 9 seeded destinations.
 - **Performance** — UI images converted to WebP (roughly 57% smaller), route-level lazy
   loading, and vendor chunks for React, Supabase, Framer Motion, and icons.
 - **Quality** — Vitest unit tests for budget estimates, suggestions, auth errors, role
@@ -149,13 +152,21 @@ the marketplace never dead-ends.
   requests are allowed to overlap, but accepting checks guide availability and the GiST
   exclusion constraint blocks overlapping accepted/confirmed dates. Every status change
   writes an in-app notification for the other party.
+- **Trip budget integration (Phase 14/F)** — travellers can attach a booking request to a
+  saved trip. When the guide accepts, `sync_guide_booking_budget` adds the agreed BDT price
+  to that trip's `budget_items` and recalculates `trips.budget`; declining or cancelling
+  removes it. Trip details list linked guide bookings and the Find a guide CTA.
+- **Post-trip reviews (Phase 14/F)** — completed bookings can be reviewed once from
+  `/bookings`. `submit_guide_review` validates ownership and completion, snapshots the
+  reviewer name, and notifies the guide. Public profiles show published reviews and the
+  rating summary.
 - **Starting prices in the directory** — `/guides` cards show “From ৳…” when an approved guide
   has at least one active service.
 - **District dropdown** — guide applications choose a base district from all 64 districts,
   grouped by division, instead of typing a free-text location.
 - **Public discovery links** — “Guides” is in the main navigation, footer, and sitemap;
   `/guides` stays indexable while the private `/guide/` portal is blocked in robots.
-- **Quality gates** — `npm run lint`, `npm test` (42 tests), and `npm run build` all pass.
+- **Quality gates** — `npm run lint`, `npm test` (44 tests), and `npm run build` all pass.
 
 ### One-time setup still required
 
@@ -175,9 +186,11 @@ Then apply the guide/admin foundation:
 Phase 10/B added the guide self-service policy and the `save_guide_profile` /
 `admin_review_guide` RPCs. Re-run the current `supabase/guides_admin.sql` once if you applied
 an earlier copy; it is idempotent. Phase 13/E adds booking snapshot columns and the
-`create_guide_booking`, `respond_to_guide_booking`, and `cancel_guide_booking` RPCs, so run
-`guides_admin.sql` once more before testing requests. It also keeps the public
-`guide_directory` view free of private legal names.
+`create_guide_booking`, `respond_to_guide_booking`, and `cancel_guide_booking` RPCs.
+Phase 14/F adds `guide_bookings.trip_id`, `budget_items.guide_booking_id`,
+`reviews.reviewer_name`, the `sync_guide_booking_budget` helper, and the
+`submit_guide_review` RPC. Run `guides_admin.sql` once more before testing the full flow.
+It also keeps the public `guide_directory` view free of private legal names.
 
 `supabase/migrations/20251126000000_init.sql`, `supabase/migrations/20261201000000_guides_admin.sql`,
 and `supabase/seed.sql` are the split versions for future CLI use.
@@ -207,9 +220,14 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
   manage requests without reading private profiles. A GiST exclusion constraint blocks
   overlapping accepted or confirmed dates for the same guide.
 - Booking writes go through security-definer RPCs: `create_guide_booking` calculates the
-  BDT total from the selected service, checks availability and overlaps, and notifies the
-  guide; `respond_to_guide_booking` handles accept/decline/complete/cancel and notifies the
-  traveller; `cancel_guide_booking` lets the traveller cancel pending or accepted requests.
+  BDT total from the selected service, checks availability and overlaps, optionally links a
+  saved trip, and notifies the guide; `respond_to_guide_booking` handles
+  accept/decline/complete/cancel, syncs the trip budget, and notifies the traveller;
+  `cancel_guide_booking` lets the traveller cancel pending or accepted requests and removes
+  the linked budget item.
+- `sync_guide_booking_budget` upserts or deletes the `guide` budget item and recalculates
+  `trips.budget` on every status change. `submit_guide_review` allows one review per
+  completed booking and snapshots `reviews.reviewer_name`.
 - Storage buckets: `guide-photos` (public read) and `guide-documents` (private, owner and
   admin only).
 - Saving a plan writes one `trips` row, three `itinerary_items`, and four `budget_items`
@@ -224,8 +242,6 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
   stays a placeholder; destination search lives at `/destinations?q=`.
 - Saving a budget directly to a trip (the planner currently hands off to the trip form).
 - Budget history and deeper dashboard reporting.
-- Traveller guide selection inside the trip budget and post-trip reviews (Phase F).
-  Booking requests, service pricing, and availability are now live.
 - Full admin user/trip/booking management, content management, reports, and audit UI
   (Phases G–H).
 - AI assistant and itinerary editor (Phase 19).
@@ -236,7 +252,7 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
 
 ## 6. Known issues / limitations
 
-1. **Three SQL steps.** Auth works without them, but profiles/trips need `supabase/setup.sql`, guide/admin portals need `supabase/guides_admin.sql`, and the admin role needs `supabase/admin_setup.sql`. Re-run `guides_admin.sql` after pulling Phase 10/B.
+1. **Three SQL steps.** Auth works without them, but profiles/trips need `supabase/setup.sql`, guide/admin portals need `supabase/guides_admin.sql`, and the admin role needs `supabase/admin_setup.sql`. Re-run `guides_admin.sql` after pulling the guide phases.
 2. **Email confirmation is disabled** for the demo. Password-reset emails need SMTP.
 3. **Initial JS is split into vendor chunks.** The entry is ~118 kB; React (~258 kB),
    Supabase (~218 kB), and Framer Motion (~143 kB) load as separate cached chunks.
@@ -343,17 +359,15 @@ Never put the `service_role` / secret key in the frontend.
 
 ## 11. Next step
 
-**Phase 13/E verification:** re-run `supabase/guides_admin.sql`, then test the flow with two
-accounts.
+**Phase 14/F verification:** re-run `supabase/guides_admin.sql`, then test with two accounts.
 
-1. As a traveller, open an approved guide profile, choose a service, and send a request from
-   `/guides/:id/book`. Confirm it appears at `/bookings` and the guide receives a notification.
-2. As the guide, open `/guide/bookings`, accept the request, and confirm the traveller gets a
-   notification. Try accepting a second overlapping request and confirm it is blocked.
-3. Mark the trip completed from the guide inbox, cancel another pending request as the
-   traveller, and confirm both statuses and guide notes display correctly.
-4. Confirm pending requests do not block dates, accepted/confirmed requests do, and
-   unavailable dates are rejected.
+1. As a traveller, save a trip, open an approved guide profile, and send a request from
+   `/guides/:id/book` with the saved trip selected.
+2. As the guide, accept the request. Open the traveller's trip details and confirm a
+   `Guide: …` budget line and the recalculated total appear.
+3. Complete the booking from the guide inbox, then leave a review from `/bookings`. Confirm
+   the review appears on the public guide profile and a second review is blocked.
+4. Cancel another accepted booking and confirm its budget line is removed. Confirm pending
+   requests never change the trip budget.
 
-**Phase 14/F:** integrate guide selection and agreed booking prices into the traveller trip
-budget, then add post-trip reviews for completed bookings.
+**Phase 15/G:** build the full admin dashboard for users, guides, trips, and bookings.

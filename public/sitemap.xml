@@ -67,6 +67,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://tripmate-bangladesh.tanbin47-mcpsc.workers.dev/destinations/sundarbans</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://tripmate-bangladesh.tanbin47-mcpsc.workers.dev/destinations/tanguar-haor</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>

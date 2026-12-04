@@ -20,6 +20,8 @@ import { Reveal } from '../components/ui/Reveal'
 import { useToast } from '../components/ui/toast'
 import { useAuth } from '../context/auth'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { bookingStatusLabel, bookingStatusTone } from '../lib/bookings'
+import type { BookingStatus } from '../lib/bookings'
 import { supabase } from '../lib/supabase'
 import { deleteTrip } from '../lib/trips'
 
@@ -53,6 +55,25 @@ type BudgetItem = {
   category: string
   label: string | null
   amount: number
+}
+
+type TripGuideBooking = {
+  id: string
+  guide_id: string
+  status: BookingStatus
+  service_title: string | null
+  start_date: string
+  end_date: string
+  agreed_price_bdt: number
+  guide:
+    | { id: string; display_name: string; profile_photo_url: string | null }
+    | { id: string; display_name: string; profile_photo_url: string | null }[]
+    | null
+}
+
+function guideName(booking: TripGuideBooking) {
+  const guide = Array.isArray(booking.guide) ? booking.guide[0] : booking.guide
+  return guide?.display_name ?? 'Local guide'
 }
 
 const statusStyles: Record<string, string> = {
@@ -114,6 +135,7 @@ export function TripDetails() {
   const [trip, setTrip] = useState<TripRecord | null>(null)
   const [itinerary, setItinerary] = useState<ItineraryItem[]>([])
   const [budgetItems, setBudgetItems] = useState<BudgetItem[]>([])
+  const [guideBookings, setGuideBookings] = useState<TripGuideBooking[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notFound, setNotFound] = useState(false)
@@ -163,7 +185,7 @@ export function TripDetails() {
         return
       }
 
-      const [itineraryResult, budgetResult] = await Promise.all([
+      const [itineraryResult, budgetResult, guideResult] = await Promise.all([
         supabase
           .from('itinerary_items')
           .select('id, day_number, start_time, title, location, notes, cost, sort_order')
@@ -175,6 +197,14 @@ export function TripDetails() {
           .select('id, category, label, amount')
           .eq('trip_id', id)
           .order('created_at', { ascending: true }),
+        supabase
+          .from('guide_bookings')
+          .select(
+            'id,guide_id,status,service_title,start_date,end_date,agreed_price_bdt,guide:guide_profiles!guide_bookings_guide_id_fkey(id,display_name,profile_photo_url)',
+          )
+          .eq('trip_id', id)
+          .in('status', ['pending', 'accepted', 'confirmed', 'completed'])
+          .order('created_at', { ascending: false }),
       ])
 
       if (!active) return
@@ -182,6 +212,7 @@ export function TripDetails() {
       setTrip(tripData as unknown as TripRecord)
       setItinerary((itineraryResult.data ?? []) as ItineraryItem[])
       setBudgetItems((budgetResult.data ?? []) as BudgetItem[])
+      setGuideBookings((guideResult.data ?? []) as unknown as TripGuideBooking[])
       setLoading(false)
     }
 
@@ -315,6 +346,15 @@ export function TripDetails() {
         const location = item.location ? ` — ${item.location}` : ''
         const cost = item.cost ? ` (${taka(Number(item.cost))})` : ''
         lines.push(`Day ${item.day_number}: ${item.title}${location}${cost}`)
+      }
+    }
+
+    if (guideBookings.length > 0) {
+      lines.push('', 'LOCAL GUIDES')
+      for (const booking of guideBookings) {
+        lines.push(
+          `${guideName(booking)} — ${booking.service_title ?? 'Guide service'} (${bookingStatusLabel(booking.status)}): ${taka(Number(booking.agreed_price_bdt))}`,
+        )
       }
     }
 
@@ -617,6 +657,85 @@ export function TripDetails() {
             </div>
           </Reveal>
         </div>
+
+        <Reveal>
+          <div className="mt-6 rounded-[1.75rem] border border-line bg-white p-6 shadow-card sm:p-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <span className="eyebrow text-pine">Local guides</span>
+                <h2 className="mt-2 text-[20px] font-extrabold tracking-[-0.03em]">
+                  Guide bookings for this trip
+                </h2>
+                <p className="mt-1.5 max-w-xl text-[12px] leading-relaxed text-muted">
+                  Accepted guide fees are added to this trip&apos;s budget automatically.
+                </p>
+              </div>
+              <Link to="/guides" className="btn btn-dark btn-sm w-fit">
+                Find a guide
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+
+            {guideBookings.length === 0 ? (
+              <p className="mt-5 rounded-2xl border border-dashed border-line bg-cream/45 px-4 py-3.5 text-[12px] leading-relaxed text-muted">
+                No guide requests for this trip yet. Browse verified local guides and attach a
+                booking to this trip.
+              </p>
+            ) : (
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {guideBookings.map((booking) => {
+                  const guide = Array.isArray(booking.guide) ? booking.guide[0] : booking.guide
+                  return (
+                    <article
+                      key={booking.id}
+                      className="rounded-2xl border border-line/80 bg-cream/35 p-4"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                          {guide?.profile_photo_url ? (
+                            <img
+                              src={guide.profile_photo_url}
+                              alt=""
+                              className="h-9 w-9 rounded-full object-cover ring-1 ring-line"
+                            />
+                          ) : (
+                            <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-[11px] font-extrabold text-pine ring-1 ring-line">
+                              {guideName(booking).slice(0, 1).toUpperCase()}
+                            </span>
+                          )}
+                          <div>
+                            <Link
+                              to={`/guides/${booking.guide_id}`}
+                              className="text-[13px] font-extrabold tracking-[-0.02em] hover:text-pine"
+                            >
+                              {guideName(booking)}
+                            </Link>
+                            <p className="text-[10px] text-muted">
+                              {booking.service_title ?? 'Guide service'}
+                            </p>
+                          </div>
+                        </div>
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-[9px] font-bold tracking-[0.08em] uppercase ${bookingStatusTone(booking.status)}`}
+                        >
+                          {bookingStatusLabel(booking.status)}
+                        </span>
+                      </div>
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line/70 pt-3">
+                        <p className="text-[10.5px] text-muted">
+                          {formatRange(booking.start_date, booking.end_date)}
+                        </p>
+                        <p className="text-[12px] font-extrabold tabular-nums">
+                          {taka(Number(booking.agreed_price_bdt))}
+                        </p>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        </Reveal>
 
         <Reveal>
           <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 sm:flex-row sm:items-center sm:justify-between">

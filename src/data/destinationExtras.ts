@@ -196,6 +196,37 @@ const extras: Record<string, DestinationExtras> = {
       },
     ],
   },
+  sundarbans: {
+    attractions: [
+      {
+        name: 'Karamjal Wildlife Centre',
+        description: 'A mangrove interpretation centre and short wildlife walk.',
+        category: 'Wildlife',
+      },
+      {
+        name: 'Harbaria Eco Park',
+        description: 'A forested stop with watchtowers and creek views.',
+        category: 'Nature',
+      },
+      {
+        name: 'Mangrove creek safari',
+        description: 'A slow boat ride through narrow waterways and sundari trees.',
+        category: 'Wildlife',
+      },
+    ],
+    restaurants: [
+      {
+        name: 'Karamjal Restaurant',
+        description: 'Simple local meals near the wildlife centre.',
+        category: 'Local',
+      },
+      {
+        name: 'Boat kitchen',
+        description: 'Fresh meals prepared aboard multi-day mangrove cruises.',
+        category: 'Local',
+      },
+    ],
+  },
   'tanguar-haor': {
     attractions: [
       {

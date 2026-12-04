@@ -13,13 +13,16 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useToast } from '../components/ui/toast'
+import { useAuth } from '../context/auth'
 import { usePageMeta } from '../hooks/usePageMeta'
 import {
   bookingTotal,
   createBookingRequest,
+  fetchBookableTrips,
   formatBookingDateRange,
   validateBookingRequest,
 } from '../lib/bookings'
+import type { BookableTrip } from '../lib/bookings'
 import { formatDateKey, todayKey } from '../lib/calendar'
 import { fetchPublicGuide } from '../lib/guideDirectory'
 import type { PublicGuide } from '../lib/guideDirectory'
@@ -35,10 +38,13 @@ export function GuideBookingRequestPage() {
   const [searchParams] = useSearchParams()
   const preselectedService = searchParams.get('service')
   const navigate = useNavigate()
+  const { user } = useAuth()
   const { notify } = useToast()
 
   const [guide, setGuide] = useState<PublicGuide | null>(null)
   const [services, setServices] = useState<GuideService[]>([])
+  const [trips, setTrips] = useState<BookableTrip[]>([])
+  const [selectedTripId, setSelectedTripId] = useState('')
   const [selectedServiceId, setSelectedServiceId] = useState('')
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
@@ -55,6 +61,21 @@ export function GuideBookingRequestPage() {
     description: 'Send a booking request to a verified local guide in Bangladesh.',
     noindex: true,
   })
+
+  useEffect(() => {
+    if (!user) return
+
+    let active = true
+
+    fetchBookableTrips(user.id).then((result) => {
+      if (!active) return
+      setTrips(result.data)
+    })
+
+    return () => {
+      active = false
+    }
+  }, [user])
 
   useEffect(() => {
     if (!guideId) return
@@ -107,6 +128,14 @@ export function GuideBookingRequestPage() {
     if (value && (!endDate || endDate < value)) setEndDate(value)
   }
 
+  function changeTrip(id: string) {
+    setSelectedTripId(id)
+    const trip = trips.find((item) => item.id === id)
+    if (!trip?.start_date || trip.start_date < todayKey()) return
+    setStartDate(trip.start_date)
+    setEndDate(trip.end_date ?? trip.start_date)
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setFormError('')
@@ -134,6 +163,7 @@ export function GuideBookingRequestPage() {
       startTime,
       travellers,
       conditions,
+      tripId: selectedTripId || undefined,
     })
     setSubmitting(false)
 
@@ -289,6 +319,28 @@ export function GuideBookingRequestPage() {
                 </p>
               ) : null}
 
+              <label className="block">
+                <span className="field-label">Add to a saved trip (optional)</span>
+                <div className="field-shell mt-1.5">
+                  <select
+                    value={selectedTripId}
+                    onChange={(event) => changeTrip(event.target.value)}
+                    className="field-control"
+                  >
+                    <option value="">No saved trip</option>
+                    {trips.map((trip) => (
+                      <option key={trip.id} value={trip.id}>
+                        {trip.title}
+                        {trip.start_date ? ` — ${formatDateKey(trip.start_date)}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <span className="mt-1.5 block text-[10px] text-muted">
+                  When the guide accepts, the price is added to that trip’s budget automatically.
+                </span>
+              </label>
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
                   <span className="field-label">Start date</span>
@@ -426,6 +478,14 @@ export function GuideBookingRequestPage() {
                         : '—'}
                     </dd>
                   </div>
+                  {selectedTripId ? (
+                    <div className="flex items-start justify-between gap-3">
+                      <dt className="text-muted">Trip</dt>
+                      <dd className="max-w-[10rem] text-right font-bold">
+                        {trips.find((trip) => trip.id === selectedTripId)?.title ?? 'Saved trip'}
+                      </dd>
+                    </div>
+                  ) : null}
                   <div className="flex items-start justify-between gap-3">
                     <dt className="text-muted">Dates</dt>
                     <dd className="text-right font-bold">

@@ -126,8 +126,8 @@ export function Explore() {
               <div className="relative overflow-hidden rounded-[1.75rem] border border-line bg-white p-2 shadow-soft">
                 <div className="relative aspect-[4/3] overflow-hidden rounded-[1.35rem] bg-pine">
                   <Photo
-                    src="/images/sajek.webp"
-                    alt="Sunlit mountain ridges and clouds near Sajek Valley"
+                    src="/images/sajek-valley-2026.webp"
+                    alt="Thatched hillside huts overlooking a sea of clouds in Sajek Valley"
                     className="h-full w-full object-cover"
                     width={1200}
                     height={900}

@@ -25,12 +25,20 @@ export type BookingService = {
   duration_hours: number | null
 }
 
+export type BookingReview = {
+  id: string
+  rating: number
+  comment: string | null
+  status: 'published' | 'hidden' | 'removed'
+}
+
 export type Booking = {
   id: string
   traveler_id: string
   guide_id: string
   service_id: string | null
   destination_slug: string | null
+  trip_id: string | null
   start_date: string
   end_date: string
   start_time: string | null
@@ -46,6 +54,8 @@ export type Booking = {
   service_title: string | null
   guide?: BookingGuide | null
   service?: BookingService | null
+  trip?: { id: string; title: string } | null
+  review?: BookingReview | null
 }
 
 export type CreateBookingInput = {
@@ -56,6 +66,7 @@ export type CreateBookingInput = {
   startTime: string
   travellers: number
   conditions: string
+  tripId?: string
   destinationSlug?: string
 }
 
@@ -149,6 +160,7 @@ function bookingError(error: { message?: string } | null, fallback: string) {
     'no longer be cancelled',
     'choose your travel dates',
     'choose a valid destination',
+    'choose one of your saved trips',
   ]
 
   return known.some((item) => message.includes(item)) ? (error?.message ?? fallback) : fallback
@@ -160,13 +172,13 @@ function firstBooking(data: unknown) {
 }
 
 const bookingSelection =
-  'id,traveler_id,guide_id,service_id,destination_slug,start_date,end_date,start_time,travellers,agreed_price_bdt,conditions,status,guide_response,created_at,updated_at,traveler_name,traveler_phone,service_title'
+  'id,traveler_id,guide_id,service_id,destination_slug,trip_id,start_date,end_date,start_time,travellers,agreed_price_bdt,conditions,status,guide_response,created_at,updated_at,traveler_name,traveler_phone,service_title'
 
 export async function fetchTravelerBookings(userId: string) {
   const { data, error } = await supabase
     .from('guide_bookings')
     .select(
-      `${bookingSelection},guide:guide_profiles!guide_bookings_guide_id_fkey(id,display_name,profile_photo_url,base_location),service:guide_services!guide_bookings_service_id_fkey(id,title,pricing_type,price_bdt,duration_hours)`,
+      `${bookingSelection},guide:guide_profiles!guide_bookings_guide_id_fkey(id,display_name,profile_photo_url,base_location),service:guide_services!guide_bookings_service_id_fkey(id,title,pricing_type,price_bdt,duration_hours),trip:trips!guide_bookings_trip_id_fkey(id,title),review:reviews!reviews_booking_id_fkey(id,rating,comment,status)`,
     )
     .eq('traveler_id', userId)
     .order('created_at', { ascending: false })
@@ -178,11 +190,33 @@ export async function fetchTravelerBookings(userId: string) {
   return { data: data as unknown as Booking[], error: null }
 }
 
+export type BookableTrip = {
+  id: string
+  title: string
+  start_date: string | null
+  end_date: string | null
+}
+
+export async function fetchBookableTrips(userId: string) {
+  const { data, error } = await supabase
+    .from('trips')
+    .select('id,title,start_date,end_date')
+    .eq('user_id', userId)
+    .in('status', ['draft', 'planned'])
+    .order('created_at', { ascending: false })
+
+  if (error) {
+    return { data: [] as BookableTrip[], error: 'Could not load your saved trips.' }
+  }
+
+  return { data: data as BookableTrip[], error: null }
+}
+
 export async function fetchGuideBookings(guideId: string) {
   const { data, error } = await supabase
     .from('guide_bookings')
     .select(
-      `${bookingSelection},service:guide_services!guide_bookings_service_id_fkey(id,title,pricing_type,price_bdt,duration_hours)`,
+      `${bookingSelection},service:guide_services!guide_bookings_service_id_fkey(id,title,pricing_type,price_bdt,duration_hours),review:reviews!reviews_booking_id_fkey(id,rating,comment,status)`,
     )
     .eq('guide_id', guideId)
     .order('created_at', { ascending: false })
@@ -202,6 +236,7 @@ export async function createBookingRequest(input: CreateBookingInput) {
     p_end_date: input.endDate,
     p_start_time: input.startTime || null,
     p_travellers: input.travellers,
+    p_trip_id: input.tripId || null,
     p_destination_slug: input.destinationSlug || null,
     p_conditions: input.conditions.trim() || null,
   })

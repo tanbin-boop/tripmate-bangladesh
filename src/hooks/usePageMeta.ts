@@ -12,7 +12,7 @@ type PageMetaOptions = {
 const SITE_NAME = 'TripMate Bangladesh'
 const DEFAULT_DESCRIPTION =
   "Plan trips across Bangladesh, estimate costs in taka, and save itineraries that fit your budget. Explore Cox's Bazar, Sylhet, Sajek, Bandarban, Saint Martin and more."
-const DEFAULT_IMAGE = '/images/coxs-bazar.jpg'
+const DEFAULT_IMAGE = '/images/coxs-bazar-2026.jpg'
 
 function setMeta(attribute: 'name' | 'property', key: string, content: string) {
   let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`)

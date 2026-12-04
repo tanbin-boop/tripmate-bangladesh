@@ -23,15 +23,40 @@ type DestinationRow = {
   featured: boolean
 }
 
+const destinationImageUpdates: Record<string, { image: string; imageAlt: string }> = {
+  'coxs-bazar': {
+    image: '/images/coxs-bazar-2026.webp',
+    imageAlt: "A quiet rocky shoreline with waves rolling in near Cox's Bazar",
+  },
+  sylhet: {
+    image: '/images/sylhet-2026.webp',
+    imageAlt: 'Clear water, smooth stones, and green hills at Bichnakandi in Sylhet',
+  },
+  'sajek-valley': {
+    image: '/images/sajek-valley-2026.webp',
+    imageAlt: 'Thatched hillside huts overlooking a sea of clouds in Sajek Valley',
+  },
+  kuakata: {
+    image: '/images/kuakata-2026.webp',
+    imageAlt: 'A traveller watching the sunset from a rocky beach at Kuakata',
+  },
+  sundarbans: {
+    image: '/images/sundarbans-2026.webp',
+    imageAlt: 'Traditional wooden boats resting in a quiet mangrove creek in the Sundarbans',
+  },
+}
+
 function mapRow(row: DestinationRow): DestinationRecord {
+  const imageUpdate = destinationImageUpdates[row.slug]
+
   return {
     id: row.slug,
     dbId: row.id,
     name: row.name,
     category: row.category,
     description: row.description ?? '',
-    image: row.image_url ?? '',
-    imageAlt: row.image_alt ?? row.name,
+    image: imageUpdate?.image ?? row.image_url ?? '',
+    imageAlt: imageUpdate?.imageAlt ?? row.image_alt ?? row.name,
     location: row.location ?? '',
     bestTime: row.best_time ?? '',
     startingFrom: row.starting_from ?? 0,
@@ -63,8 +88,20 @@ export async function fetchDestinations(): Promise<{
       return { data: fallbackRecords, error: null, usingFallback: true }
     }
 
+    const mapped = (data as DestinationRow[]).map(mapRow)
+    const known = new Set(mapped.map((destination) => destination.id))
+
+    for (const fallback of fallbackRecords) {
+      if (!known.has(fallback.id)) mapped.push(fallback)
+    }
+
+    mapped.sort(
+      (a, b) =>
+        Number(b.featured) - Number(a.featured) || a.name.localeCompare(b.name),
+    )
+
     return {
-      data: (data as DestinationRow[]).map(mapRow),
+      data: mapped,
       error: null,
       usingFallback: false,
     }

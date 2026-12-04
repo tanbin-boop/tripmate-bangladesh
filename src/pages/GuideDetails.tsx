@@ -28,12 +28,15 @@ import {
   pricingTypeLabel,
 } from '../lib/guideServices'
 import type { GuideService } from '../lib/guideServices'
+import { fetchGuideReviews, formatReviewDate, summarizeReviews } from '../lib/reviews'
+import type { GuideReview } from '../lib/reviews'
 
 export function GuideDetails() {
   const { guideId } = useParams<{ guideId: string }>()
   const { data: destinations } = useDestinations()
   const [guide, setGuide] = useState<PublicGuide | null>(null)
   const [services, setServices] = useState<GuideService[]>([])
+  const [reviews, setReviews] = useState<GuideReview[]>([])
   const [nextAvailable, setNextAvailable] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -57,11 +60,13 @@ export function GuideDetails() {
       fetchPublicGuide(guideId),
       fetchPublicGuideServices(guideId),
       fetchNextAvailableDate(guideId),
-    ]).then(([guideResult, servicesResult, availabilityResult]) => {
+      fetchGuideReviews(guideId),
+    ]).then(([guideResult, servicesResult, availabilityResult, reviewsResult]) => {
       if (!active) return
       setGuide(guideResult.data)
       setServices(servicesResult.data)
       setNextAvailable(availabilityResult.date)
+      setReviews(reviewsResult.data)
       setError(guideResult.error ?? '')
       setLoadedGuideId(guideId)
       setLoading(false)
@@ -152,6 +157,7 @@ export function GuideDetails() {
     slug,
     name: destinationNames.get(slug) ?? slug,
   }))
+  const reviewSummary = summarizeReviews(reviews)
 
   return (
     <section className="bg-cream pt-28 pb-16 md:pt-32 md:pb-24">
@@ -385,17 +391,59 @@ export function GuideDetails() {
             </section>
 
             <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
-              <div className="flex items-center justify-between gap-3">
-                <span className="eyebrow text-pine">Reviews</span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-muted">
-                  <Star className="h-3 w-3" aria-hidden="true" />
-                  No reviews yet
-                </span>
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <span className="eyebrow text-pine">Reviews</span>
+                  <p className="mt-1.5 text-[11.5px] text-muted">
+                    {reviewSummary.count === 0
+                      ? 'Written only after a completed trip.'
+                      : `${reviewSummary.count} completed ${reviewSummary.count === 1 ? 'trip' : 'trips'} reviewed.`}
+                  </p>
+                </div>
+                {reviewSummary.count > 0 ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-soft px-3 py-1.5 text-[11px] font-bold text-forest">
+                    <Star className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true" />
+                    {reviewSummary.average.toFixed(1)}
+                  </span>
+                ) : null}
               </div>
-              <p className="mt-3 text-[12.5px] leading-relaxed text-muted">
-                Reviews are written only after a completed trip. This guide has not been reviewed
-                yet.
-              </p>
+
+              {reviews.length === 0 ? (
+                <p className="mt-4 rounded-2xl border border-dashed border-line bg-cream/45 px-4 py-3.5 text-[12px] leading-relaxed text-muted">
+                  This guide has not been reviewed yet. Reviews open after a completed booking.
+                </p>
+              ) : (
+                <div className="mt-4 space-y-3">
+                  {reviews.map((review) => (
+                    <article
+                      key={review.id}
+                      className="rounded-2xl border border-line/80 bg-cream/35 p-4"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-[11px] font-extrabold text-pine ring-1 ring-line">
+                            {(review.reviewer_name ?? 'Traveller').slice(0, 1).toUpperCase()}
+                          </span>
+                          <div>
+                            <p className="text-[11.5px] font-bold">
+                              {review.reviewer_name ?? 'Traveller'}
+                            </p>
+                            <p className="text-[9.5px] text-muted">
+                              {formatReviewDate(review.created_at)}
+                            </p>
+                          </div>
+                        </div>
+                        <ReviewStars rating={review.rating} />
+                      </div>
+                      {review.comment ? (
+                        <p className="mt-2.5 text-[11.5px] leading-relaxed text-ink/75">
+                          {review.comment}
+                        </p>
+                      ) : null}
+                    </article>
+                  ))}
+                </div>
+              )}
             </section>
           </div>
 
@@ -421,6 +469,14 @@ export function GuideDetails() {
                 <Detail
                   label="Next available"
                   value={nextAvailable ? formatDateKey(nextAvailable) : 'Not listed'}
+                />
+                <Detail
+                  label="Rating"
+                  value={
+                    reviewSummary.count > 0
+                      ? `${reviewSummary.average.toFixed(1)} / 5 (${reviewSummary.count})`
+                      : 'No reviews yet'
+                  }
                 />
                 {guide.starting_price_bdt !== null ? (
                   <Detail
@@ -539,6 +595,21 @@ function Stat({
         <p className="mt-1 text-[8.5px] font-bold tracking-[0.1em] text-muted uppercase">{label}</p>
       </div>
     </div>
+  )
+}
+
+function ReviewStars({ rating }: { rating: number }) {
+  return (
+    <span className="inline-flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((value) => (
+        <Star
+          key={value}
+          className={`h-3 w-3 ${value <= rating ? 'text-[#b7791f]' : 'text-line'}`}
+          fill={value <= rating ? 'currentColor' : 'none'}
+          aria-hidden="true"
+        />
+      ))}
+    </span>
   )
 }
 

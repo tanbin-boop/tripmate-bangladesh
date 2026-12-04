@@ -293,6 +293,7 @@ create table if not exists public.guide_bookings (
   guide_id uuid not null references public.guide_profiles(id) on delete restrict,
   service_id uuid references public.guide_services(id) on delete set null,
   destination_slug text references public.destinations(slug) on delete set null,
+  trip_id uuid references public.trips(id) on delete set null,
   start_date date not null,
   end_date date not null,
   start_time time,
@@ -307,6 +308,8 @@ create table if not exists public.guide_bookings (
   check (end_date >= start_date)
 );
 
+alter table public.guide_bookings
+  add column if not exists trip_id uuid references public.trips(id) on delete set null;
 alter table public.guide_bookings
   add column if not exists traveler_name text;
 alter table public.guide_bookings
@@ -349,10 +352,25 @@ create table if not exists public.reviews (
   traveler_id uuid not null references auth.users(id) on delete cascade,
   rating integer not null check (rating between 1 and 5),
   comment text,
+  reviewer_name text,
   status text not null default 'published' check (status in ('published', 'hidden', 'removed')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.reviews
+  add column if not exists reviewer_name text;
+
+update public.reviews r
+set reviewer_name = p.full_name
+from public.profiles p
+where p.id = r.traveler_id
+  and r.reviewer_name is null
+  and nullif(trim(p.full_name), '') is not null;
+
+alter table public.budget_items
+  add column if not exists guide_booking_id uuid
+    references public.guide_bookings(id) on delete set null;
 
 create table if not exists public.notifications (
   id uuid primary key default gen_random_uuid(),
@@ -409,6 +427,10 @@ create index if not exists guide_bookings_guide_idx on public.guide_bookings (gu
 create index if not exists guide_bookings_dates_idx on public.guide_bookings (start_date, end_date);
 create index if not exists guide_bookings_status_idx
   on public.guide_bookings (guide_id, status, created_at desc);
+create index if not exists guide_bookings_trip_idx on public.guide_bookings (trip_id);
+create unique index if not exists budget_items_guide_booking_idx
+  on public.budget_items (guide_booking_id)
+  where guide_booking_id is not null;
 create index if not exists reviews_guide_idx on public.reviews (guide_id, status);
 create index if not exists notifications_user_idx on public.notifications (user_id, read_at);
 create index if not exists reports_status_idx on public.reports (status, created_at desc);
@@ -696,21 +718,9 @@ create policy "Public can view published reviews"
   on public.reviews for select to anon, authenticated
   using (status = 'published' and public.is_public_guide(guide_id));
 
+-- Reviews are written through public.submit_guide_review() so the reviewer
+-- name and guide notification cannot be bypassed with a direct insert.
 drop policy if exists "Travelers review completed bookings" on public.reviews;
-create policy "Travelers review completed bookings"
-  on public.reviews for insert to authenticated
-  with check (
-    traveler_id = auth.uid()
-    and status = 'published'
-    and public.is_active_user()
-    and exists (
-      select 1 from public.guide_bookings b
-      where b.id = booking_id
-        and b.traveler_id = auth.uid()
-        and b.guide_id = guide_id
-        and b.status = 'completed'
-    )
-  );
 
 drop policy if exists "Guides view own reviews" on public.reviews;
 create policy "Guides view own reviews"
@@ -1047,8 +1057,12 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- Booking requests (Phase E)
+-- Booking requests (Phase E) and trip budget integration (Phase F)
 -- ---------------------------------------------------------------------------
+drop function if exists public.create_guide_booking(
+  uuid, uuid, date, date, time, integer, text, text
+);
+
 create or replace function public.create_guide_booking(
   p_guide_id uuid,
   p_service_id uuid,
@@ -1056,6 +1070,7 @@ create or replace function public.create_guide_booking(
   p_end_date date,
   p_start_time time,
   p_travellers integer,
+  p_trip_id uuid default null,
   p_destination_slug text default null,
   p_conditions text default null
 )
@@ -1126,6 +1141,12 @@ begin
       v_service.min_people, v_service.max_people;
   end if;
 
+  if p_trip_id is not null and not exists (
+    select 1 from public.trips where id = p_trip_id and user_id = auth.uid()
+  ) then
+    raise exception 'Choose one of your saved trips.';
+  end if;
+
   if p_destination_slug is not null and not exists (
     select 1 from public.destinations where slug = p_destination_slug
   ) then
@@ -1186,6 +1207,7 @@ begin
     guide_id,
     service_id,
     destination_slug,
+    trip_id,
     start_date,
     end_date,
     start_time,
@@ -1202,6 +1224,7 @@ begin
     p_guide_id,
     p_service_id,
     p_destination_slug,
+    p_trip_id,
     p_start_date,
     p_end_date,
     p_start_time,
@@ -1233,6 +1256,68 @@ begin
   return v_booking_id;
 end;
 $$;
+
+create or replace function public.sync_guide_booking_budget(p_booking_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_booking public.guide_bookings%rowtype;
+  v_label text;
+begin
+  select *
+  into v_booking
+  from public.guide_bookings
+  where id = p_booking_id;
+
+  if not found or v_booking.trip_id is null then
+    return;
+  end if;
+
+  if v_booking.status in ('accepted', 'confirmed', 'completed') then
+    v_label := 'Guide: ' || coalesce(v_booking.service_title, 'booking');
+
+    update public.budget_items
+    set category = 'guide',
+        label = v_label,
+        amount = v_booking.agreed_price_bdt
+    where guide_booking_id = v_booking.id;
+
+    if not found then
+      insert into public.budget_items (
+        trip_id,
+        category,
+        label,
+        amount,
+        guide_booking_id
+      )
+      values (
+        v_booking.trip_id,
+        'guide',
+        v_label,
+        v_booking.agreed_price_bdt,
+        v_booking.id
+      );
+    end if;
+  else
+    delete from public.budget_items
+    where guide_booking_id = v_booking.id;
+  end if;
+
+  update public.trips t
+  set budget = (
+        select coalesce(sum(b.amount), 0)
+        from public.budget_items b
+        where b.trip_id = t.id
+      ),
+      updated_at = now()
+  where t.id = v_booking.trip_id;
+end;
+$$;
+
+revoke all on function public.sync_guide_booking_budget(uuid) from public;
 
 create or replace function public.respond_to_guide_booking(
   p_booking_id uuid,
@@ -1333,6 +1418,8 @@ begin
     returning * into v_booking;
   end if;
 
+  perform public.sync_guide_booking_budget(p_booking_id);
+
   select display_name
   into v_guide_name
   from public.guide_profiles
@@ -1424,6 +1511,8 @@ begin
   where id = p_booking_id
   returning * into v_booking;
 
+  perform public.sync_guide_booking_budget(p_booking_id);
+
   select user_id
   into v_guide_user
   from public.guide_profiles
@@ -1454,6 +1543,101 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
+-- Reviews (Phase F)
+-- ---------------------------------------------------------------------------
+create or replace function public.submit_guide_review(
+  p_booking_id uuid,
+  p_rating integer,
+  p_comment text default null
+)
+returns public.reviews
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_booking public.guide_bookings%rowtype;
+  v_review public.reviews%rowtype;
+  v_reviewer_name text;
+  v_guide_user uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'Please sign in to leave a review.';
+  end if;
+
+  select *
+  into v_booking
+  from public.guide_bookings
+  where id = p_booking_id
+  for update;
+
+  if not found or v_booking.traveler_id <> auth.uid() then
+    raise exception 'You cannot review this booking.';
+  end if;
+
+  if v_booking.status <> 'completed' then
+    raise exception 'You can review a trip after it is completed.';
+  end if;
+
+  if p_rating is null or p_rating < 1 or p_rating > 5 then
+    raise exception 'Choose a rating from 1 to 5.';
+  end if;
+
+  if exists (
+    select 1 from public.reviews where booking_id = p_booking_id
+  ) then
+    raise exception 'You already reviewed this booking.';
+  end if;
+
+  select coalesce(nullif(trim(p.full_name), ''), 'A traveller')
+  into v_reviewer_name
+  from public.profiles p
+  where p.id = auth.uid();
+
+  insert into public.reviews (
+    booking_id,
+    guide_id,
+    traveler_id,
+    rating,
+    comment,
+    reviewer_name,
+    status
+  )
+  values (
+    p_booking_id,
+    v_booking.guide_id,
+    auth.uid(),
+    p_rating,
+    nullif(trim(p_comment), ''),
+    coalesce(v_reviewer_name, 'A traveller'),
+    'published'
+  )
+  returning * into v_review;
+
+  select user_id
+  into v_guide_user
+  from public.guide_profiles
+  where id = v_booking.guide_id;
+
+  insert into public.notifications (user_id, type, title, body, link)
+  values (
+    v_guide_user,
+    'booking_update',
+    'New review',
+    format(
+      '%s left a %s-star review for %s.',
+      coalesce(v_reviewer_name, 'A traveller'),
+      p_rating,
+      coalesce(v_booking.service_title, 'your guide service')
+    ),
+    '/guides/' || v_booking.guide_id::text
+  );
+
+  return v_review;
+end;
+$$;
+
+-- ---------------------------------------------------------------------------
 -- Grants
 -- ---------------------------------------------------------------------------
 grant usage on schema public to anon, authenticated;
@@ -1468,10 +1652,11 @@ grant execute on function public.log_admin_action(text, text, text, jsonb, jsonb
 grant execute on function public.save_guide_profile(text, text, text, text, text, text[], text[], integer, text, text, text, text[]) to authenticated;
 grant execute on function public.admin_review_guide(uuid, text, text) to authenticated;
 grant execute on function public.create_guide_booking(
-  uuid, uuid, date, date, time, integer, text, text
+  uuid, uuid, date, date, time, integer, uuid, text, text
 ) to authenticated;
 grant execute on function public.respond_to_guide_booking(uuid, text, text) to authenticated;
 grant execute on function public.cancel_guide_booking(uuid) to authenticated;
+grant execute on function public.submit_guide_review(uuid, integer, text) to authenticated;
 
 grant select on public.guide_profiles to anon, authenticated;
 grant select on public.guide_service_areas to anon, authenticated;
@@ -1500,6 +1685,58 @@ grant select, insert on public.admin_audit_logs to authenticated;
 update public.destinations
 set image_url = replace(image_url, '.jpg', '.webp')
 where image_url like '%.jpg';
+
+update public.destinations
+set image_url = '/images/coxs-bazar-2026.webp',
+    image_alt = 'A quiet rocky shoreline with waves rolling in near Cox''s Bazar'
+where slug = 'coxs-bazar';
+
+update public.destinations
+set image_url = '/images/sylhet-2026.webp',
+    image_alt = 'Clear water, smooth stones, and green hills at Bichnakandi in Sylhet'
+where slug = 'sylhet';
+
+update public.destinations
+set image_url = '/images/sajek-valley-2026.webp',
+    image_alt = 'Thatched hillside huts overlooking a sea of clouds in Sajek Valley'
+where slug = 'sajek-valley';
+
+update public.destinations
+set image_url = '/images/kuakata-2026.webp',
+    image_alt = 'A traveller watching the sunset from a rocky beach at Kuakata'
+where slug = 'kuakata';
+
+insert into public.destinations
+  (slug, name, category, description, location, image_url, image_alt, best_time, starting_from, per_person_per_night, transport_from_dhaka, highlights, featured)
+values
+  (
+    'sundarbans',
+    'Sundarbans',
+    'Wildlife',
+    'Cruise mangrove creeks and look for wildlife in the world''s largest mangrove forest.',
+    'Sundarbans, Khulna',
+    '/images/sundarbans-2026.webp',
+    'Traditional wooden boats resting in a quiet mangrove creek in the Sundarbans',
+    'November – February',
+    4500,
+    2200,
+    1500,
+    array['Mangrove creeks', 'Wildlife spotting', 'Karamjal', 'Boat safaris'],
+    true
+  )
+on conflict (slug) do update set
+  name = excluded.name,
+  category = excluded.category,
+  description = excluded.description,
+  location = excluded.location,
+  image_url = excluded.image_url,
+  image_alt = excluded.image_alt,
+  best_time = excluded.best_time,
+  starting_from = excluded.starting_from,
+  per_person_per_night = excluded.per_person_per_night,
+  transport_from_dhaka = excluded.transport_from_dhaka,
+  highlights = excluded.highlights,
+  featured = excluded.featured;
 
 alter table public.budget_items drop constraint if exists budget_items_category_check;
 alter table public.budget_items
