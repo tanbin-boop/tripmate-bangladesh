@@ -234,7 +234,7 @@ export function GuideDashboard() {
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime-soft text-forest">
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
-              <p className="mt-3.5 text-[9.5px] font-bold tracking-[0.14em] text-muted uppercase">
+              <p className="mt-3.5 text-2xs font-bold tracking-[0.14em] text-muted uppercase">
                 {stat.label}
               </p>
               <p className="mt-1 text-[15px] leading-tight font-extrabold tracking-[-0.035em]">
@@ -283,7 +283,7 @@ export function GuideDashboard() {
                   <span className="flex flex-wrap items-center gap-2 text-[13px] font-bold">
                     {step.title}
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[8.5px] font-bold tracking-[0.1em] uppercase ${
+                      className={`rounded-full px-2 py-0.5 text-2xs font-bold tracking-[0.1em] uppercase ${
                         step.state === 'Action needed'
                           ? 'bg-clay/10 text-clay'
                           : step.done
@@ -341,7 +341,7 @@ export function GuideDashboard() {
                           ) : null}
                         </span>
                       </span>
-                      <span className="mt-1.5 block text-[9.5px] text-muted">
+                      <span className="mt-1.5 block text-2xs text-muted">
                         {new Date(notification.created_at).toLocaleDateString('en-GB', {
                           day: 'numeric',
                           month: 'short',

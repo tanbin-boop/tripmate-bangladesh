@@ -65,7 +65,7 @@ export function SaveDestinationButton({
         aria-pressed={saved}
         aria-label={saved ? `Remove ${destinationName} from saved` : `Save ${destinationName}`}
         title={saved ? 'Saved' : 'Save destination'}
-        className={`grid h-9 w-9 place-items-center rounded-full shadow-sm ring-1 backdrop-blur-sm transition duration-200 disabled:cursor-wait disabled:opacity-70 ${
+        className={`grid h-10 w-10 place-items-center rounded-full shadow-sm ring-1 backdrop-blur-sm transition duration-200 disabled:cursor-wait disabled:opacity-70 ${
           saved
             ? 'bg-forest text-lime ring-forest/20'
             : 'bg-white/92 text-ink ring-line/70 hover:bg-white hover:text-pine'

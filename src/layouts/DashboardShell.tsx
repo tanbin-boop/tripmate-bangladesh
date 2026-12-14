@@ -116,7 +116,7 @@ export function DashboardShell({
           </span>
           <div className="min-w-0">
             <p className="truncate text-[12.5px] font-bold">{displayName}</p>
-            <p className="truncate text-[10.5px] text-cream/50">{user?.email}</p>
+            <p className="truncate text-[10.5px] text-cream/70">{user?.email}</p>
           </div>
         </div>
         <div className="mt-4 grid gap-2">
@@ -182,7 +182,7 @@ export function DashboardShell({
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
             <div className="min-w-0">
-              <p className="text-[9.5px] font-bold tracking-[0.16em] text-muted uppercase">
+              <p className="text-2xs font-bold tracking-[0.16em] text-muted uppercase">
                 {portalLabel}
               </p>
               <p className="truncate text-[14px] font-extrabold tracking-[-0.02em]">{title}</p>

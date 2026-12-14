@@ -1,6 +1,7 @@
-import { ArrowRight, CheckCircle2, Mail, Sparkles } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Mail } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Photo } from './ui/Photo'
 import { Reveal } from './ui/Reveal'
 
@@ -32,8 +33,8 @@ export function Newsletter() {
   return (
     <section id="newsletter" className="section-y bg-white" aria-labelledby="newsletter-title">
       <div className="container-x">
-        <Reveal>
-          <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-forest-deep text-cream sm:rounded-[2.25rem]">
+        <Reveal blur>
+          <div className="relative isolate overflow-hidden rounded-2xl bg-forest-deep text-cream sm:rounded-[1.25rem]">
             <Photo
               src="/images/cta-coast.webp"
               alt="A quiet stretch of coastline in Bangladesh at golden hour"
@@ -49,25 +50,29 @@ export function Newsletter() {
               aria-hidden="true"
               className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-deep/70 via-transparent to-forest-deep/10"
             />
+            <div
+              aria-hidden="true"
+              className="animate-aurora pointer-events-none absolute -top-24 right-[-6%] -z-10 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(185,231,105,0.35),transparent_65%)] blur-2xl"
+            />
 
             <div className="relative grid gap-9 p-6 sm:p-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-14 lg:p-14">
               <div>
-                <span className="eyebrow inline-flex items-center gap-2 text-lime">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  The trip notes
-                </span>
+                <div className="flex items-center gap-3">
+                  <span aria-hidden="true" className="h-px w-6 bg-lime/50" />
+                  <span className="eyebrow text-lime">The trip notes</span>
+                </div>
                 <h2
                   id="newsletter-title"
                   className="mt-4 max-w-xl text-[clamp(2rem,4vw,3.15rem)] leading-[1.02] font-extrabold tracking-[-0.045em]"
                 >
-                  Your next journey is{' '}
-                  <span className="serif-accent text-lime">waiting.</span>
+                  One useful email a month.{' '}
+                  <span className="serif-accent text-lime">Maybe fewer.</span>
                 </h2>
-                <p className="mt-4 max-w-md text-[13.5px] leading-relaxed text-cream/65 sm:text-sm">
-                  Start exploring destinations, discover better travel options, and plan your
-                  next adventure with TripMate.
+                <p className="mt-4 max-w-md text-[13.5px] leading-relaxed text-cream/70 sm:text-sm">
+                  Trip notes on new destinations, price changes worth knowing, and the plans we’re
+                  testing before they go live.
                 </p>
-                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-semibold text-cream/45">
+                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-semibold text-cream/70">
                   <span>One email a month</span>
                   <span className="h-1 w-1 rounded-full bg-lime/60" aria-hidden="true" />
                   <span>No spam</span>
@@ -77,25 +82,25 @@ export function Newsletter() {
               </div>
 
               <div className="rounded-2xl border border-white/12 bg-white/[0.07] p-4 backdrop-blur-md sm:p-5">
-                <a href="#search" className="btn btn-lime group w-full">
+                <Link to="/plan-trip" className="btn btn-lime group w-full">
                   Start Planning
                   <ArrowRight
                     className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
                     aria-hidden="true"
                   />
-                </a>
-                <div className="my-4 flex items-center gap-3 text-[8.5px] font-bold tracking-[0.14em] text-cream/40 uppercase">
+                </Link>
+                <div className="my-4 flex items-center gap-3 text-2xs font-bold tracking-[0.14em] text-cream/65 uppercase">
                   <span className="h-px flex-1 bg-white/15" aria-hidden="true" />
                   Or get trip notes by email
                   <span className="h-px flex-1 bg-white/15" aria-hidden="true" />
                 </div>
                 {submitted ? (
-                  <div className="flex flex-col items-start">
+                  <div className="flex flex-col items-start" role="status" aria-live="polite">
                     <span className="grid h-10 w-10 place-items-center rounded-full bg-lime text-forest">
                       <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <p className="mt-4 text-[15px] font-extrabold">That worked.</p>
-                    <p className="mt-1.5 text-[12px] leading-relaxed text-cream/60">
+                    <p className="mt-1.5 text-[12px] leading-relaxed text-cream/70">
                       This preview doesn’t send emails or store addresses yet. In the full
                       product, this is where the trip notes would land.
                     </p>
@@ -112,7 +117,7 @@ export function Newsletter() {
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} noValidate>
-                    <label htmlFor="newsletter-email" className="field-label text-cream/55">
+                    <label htmlFor="newsletter-email" className="field-label text-cream/70">
                       Email address
                     </label>
                     <div
@@ -120,7 +125,7 @@ export function Newsletter() {
                         error ? 'border-clay/70' : 'border-white/15'
                       }`}
                     >
-                      <Mail className="h-4 w-4 shrink-0 text-cream/45" aria-hidden="true" />
+                      <Mail className="h-4 w-4 shrink-0 text-cream/60" aria-hidden="true" />
                       <input
                         id="newsletter-email"
                         type="email"
@@ -133,13 +138,13 @@ export function Newsletter() {
                         autoComplete="email"
                         aria-invalid={error ? true : undefined}
                         aria-describedby={error ? 'newsletter-error' : undefined}
-                        className="w-full min-w-0 border-0 bg-transparent text-[14px] font-medium text-cream outline-none placeholder:text-cream/30"
+                        className="w-full min-w-0 border-0 bg-transparent text-[14px] font-medium text-cream outline-none placeholder:text-cream/60"
                       />
                     </div>
                     {error ? (
                       <p
                         id="newsletter-error"
-                        className="mt-2 text-[11px] font-medium text-[#f0b49e]"
+                        className="mt-2 text-[11px] font-medium text-danger-light"
                         role="alert"
                       >
                         {error}
@@ -149,7 +154,7 @@ export function Newsletter() {
                       Join the list
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </button>
-                    <p className="mt-3 text-center text-[9.5px] leading-relaxed text-cream/35">
+                    <p className="mt-3 text-center text-2xs leading-relaxed text-cream/65">
                       Preview only. No emails are sent and no address is stored.
                     </p>
                   </form>

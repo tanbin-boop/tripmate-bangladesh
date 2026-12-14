@@ -5,6 +5,7 @@ import { destinations } from '../data/destinations'
 import { DestinationCard } from './DestinationCard'
 import { Reveal } from './ui/Reveal'
 import { SectionHeading } from './ui/SectionHeading'
+import { TiltCard } from './ui/TiltCard'
 
 type PopularDestinationsProps = {
   onSelect: (name: string) => void
@@ -13,23 +14,20 @@ type PopularDestinationsProps = {
 export function PopularDestinations({ onSelect }: PopularDestinationsProps) {
   const [expanded, setExpanded] = useState(false)
   const reduceMotion = useReducedMotion()
-  const featured = destinations.filter((destination) => destination.featured)
-  const extra = destinations.filter((destination) => !destination.featured)
+  const featuredDestinations = destinations.filter((destination) => destination.featured)
+  const featured = featuredDestinations.slice(0, 6)
+  const featuredIds = new Set(featured.map((destination) => destination.id))
+  const extra = destinations.filter((destination) => !featuredIds.has(destination.id))
 
   return (
     <section id="destinations" className="section-y border-y border-line bg-white">
       <div className="container-x">
-        <Reveal>
+        <Reveal blur>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHeading
               eyebrow="Signature destinations"
-              title={
-                <>
-                  Where will you{' '}
-                  <span className="serif-accent text-pine">go next?</span>
-                </>
-              }
-              description="Explore some of the most loved destinations across Bangladesh."
+              title="Where will you go next?"
+              description="A handful of places worth planning around, from the coast to the hills."
             />
             <button
               type="button"
@@ -57,8 +55,10 @@ export function PopularDestinations({ onSelect }: PopularDestinationsProps) {
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {featured.map((destination, index) => (
-            <Reveal key={destination.id} delay={(index % 3) * 0.05} className="h-full">
-              <DestinationCard destination={destination} onSelect={onSelect} />
+            <Reveal key={destination.id} delay={(index % 3) * 0.06} className="h-full">
+              <TiltCard className="h-full rounded-2xl">
+                <DestinationCard destination={destination} onSelect={onSelect} />
+              </TiltCard>
             </Reveal>
           ))}
         </div>
@@ -74,11 +74,9 @@ export function PopularDestinations({ onSelect }: PopularDestinationsProps) {
             >
               <div className="grid gap-4 pt-4 sm:grid-cols-2 lg:grid-cols-3">
                 {extra.map((destination) => (
-                  <DestinationCard
-                    key={destination.id}
-                    destination={destination}
-                    onSelect={onSelect}
-                  />
+                  <TiltCard key={destination.id} className="h-full rounded-2xl">
+                    <DestinationCard destination={destination} onSelect={onSelect} />
+                  </TiltCard>
                 ))}
               </div>
             </motion.div>

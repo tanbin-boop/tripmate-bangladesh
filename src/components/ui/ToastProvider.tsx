@@ -49,7 +49,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => setMessage(null)}
-                className="ml-2 rounded-full p-1 text-cream/50 transition hover:bg-white/10 hover:text-cream"
+                className="ml-2 rounded-full p-1 text-cream/70 transition hover:bg-white/10 hover:text-cream"
                 aria-label="Dismiss notification"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />

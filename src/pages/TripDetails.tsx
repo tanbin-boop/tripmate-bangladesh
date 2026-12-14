@@ -482,7 +482,7 @@ export function TripDetails() {
           <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
               <span
-                className={`inline-flex rounded-full px-2.5 py-1 text-[9px] font-bold tracking-[0.12em] uppercase ring-1 ${
+                className={`inline-flex rounded-full px-2.5 py-1 text-2xs font-bold tracking-[0.12em] uppercase ring-1 ${
                   statusStyles[trip.status] ?? statusStyles.draft
                 }`}
               >
@@ -511,7 +511,7 @@ export function TripDetails() {
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 Saved trips
               </Link>
-              <Link to="/#search" className="btn btn-dark btn-sm">
+              <Link to="/plan-trip" className="btn btn-dark btn-sm">
                 Plan another trip
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
@@ -550,7 +550,7 @@ export function TripDetails() {
                 <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime-soft text-forest">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <p className="mt-3 text-[9.5px] font-bold tracking-[0.13em] text-muted uppercase">
+                <p className="mt-3 text-2xs font-bold tracking-[0.13em] text-muted uppercase">
                   {stat.label}
                 </p>
                 <p className="mt-1 text-[14px] font-extrabold tracking-[-0.02em]">{stat.value}</p>
@@ -638,19 +638,19 @@ export function TripDetails() {
               )}
 
               <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/15 pt-4">
-                <span className="text-[10px] font-bold tracking-[0.12em] text-cream/55 uppercase">
+                <span className="text-[10px] font-bold tracking-[0.12em] text-cream/75 uppercase">
                   Estimated total
                 </span>
                 <span className="text-[20px] font-extrabold tabular-nums">
                   {taka(estimatedTotal)}
                 </span>
               </div>
-              <p className="mt-2 text-[10.5px] leading-relaxed text-cream/45">
+              <p className="mt-2 text-[10.5px] leading-relaxed text-cream/70">
                 About {taka(perPerson)} per traveller. Sample estimate — no live availability
                 checked.
               </p>
 
-              <Link to="/#search" className="btn btn-lime btn-sm mt-5 w-full">
+              <Link to="/plan-trip" className="btn btn-lime btn-sm mt-5 w-full">
                 Adjust and plan again
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
@@ -716,7 +716,7 @@ export function TripDetails() {
                           </div>
                         </div>
                         <span
-                          className={`rounded-full px-2.5 py-1 text-[9px] font-bold tracking-[0.08em] uppercase ${bookingStatusTone(booking.status)}`}
+                          className={`rounded-full px-2.5 py-1 text-2xs font-bold tracking-[0.08em] uppercase ${bookingStatusTone(booking.status)}`}
                         >
                           {bookingStatusLabel(booking.status)}
                         </span>

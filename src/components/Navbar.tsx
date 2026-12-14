@@ -32,6 +32,7 @@ const links = [
   { label: 'Explore', to: '/explore', id: 'explore' },
   { label: 'Guides', to: '/guides', id: 'guides' },
   { label: 'Destinations', to: '/destinations', id: 'destinations' },
+  { label: 'Plan a trip', to: '/plan-trip', id: 'plan-trip' },
   { label: 'How It Works', to: '/#how-it-works', id: 'how-it-works' },
   { label: 'About Us', to: '/#about', id: 'about' },
 ]
@@ -162,7 +163,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
           <Logo dark={solid} />
         </Link>
 
-        <div className="hidden items-center gap-7 lg:flex">
+        <div className="hidden items-center gap-1 lg:flex">
           {links.map((link) => {
             const isActive = active === link.id
             return (
@@ -171,20 +172,24 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                 to={link.to}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => setMenuOpen(false)}
-                className={`relative rounded-md py-2 text-[13.5px] font-semibold tracking-[-0.01em] transition-colors duration-200 ${
+                className={`group relative inline-flex shrink-0 items-center justify-center rounded-full px-3 py-2 text-[13.5px] font-semibold tracking-[-0.01em] whitespace-nowrap transition-[color,transform] duration-200 hover:-translate-y-0.5 ${
                   isActive
                     ? solid
                       ? 'text-ink'
                       : 'text-cream'
                     : solid
-                      ? 'text-muted hover:text-ink'
-                      : 'text-cream/65 hover:text-cream'
+                      ? 'text-muted hover:text-forest'
+                      : 'text-cream/65 hover:text-forest'
                 }`}
               >
-                {link.label}
                 <span
                   aria-hidden="true"
-                  className={`absolute -bottom-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-lime transition-opacity duration-200 ${
+                  className="absolute inset-0 scale-90 rounded-full bg-lime opacity-0 transition duration-200 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100"
+                />
+                <span className="relative">{link.label}</span>
+                <span
+                  aria-hidden="true"
+                  className={`absolute -bottom-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-lime transition duration-200 group-hover:bg-forest/35 ${
                     isActive ? 'opacity-100' : 'opacity-0'
                   }`}
                 />

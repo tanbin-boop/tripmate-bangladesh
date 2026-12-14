@@ -51,16 +51,11 @@ export function BudgetPlanner() {
   return (
     <section id="budget" className="section-y border-y border-line bg-white">
       <div className="container-x grid items-center gap-12 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16">
-        <Reveal>
+        <Reveal blur>
           <SectionHeading
             eyebrow="Budget-first planning"
-            title={
-              <>
-                Your budget shouldn’t limit your{' '}
-                <span className="serif-accent text-pine">adventures.</span>
-              </>
-            }
-            description="Whether you have ৳3,000 or ৳30,000, find a travel plan that makes the most of your money."
+            title="Start with the number you can spend."
+            description="Move the budget and watch how days, stays, food, and transport split up. Nothing is booked at this stage."
           />
 
           <ul className="mt-7 grid gap-3 sm:grid-cols-2">
@@ -107,7 +102,7 @@ export function BudgetPlanner() {
                   <Photo
                     src="/images/coxs-thumb.webp"
                     alt=""
-                    className="h-12 w-12 rounded-xl object-cover ring-1 ring-line"
+                    className="h-12 w-12 rounded-lg object-cover ring-1 ring-line"
                     width={240}
                     height={240}
                   />
@@ -118,7 +113,7 @@ export function BudgetPlanner() {
                     </p>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-cream px-2.5 py-1 text-[8.5px] font-bold tracking-[0.11em] text-muted uppercase ring-1 ring-line">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-cream px-2.5 py-1 text-2xs font-bold tracking-[0.11em] text-muted uppercase ring-1 ring-line">
                   <Info className="h-2.5 w-2.5" aria-hidden="true" />
                   Illustrative budget preview
                 </span>
@@ -141,7 +136,7 @@ export function BudgetPlanner() {
                     <button
                       type="button"
                       onClick={() => setBudget(10000)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1.5 text-[9.5px] font-bold text-muted ring-1 ring-line transition hover:text-ink"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1.5 text-2xs font-bold text-muted ring-1 ring-line transition hover:text-ink"
                     >
                       <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
                       Reset
@@ -161,7 +156,7 @@ export function BudgetPlanner() {
                   className="budget-range mt-4"
                   style={{ '--pct': `${sliderPercent}%` } as CSSProperties}
                 />
-                <div className="mt-2 flex items-center justify-between text-[9.5px] font-semibold text-muted/70 tabular-nums">
+                <div className="mt-2 flex items-center justify-between text-2xs font-semibold text-muted tabular-nums">
                   <span>৳3,000</span>
                   <span>৳30,000</span>
                 </div>
@@ -197,7 +192,7 @@ export function BudgetPlanner() {
 
               <div className="mt-5 flex items-end justify-between gap-3 border-t border-line pt-4">
                 <div>
-                  <span className="text-[9.5px] font-bold tracking-[0.13em] text-muted uppercase">
+                  <span className="text-2xs font-bold tracking-[0.13em] text-muted uppercase">
                     Total estimated cost
                   </span>
                   <div className="mt-0.5 text-[1.4rem] leading-none font-extrabold tracking-[-0.04em] tabular-nums">
@@ -205,7 +200,7 @@ export function BudgetPlanner() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="text-[9.5px] font-bold tracking-[0.13em] text-muted uppercase">
+                  <span className="text-2xs font-bold tracking-[0.13em] text-muted uppercase">
                     Remaining budget
                   </span>
                   <div className="mt-1 inline-flex rounded-full bg-lime-soft px-3 py-1 text-[12.5px] font-extrabold text-forest tabular-nums">
@@ -214,7 +209,7 @@ export function BudgetPlanner() {
                 </div>
               </div>
 
-              <p className="mt-3.5 text-[9.5px] leading-relaxed text-muted/80">
+              <p className="mt-3.5 text-2xs leading-relaxed text-muted">
                 Illustrative sample prices, not a live quote. Allocations adjust with your
                 budget so the figures always add up.
               </p>

@@ -65,7 +65,7 @@ export function RoleLoginPage({
     >
       {user ? (
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full bg-clay/10 px-3 py-1.5 text-[9.5px] font-bold tracking-[0.14em] text-clay uppercase">
+          <span className="inline-flex items-center gap-2 rounded-full bg-clay/10 px-3 py-1.5 text-2xs font-bold tracking-[0.14em] text-clay uppercase">
             <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
             Access not granted
           </span>

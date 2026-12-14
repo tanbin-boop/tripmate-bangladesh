@@ -53,7 +53,7 @@ export function DestinationDetails() {
     return (
       <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
         <div className="container-x">
-          <div className="h-[320px] animate-pulse rounded-[1.75rem] border border-line bg-white" />
+          <div className="h-[320px] animate-pulse rounded-2xl border border-line bg-white" />
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 4 }, (_, index) => (
               <div
@@ -145,19 +145,23 @@ export function DestinationDetails() {
 
         <div className="container-x relative pt-8 pb-12 md:pt-12 md:pb-16">
           <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-cream/55">
+            <ol className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-cream/75">
               <li>
                 <Link to="/" className="transition hover:text-lime">
                   Home
                 </Link>
               </li>
-              <ChevronRight className="h-3 w-3" aria-hidden="true" />
+              <li aria-hidden="true">
+                <ChevronRight className="h-3 w-3" />
+              </li>
               <li>
                 <Link to="/destinations" className="transition hover:text-lime">
                   Destinations
                 </Link>
               </li>
-              <ChevronRight className="h-3 w-3" aria-hidden="true" />
+              <li aria-hidden="true">
+                <ChevronRight className="h-3 w-3" />
+              </li>
               <li aria-current="page" className="text-cream/85">
                 {destination.name}
               </li>
@@ -166,7 +170,7 @@ export function DestinationDetails() {
 
           <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[9px] font-bold tracking-[0.14em] text-lime uppercase ring-1 ring-white/15">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-2xs font-bold tracking-[0.14em] text-lime uppercase ring-1 ring-white/15">
                 {destination.category}
               </span>
               <h1 className="mt-4 text-[clamp(2.4rem,5vw,4rem)] leading-[0.98] font-extrabold tracking-[-0.05em]">
@@ -194,7 +198,7 @@ export function DestinationDetails() {
                 appearance="dark"
               />
               <Link
-                to={`/?destination=${encodeURIComponent(destination.name)}#search`}
+                  to={`/plan-trip?destination=${encodeURIComponent(destination.name)}`}
                 className="btn btn-lime btn-sm"
               >
                 Plan this trip
@@ -218,7 +222,7 @@ export function DestinationDetails() {
                   <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime-soft text-forest">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <p className="mt-3 text-[9.5px] font-bold tracking-[0.13em] text-muted uppercase">
+                  <p className="mt-3 text-2xs font-bold tracking-[0.13em] text-muted uppercase">
                     {stat.label}
                   </p>
                   <p className="mt-1 text-[15px] font-extrabold tracking-[-0.02em]">
@@ -274,25 +278,25 @@ export function DestinationDetails() {
 
                 <div className="mt-6 space-y-3 border-t border-white/10 pt-5 text-[12px]">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-cream/55">Starting from</span>
+                    <span className="text-cream/75">Starting from</span>
                     <span className="font-bold">{taka(destination.startingFrom)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-cream/55">Stay per night</span>
+                    <span className="text-cream/75">Stay per night</span>
                     <span className="font-bold">{taka(destination.perPersonPerNight)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-cream/55">Transport from Dhaka</span>
+                    <span className="text-cream/75">Transport from Dhaka</span>
                     <span className="font-bold">{taka(destination.transportFromDhaka)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-cream/55">Travel style</span>
+                    <span className="text-cream/75">Travel style</span>
                     <span className="font-bold">{destination.category}</span>
                   </div>
                 </div>
 
                 <Link
-                  to={`/?destination=${encodeURIComponent(destination.name)}#search`}
+                to={`/plan-trip?destination=${encodeURIComponent(destination.name)}`}
                   className="btn btn-lime btn-sm mt-6 w-full"
                 >
                   Plan this trip
@@ -320,7 +324,7 @@ export function DestinationDetails() {
                       key={place.name}
                       className="rounded-2xl border border-line bg-white p-5 shadow-card"
                     >
-                      <span className="rounded-full bg-lime-soft px-2.5 py-1 text-[9px] font-bold tracking-[0.12em] text-forest uppercase">
+                      <span className="rounded-full bg-lime-soft px-2.5 py-1 text-2xs font-bold tracking-[0.12em] text-forest uppercase">
                         {place.category}
                       </span>
                       <h3 className="mt-3 text-[15px] font-extrabold tracking-[-0.02em]">
@@ -362,7 +366,7 @@ export function DestinationDetails() {
                           <h3 className="text-[14px] font-extrabold tracking-[-0.02em]">
                             {place.name}
                           </h3>
-                          <span className="rounded-full bg-cream px-2 py-0.5 text-[8.5px] font-bold tracking-[0.1em] text-muted uppercase ring-1 ring-line">
+                          <span className="rounded-full bg-cream px-2 py-0.5 text-2xs font-bold tracking-[0.1em] text-muted uppercase ring-1 ring-line">
                             {place.category}
                           </span>
                         </div>

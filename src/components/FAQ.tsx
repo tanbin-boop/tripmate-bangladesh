@@ -14,20 +14,15 @@ export function FAQ() {
   return (
     <section id="faq" className="section-y bg-cream">
       <div className="container-x grid gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:gap-16">
-        <Reveal className="h-full">
+        <Reveal blur className="h-full">
           <div className="lg:sticky lg:top-28">
             <SectionHeading
               eyebrow="Questions"
-              title={
-                <>
-                  Got questions? We’ve got{' '}
-                  <span className="serif-accent text-pine">answers.</span>
-                </>
-              }
+              title="Where the product actually stands."
               description="No live bookings yet, no hidden fine print. Here is exactly where the product stands today."
             />
 
-            <div className="mt-8 rounded-2xl border border-line bg-white p-5">
+            <div className="mt-8 rounded-2xl border border-line bg-white p-5 shadow-card transition duration-500 hover:-translate-y-1 hover:shadow-lift">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-lime-soft text-forest">
                 <MessageCircleQuestion className="h-5 w-5" aria-hidden="true" />
               </span>

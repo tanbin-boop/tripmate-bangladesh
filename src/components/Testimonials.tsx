@@ -3,70 +3,99 @@ import { testimonials } from '../data/testimonials'
 import { Reveal } from './ui/Reveal'
 import { SectionHeading } from './ui/SectionHeading'
 
+const [featured, ...rest] = testimonials
+
+function Stars({ className = '' }: { className?: string }) {
+  return (
+    <span
+      role="img"
+      aria-label="Rated 5 out of 5"
+      className={`inline-flex items-center gap-0.5 ${className}`}
+    >
+      {Array.from({ length: 5 }).map((_, index) => (
+        <Star key={index} className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+      ))}
+    </span>
+  )
+}
+
 export function Testimonials() {
   return (
     <section className="section-y border-b border-line bg-white">
       <div className="container-x">
-        <Reveal>
+        <Reveal blur>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHeading
               eyebrow="Preview stories"
-              title={
-                <>
-                  Travellers are planning{' '}
-                  <span className="serif-accent text-pine">smarter.</span>
-                </>
-              }
+              title="What planning with numbers feels like."
               description="A few sample stories that show the kind of trip planning TripMate is being built for."
             />
-            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-cream px-3 py-1.5 text-[9px] font-bold tracking-[0.12em] text-muted uppercase ring-1 ring-line">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-cream px-3 py-1.5 text-2xs font-bold tracking-[0.12em] text-muted uppercase ring-1 ring-line">
               <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden="true" />
-              Sample testimonials
+              Sample stories
             </span>
           </div>
         </Reveal>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {testimonials.map((testimonial, index) => (
-            <Reveal key={testimonial.id} delay={index * 0.07} className="h-full">
-              <figure className="flex h-full flex-col rounded-2xl border border-line bg-cream/60 p-5 transition duration-400 hover:-translate-y-1 hover:bg-white hover:shadow-card sm:p-6">
+        <div className="mt-10 grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
+          <Reveal className="h-full">
+            <figure className="flex h-full flex-col justify-between rounded-2xl bg-forest p-7 text-cream shadow-soft sm:p-9">
+              <div>
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-0.5" aria-label="Rated 5 out of 5">
-                    {Array.from({ length: 5 }).map((_, starIndex) => (
-                      <Star
-                        key={starIndex}
-                        className="h-3.5 w-3.5 fill-lime text-lime"
-                        aria-hidden="true"
-                      />
-                    ))}
-                  </div>
-                  <Quote className="h-6 w-6 text-pine/15" aria-hidden="true" />
+                  <Stars className="text-lime" />
+                  <Quote className="h-7 w-7 text-lime/30" aria-hidden="true" />
                 </div>
-
-                <blockquote className="mt-5 flex-1 text-[13.5px] leading-[1.75] font-medium text-ink/85">
-                  “{testimonial.quote}”
+                <blockquote className="mt-6 text-[19px] leading-[1.6] font-medium text-cream/90 sm:text-[21px]">
+                  “{featured.quote}”
                 </blockquote>
+              </div>
+              <figcaption className="mt-8 flex items-center gap-3 border-t border-white/15 pt-5">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-lime text-[11px] font-extrabold tracking-[0.04em] text-forest">
+                  {featured.initials}
+                </span>
+                <div>
+                  <p className="text-[12.5px] font-bold">{featured.name}</p>
+                  <p className="mt-0.5 text-[11px] font-medium text-cream/70">
+                    {featured.travelType}
+                  </p>
+                </div>
+              </figcaption>
+            </figure>
+          </Reveal>
 
-                <figcaption className="mt-6 flex items-center gap-3 border-t border-line pt-4">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-forest text-[11px] font-extrabold tracking-[0.04em] text-lime">
-                    {testimonial.initials}
-                  </span>
-                  <div>
-                    <p className="text-[12.5px] font-bold">{testimonial.name}</p>
-                    <p className="mt-0.5 text-[10.5px] font-medium text-muted">
-                      {testimonial.travelType}
-                    </p>
+          <div className="grid gap-4">
+            {rest.map((testimonial, index) => (
+              <Reveal key={testimonial.id} delay={0.06 + index * 0.05} className="h-full">
+                <figure className="flex h-full flex-col rounded-2xl border border-line bg-cream/60 p-5 sm:p-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <Stars className="text-gold" />
+                    <span className="text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
+                      {testimonial.travelType.split(' · ')[0]}
+                    </span>
                   </div>
-                </figcaption>
-              </figure>
-            </Reveal>
-          ))}
+                  <blockquote className="mt-4 text-[13px] leading-[1.7] font-medium text-ink/85">
+                    “{testimonial.quote}”
+                  </blockquote>
+                  <figcaption className="mt-auto flex items-center gap-2.5 border-t border-line pt-4">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-forest text-2xs font-extrabold tracking-[0.04em] text-lime">
+                      {testimonial.initials}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-bold">{testimonial.name}</p>
+                      <p className="mt-0.5 truncate text-[10.5px] font-medium text-muted">
+                        {testimonial.travelType}
+                      </p>
+                    </div>
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
+          </div>
         </div>
 
         <Reveal delay={0.12}>
-          <p className="mt-6 text-center text-[10.5px] font-medium text-muted/80">
-            These are sample stories written for this frontend preview, not verified customer
-            reviews.
+          <p className="mt-6 text-center text-[11px] font-medium text-muted">
+            These are sample stories written for this preview, not verified customer reviews.
           </p>
         </Reveal>
       </div>

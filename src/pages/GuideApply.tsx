@@ -63,7 +63,7 @@ export function GuideApply() {
 
             <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl bg-cream/60 p-4">
               <span
-                className={`inline-flex rounded-full px-3 py-1.5 text-[9.5px] font-bold tracking-[0.12em] uppercase ${verificationTone(guideProfile.verification_status)}`}
+                className={`inline-flex rounded-full px-3 py-1.5 text-2xs font-bold tracking-[0.12em] uppercase ${verificationTone(guideProfile.verification_status)}`}
               >
                 {verificationLabel(guideProfile.verification_status)}
               </span>

@@ -134,7 +134,7 @@ export function AdminGuideQueue() {
                   <img
                     src={application.profile_photo_url}
                     alt=""
-                    className="h-14 w-14 shrink-0 rounded-2xl object-cover"
+                    className="h-14 w-14 shrink-0 rounded-lg object-cover"
                   />
                 ) : (
                   <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-lime-soft text-[18px] font-extrabold text-forest">
@@ -148,7 +148,7 @@ export function AdminGuideQueue() {
                       {application.display_name}
                     </p>
                     <span
-                      className={`inline-flex rounded-full px-2.5 py-1 text-[8.5px] font-bold tracking-[0.1em] uppercase ${verificationTone(application.verification_status)}`}
+                      className={`inline-flex rounded-full px-2.5 py-1 text-2xs font-bold tracking-[0.1em] uppercase ${verificationTone(application.verification_status)}`}
                     >
                       {verificationLabel(application.verification_status)}
                     </span>

@@ -71,8 +71,8 @@ export function Dashboard() {
   const actions = [
     {
       label: 'Plan a trip',
-      description: 'Use the planner on the homepage.',
-      to: '/#search',
+      description: 'Start a new plan with your dates and destination.',
+      to: '/plan-trip',
       icon: Compass,
     },
     {
@@ -121,7 +121,7 @@ export function Dashboard() {
                 Your trips, guide bookings, saved places, and planning tools in one place.
               </p>
             </div>
-            <Link to="/#search" className="btn btn-dark btn-sm w-fit">
+            <Link to="/plan-trip" className="btn btn-dark btn-sm w-fit">
               Plan a trip
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
@@ -193,17 +193,17 @@ export function Dashboard() {
 
             <div className="mt-6 space-y-3 border-t border-white/10 pt-5 text-[12px]">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-cream/55">Status</span>
+                <span className="text-cream/75">Status</span>
                 <span className="font-bold text-lime">Active</span>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-cream/55">Role</span>
+                <span className="text-cream/75">Role</span>
                 <span className="font-bold">
                   {roles.length ? roles.map(roleLabel).join(' · ') : 'Traveller'}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-cream/55">Member since</span>
+                <span className="text-cream/75">Member since</span>
                 <span className="font-bold">{memberSince}</span>
               </div>
             </div>

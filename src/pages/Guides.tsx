@@ -109,7 +109,7 @@ export function Guides() {
         </div>
 
         <div className="mt-5 rounded-[1.5rem] border border-line bg-white p-3.5 shadow-card">
-          <div className="grid gap-2.5 md:grid-cols-[1.4fr_1fr_1fr_auto]">
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto]">
             <div className="field-shell flex items-center gap-2">
               <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
               <input
@@ -162,7 +162,7 @@ export function Guides() {
               type="button"
               onClick={resetFilters}
               disabled={!hasFilters}
-              className="btn btn-light btn-sm w-full whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45 md:w-auto"
+              className="btn btn-light btn-sm w-full whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45 sm:col-span-2 lg:col-span-1 lg:w-auto"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               Clear
@@ -201,7 +201,7 @@ export function Guides() {
         {loading ? (
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2, 3, 4, 5].map((item) => (
-              <div key={item} className="overflow-hidden rounded-[1.5rem] bg-white/70">
+              <div key={item} className="overflow-hidden rounded-2xl bg-white/70">
                 <div className="aspect-[16/10] animate-pulse bg-line/60" />
                 <div className="space-y-3 p-5">
                   <div className="h-4 w-2/3 animate-pulse rounded-full bg-line/60" />
@@ -246,7 +246,7 @@ export function Guides() {
               <li key={guide.id}>
                 <Link
                   to={`/guides/${guide.id}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-line bg-white shadow-card transition duration-300 hover:-translate-y-1 hover:border-pine/25 hover:shadow-lift"
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card transition duration-300 hover:-translate-y-1 hover:border-pine/25 hover:shadow-lift"
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-forest">
                     {guide.cover_photo_url || guide.profile_photo_url ? (
@@ -261,7 +261,7 @@ export function Guides() {
                         {guide.display_name.slice(0, 1).toUpperCase()}
                       </span>
                     )}
-                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-forest/85 px-2.5 py-1.5 text-[9px] font-bold tracking-[0.1em] text-cream uppercase backdrop-blur">
+                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-forest/85 px-2.5 py-1.5 text-2xs font-bold tracking-[0.1em] text-cream uppercase backdrop-blur">
                       <BadgeCheck className="h-3 w-3 text-lime" aria-hidden="true" />
                       Verified
                     </span>
@@ -275,9 +275,9 @@ export function Guides() {
                   <div className="flex flex-1 flex-col p-5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate text-[15px] font-extrabold tracking-[-0.03em]">
+                        <h2 className="truncate text-[15px] font-extrabold tracking-[-0.03em]">
                           {guide.display_name}
-                        </p>
+                        </h2>
                         <p className="mt-1 inline-flex items-center gap-1 text-[10.5px] text-muted">
                           <MapPin className="h-3 w-3" aria-hidden="true" />
                           {guide.base_location || 'Bangladesh'}
@@ -297,7 +297,7 @@ export function Guides() {
                       {guide.languages.slice(0, 3).map((item) => (
                         <span
                           key={item}
-                          className="rounded-full bg-cream px-2.5 py-1 text-[9.5px] font-bold text-ink"
+                          className="rounded-full bg-cream px-2.5 py-1 text-2xs font-bold text-ink"
                         >
                           {item}
                         </span>
@@ -349,7 +349,7 @@ function HeroStat({ value, label }: { value: string; label: string }) {
   return (
     <div className="rounded-2xl bg-white/8 p-3 ring-1 ring-white/10">
       <p className="text-[17px] leading-none font-extrabold tracking-[-0.04em]">{value}</p>
-      <p className="mt-1.5 text-[8.5px] font-bold tracking-[0.12em] text-cream/50 uppercase">
+      <p className="mt-1.5 text-2xs font-bold tracking-[0.12em] text-cream/70 uppercase">
         {label}
       </p>
     </div>

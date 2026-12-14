@@ -191,7 +191,7 @@ export function GuideAvailabilityPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`inline-flex w-fit rounded-full px-3 py-1.5 text-[9.5px] font-bold tracking-[0.12em] uppercase ${verificationTone(profile.verification_status)}`}
+            className={`inline-flex w-fit rounded-full px-3 py-1.5 text-2xs font-bold tracking-[0.12em] uppercase ${verificationTone(profile.verification_status)}`}
           >
             {verificationLabel(profile.verification_status)}
           </span>
@@ -275,7 +275,7 @@ export function GuideAvailabilityPage() {
             {WEEKDAYS.map((day) => (
               <span
                 key={day}
-                className="py-1 text-center text-[8.5px] font-bold tracking-[0.1em] text-muted uppercase"
+                className="py-1 text-center text-2xs font-bold tracking-[0.1em] text-muted uppercase"
               >
                 {day}
               </span>
@@ -316,7 +316,7 @@ export function GuideAvailabilityPage() {
             })}
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-3 text-[9.5px] font-semibold text-muted">
+          <div className="mt-4 flex flex-wrap gap-3 text-2xs font-semibold text-muted">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-lime-soft ring-1 ring-pine/20" />
               Available
@@ -444,7 +444,7 @@ function SummaryStat({
     <div className="flex items-center gap-3 rounded-2xl border border-line bg-white p-4 shadow-card">
       <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
       <div>
-        <p className="text-[9.5px] font-bold tracking-[0.12em] text-muted uppercase">{label}</p>
+        <p className="text-2xs font-bold tracking-[0.12em] text-muted uppercase">{label}</p>
         <p className="mt-1 text-[14px] leading-none font-extrabold tracking-[-0.03em]">{value}</p>
       </div>
     </div>

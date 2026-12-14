@@ -192,10 +192,10 @@ export function AdminGuideReviewPage() {
             <img
               src={application.profile_photo_url}
               alt=""
-              className="h-16 w-16 rounded-2xl object-cover"
+              className="h-16 w-16 rounded-lg object-cover"
             />
           ) : (
-            <span className="grid h-16 w-16 place-items-center rounded-2xl bg-lime-soft text-[22px] font-extrabold text-forest">
+            <span className="grid h-16 w-16 place-items-center rounded-lg bg-lime-soft text-[22px] font-extrabold text-forest">
               {application.display_name.slice(0, 1).toUpperCase()}
             </span>
           )}
@@ -208,7 +208,7 @@ export function AdminGuideReviewPage() {
           </div>
         </div>
         <span
-          className={`inline-flex w-fit rounded-full px-3 py-1.5 text-[9.5px] font-bold tracking-[0.12em] uppercase ${verificationTone(application.verification_status)}`}
+          className={`inline-flex w-fit rounded-full px-3 py-1.5 text-2xs font-bold tracking-[0.12em] uppercase ${verificationTone(application.verification_status)}`}
         >
           {verificationLabel(application.verification_status)}
         </span>
@@ -220,7 +220,7 @@ export function AdminGuideReviewPage() {
             <img
               src={application.cover_photo_url}
               alt=""
-              className="aspect-[16/7] w-full rounded-[1.5rem] object-cover"
+              className="aspect-[16/7] w-full rounded-xl object-cover"
             />
           ) : null}
 
@@ -447,7 +447,7 @@ export function AdminGuideReviewPage() {
 function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[9.5px] font-bold tracking-[0.12em] text-muted uppercase">{label}</dt>
+      <dt className="text-2xs font-bold tracking-[0.12em] text-muted uppercase">{label}</dt>
       <dd className="mt-1 text-[12.5px] leading-relaxed font-medium">{value}</dd>
     </div>
   )

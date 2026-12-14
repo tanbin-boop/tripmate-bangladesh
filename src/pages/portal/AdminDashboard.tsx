@@ -107,7 +107,7 @@ export function AdminDashboard() {
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-forest text-lime">
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
-              <p className="mt-3.5 text-[9.5px] font-bold tracking-[0.14em] text-muted uppercase">
+              <p className="mt-3.5 text-2xs font-bold tracking-[0.14em] text-muted uppercase">
                 {stat.label}
               </p>
               <p className="mt-1 text-[17px] leading-none font-extrabold tracking-[-0.035em]">
@@ -138,7 +138,7 @@ export function AdminDashboard() {
                 <span className="mt-1 block text-[11.5px] leading-relaxed text-muted">
                   {action.description}
                 </span>
-                <span className="mt-2.5 inline-flex rounded-full bg-lime-soft px-2 py-0.5 text-[8.5px] font-bold tracking-[0.1em] text-forest uppercase">
+                <span className="mt-2.5 inline-flex rounded-full bg-lime-soft px-2 py-0.5 text-2xs font-bold tracking-[0.1em] text-forest uppercase">
                   {action.phase}
                 </span>
               </Link>
@@ -159,7 +159,7 @@ export function AdminDashboard() {
               </li>
             ))}
           </ul>
-          <p className="mt-6 border-t border-white/10 pt-4 text-[11px] leading-relaxed text-cream/45">
+          <p className="mt-6 border-t border-white/10 pt-4 text-[11px] leading-relaxed text-cream/70">
             Admin accounts are created manually in Supabase and can never be self-registered from
             the public site.
           </p>

@@ -65,7 +65,7 @@ export function AuthPageShell({
                 ))}
               </ul>
 
-              <p className="mt-auto pt-10 text-[11px] font-medium tracking-wide text-cream/45">
+              <p className="mt-auto pt-10 text-[11px] font-medium tracking-wide text-cream/70">
                 {footnote}
               </p>
             </div>

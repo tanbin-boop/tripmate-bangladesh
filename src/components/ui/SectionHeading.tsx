@@ -25,14 +25,13 @@ export function SectionHeading({
     <div
       className={`${centered ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'} ${className}`}
     >
-      <span
-        className={`eyebrow inline-flex items-center gap-2.5 ${
-          invert ? 'text-lime' : 'text-pine'
-        }`}
-      >
-        <span className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25" aria-hidden="true" />
-        {eyebrow}
-      </span>
+      <div className={`flex items-center gap-3 ${centered ? 'justify-center' : ''}`}>
+        <span
+          aria-hidden="true"
+          className={`h-px w-6 ${invert ? 'bg-lime/50' : 'bg-pine/40'}`}
+        />
+        <span className={`eyebrow ${invert ? 'text-lime' : 'text-pine'}`}>{eyebrow}</span>
+      </div>
       <h2
         id={headingId}
         className={`mt-4 text-[clamp(2rem,3.9vw,3.25rem)] leading-[1.04] font-extrabold tracking-[-0.04em] ${
@@ -44,7 +43,7 @@ export function SectionHeading({
       {description ? (
         <p
           className={`mt-4 text-[15px] leading-relaxed md:text-base ${
-            invert ? 'text-cream/65' : 'text-muted'
+            invert ? 'text-cream/70' : 'text-muted'
           }`}
         >
           {description}

@@ -102,7 +102,7 @@ export function GuideProfilePage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`inline-flex w-fit rounded-full px-3 py-1.5 text-[9.5px] font-bold tracking-[0.12em] uppercase ${verificationTone(profile.verification_status)}`}
+            className={`inline-flex w-fit rounded-full px-3 py-1.5 text-2xs font-bold tracking-[0.12em] uppercase ${verificationTone(profile.verification_status)}`}
           >
             {verificationLabel(profile.verification_status)}
           </span>

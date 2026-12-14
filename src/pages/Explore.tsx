@@ -99,7 +99,7 @@ export function Explore() {
                     value={term}
                     onChange={(event) => setTerm(event.target.value)}
                     placeholder="Search beach, hills, tea gardens…"
-                    className="field-control placeholder:font-medium placeholder:text-muted/70"
+                    className="field-control placeholder:font-medium placeholder:text-muted"
                   />
                 </div>
                 <button type="submit" className="btn btn-dark">
@@ -123,8 +123,8 @@ export function Explore() {
             </Reveal>
 
             <Reveal delay={0.1}>
-              <div className="relative overflow-hidden rounded-[1.75rem] border border-line bg-white p-2 shadow-soft">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-[1.35rem] bg-pine">
+              <div className="relative overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-soft">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-pine">
                   <Photo
                     src="/images/sajek-valley-2026.webp"
                     alt="Thatched hillside huts overlooking a sea of clouds in Sajek Valley"
@@ -138,7 +138,7 @@ export function Explore() {
                     className="absolute inset-0 bg-gradient-to-t from-forest-deep/80 via-forest/10 to-transparent"
                   />
                   <div className="absolute right-4 bottom-4 left-4">
-                    <span className="text-[9px] font-bold tracking-[0.16em] text-lime uppercase">
+                    <span className="text-2xs font-bold tracking-[0.16em] text-lime uppercase">
                       Featured escape
                     </span>
                     <p className="mt-1 text-[20px] font-extrabold tracking-[-0.03em] text-cream">
@@ -246,7 +246,7 @@ export function Explore() {
                 ? Array.from({ length: 3 }, (_, index) => (
                     <div
                       key={index}
-                      className="h-[340px] animate-pulse rounded-[1.5rem] border border-line bg-white"
+                      className="h-[340px] animate-pulse rounded-2xl border border-line bg-white"
                       aria-hidden="true"
                     />
                   ))
@@ -277,7 +277,7 @@ export function Explore() {
                     sample itinerary and cost estimate in seconds.
                   </p>
                 </div>
-                <Link to="/#search" className="btn btn-lime btn-sm w-fit shrink-0">
+                <Link to="/plan-trip" className="btn btn-lime btn-sm w-fit shrink-0">
                   Plan a trip
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>

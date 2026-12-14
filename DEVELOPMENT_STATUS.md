@@ -1,6 +1,6 @@
 # TripMate Bangladesh — Development Status
 
-Last updated: 2026-12-02
+Last updated: 2026-12-14
 Current phase: **Phase 14/F — Guide booking budget integration and completed-trip reviews (code complete; verify in production)**
 Backend: **Supabase Free** (Postgres + Auth + Row Level Security)
 Frontend host target: **Cloudflare Workers (Static Assets) Free**
@@ -45,17 +45,31 @@ what is missing, and what comes next.
 | 11/C | Public guide marketplace: directory, profiles, filters | **Complete; verified** |
 | 12/D | Guide services, BDT pricing, group limits, availability | **Complete; verify** |
 | 13/E | Booking requests: accept/decline, date blocking, notifications | **Code complete; verify** |
-| 14/F | Traveller guide selection, budget integration, and post-trip reviews | **Code complete; verify** |
-| 15/G | Full admin dashboard: users, guides, trips, bookings | Not started |
+| 14/F | Traveller guide selection, budget integration, post-trip reviews | **Code complete; verify** |
+| 14.1 | **Avatar uploads** (Supabase Storage), **password reset** (custom SMTP) | Not started |
+| 14.2 | **Bengali (bn-BD) i18n** — static copy, numbers in BDT | Not started |
+| 14.3 | **Analytics** (Plausible/Umami), **PWA** (vite-plugin-pwa) | Not started |
+| 15/G | Full admin dashboard: users, guides, trips, bookings CRUD + search | Not started |
 | 16/H | Content management, reports, moderation, audit UI | Not started |
-| 17 | Content & discovery: more destinations, durations, map, compare | Deferred |
-| 18 | Accounts & polish: password reset, avatars, Bengali, analytics, PWA | Deferred |
+| 17 | Content & discovery: more destinations, durations, **map (Leaflet/OSM)**, compare | Deferred |
+| 18 | Accounts & polish: **trip editing/rescheduling**, deeper dashboard reporting | Deferred |
 | 19 | Itinerary editor, AI assistant | Deferred |
 
 **Delivery order note:** reliability, deployment, and performance came first. The guide
 marketplace and administrator portal now take priority over the remaining content polish,
 itinerary editor, and AI assistant. Admin login and manual guide review are built early so
 the marketplace never dead-ends.
+
+**Updated priority (post Phase 14/F):**
+1. Verify Phase 14/F in production (run SQL, two-account test)
+2. Phase 14.1 — Avatar uploads + password reset (unblocks Profile)
+3. Phase 14.2 — Bengali i18n (local-market differentiator)
+4. Phase 14.3 — Analytics + PWA (low effort, improves retention/SEO)
+5. Phase 15/G — Admin dashboard (users, guides, trips, bookings)
+6. Phase 16/H — Content management (destinations, guides, packages)
+7. Phase 17 — Map (Leaflet/OSM) + search upgrade (Meilisearch)
+8. Phase 18 — Trip editing / itinerary builder
+9. Phase 19 — AI itinerary assistant
 
 ---
 
@@ -245,8 +259,10 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
 - Full admin user/trip/booking management, content management, reports, and audit UI
   (Phases G–H).
 - AI assistant and itinerary editor (Phase 19).
-- Password-reset UI (needs custom SMTP; built-in email is limited).
-- Avatar uploads (URL field only; Supabase Storage comes later).
+- **Avatar uploads** — URL field only; Supabase Storage integration planned in Phase 14.1.
+- **Password-reset UI** — needs custom SMTP (SendGrid/Resend); planned in Phase 14.1.
+- **Bengali (bn-BD) translation** — planned in Phase 14.2 with react-i18next.
+- **Analytics & PWA** — Plausible/Umami + vite-plugin-pwa planned in Phase 14.3.
 
 ---
 
@@ -284,6 +300,9 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
     portal cannot be unlocked, re-run the current `supabase/guides_admin.sql`.
 18. **Public guides live at `/guides`.** The private guide portal is under `/guide/`.
     `robots.txt` blocks `/guide/` and exact `/guide$`, so `/guides` stays indexable.
+19. **Portal shells duplicated.** Guide and Admin sidebars share structure; extract shared `PortalLayout` component (Phase 15/G).
+20. **`supabase/guides_admin.sql` is a single large file.** Split into migrations for team workflow (Phase 15/G).
+21. **Search uses Postgres `ilike`.** Add Meilisearch/Algolia when destination/guide count > 50 (Phase 17).
 
 ---
 
@@ -370,4 +389,32 @@ Never put the `service_role` / secret key in the frontend.
 4. Cancel another accepted booking and confirm its budget line is removed. Confirm pending
    requests never change the trip budget.
 
-**Phase 15/G:** build the full admin dashboard for users, guides, trips, and bookings.
+**Phase 14.1 — Avatar uploads + Password reset** (unblocks Profile UX)
+- Add Supabase Storage upload to Profile + GuideProfilePage (reuse `guide-photos` bucket pattern)
+- Implement `resetPasswordForEmail` flow with custom SMTP (SendGrid/Resend)
+
+**Phase 14.2 — Bengali (bn-BD) i18n**
+- Add react-i18next, translate static copy, keep numbers in BDT
+
+**Phase 14.3 — Analytics + PWA**
+- Add Plausible/Umami script in `index.html`
+- Add `vite-plugin-pwa` with offline homepage cache
+
+**Phase 15/G — Full admin dashboard**
+- Build users, guides, trips, bookings CRUD + search (replace placeholder routes)
+- Extract shared `PortalLayout` component for Guide/Admin sidebars
+- Split `supabase/guides_admin.sql` into versioned migrations
+
+**Phase 16/H — Content management**
+- Destination/guide/package editing without code
+- Review hiding/removal, moderation tools
+
+**Phase 17 — Discovery upgrades**
+- Leaflet + OpenStreetMap on DestinationDetails + Guide profiles
+- Meilisearch/Algolia when records > 50
+
+**Phase 18 — Trip editing**
+- Reschedule, itinerary edit (currently only delete + re-save)
+- Budget history, deeper dashboard reporting
+
+**Phase 19 — Itinerary editor + AI assistant**

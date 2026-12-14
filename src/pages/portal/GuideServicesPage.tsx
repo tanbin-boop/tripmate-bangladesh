@@ -200,7 +200,7 @@ export function GuideServicesPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`inline-flex w-fit rounded-full px-3 py-1.5 text-[9.5px] font-bold tracking-[0.12em] uppercase ${verificationTone(profile.verification_status)}`}
+            className={`inline-flex w-fit rounded-full px-3 py-1.5 text-2xs font-bold tracking-[0.12em] uppercase ${verificationTone(profile.verification_status)}`}
           >
             {verificationLabel(profile.verification_status)}
           </span>
@@ -319,7 +319,7 @@ export function GuideServicesPage() {
                         {service.title}
                       </h3>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[8.5px] font-bold tracking-[0.1em] uppercase ${
+                        className={`rounded-full px-2 py-0.5 text-2xs font-bold tracking-[0.1em] uppercase ${
                           publicState === 'Live'
                             ? 'bg-lime-soft text-forest'
                             : publicState === 'Hidden'
@@ -348,7 +348,7 @@ export function GuideServicesPage() {
                     <p className="text-[20px] leading-none font-extrabold tracking-[-0.04em]">
                       {formatBdt(service.price_bdt)}
                     </p>
-                    <p className="mt-1 text-[9px] font-bold tracking-[0.1em] text-muted uppercase">
+                    <p className="mt-1 text-2xs font-bold tracking-[0.1em] text-muted uppercase">
                       {pricingTypeLabel(service.pricing_type)}
                     </p>
                   </div>
@@ -450,7 +450,7 @@ function SummaryStat({
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
       <div>
-        <p className="text-[9.5px] font-bold tracking-[0.12em] text-muted uppercase">{label}</p>
+        <p className="text-2xs font-bold tracking-[0.12em] text-muted uppercase">{label}</p>
         <p className="mt-1 text-[14px] leading-none font-extrabold tracking-[-0.03em]">{value}</p>
       </div>
     </div>
@@ -468,7 +468,7 @@ function TagList({
 }) {
   return (
     <div>
-      <p className="text-[9.5px] font-bold tracking-[0.12em] text-muted uppercase">{title}</p>
+      <p className="text-2xs font-bold tracking-[0.12em] text-muted uppercase">{title}</p>
       {items.length === 0 ? (
         <p className="mt-1.5 text-[11px] text-muted">Not listed</p>
       ) : (
@@ -476,7 +476,7 @@ function TagList({
           {items.map((item) => (
             <span
               key={item}
-              className={`rounded-full px-2.5 py-1 text-[9.5px] font-bold ${
+              className={`rounded-full px-2.5 py-1 text-2xs font-bold ${
                 tone === 'lime' ? 'bg-lime-soft text-forest' : 'bg-clay/10 text-clay'
               }`}
             >

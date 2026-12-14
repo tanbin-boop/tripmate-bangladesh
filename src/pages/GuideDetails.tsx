@@ -170,7 +170,7 @@ export function GuideDetails() {
           All local guides
         </Link>
 
-        <div className="mt-4 overflow-hidden rounded-[2rem] border border-line bg-white shadow-card">
+        <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-white shadow-card">
           <div className="relative aspect-[16/6] min-h-40 bg-forest">
             {guide.cover_photo_url ? (
               <img src={guide.cover_photo_url} alt="" className="h-full w-full object-cover" />
@@ -195,15 +195,15 @@ export function GuideDetails() {
                   <img
                     src={guide.profile_photo_url}
                     alt={`Portrait of ${guide.display_name}`}
-                    className="h-24 w-24 shrink-0 rounded-[1.4rem] border-4 border-white object-cover shadow-card sm:h-32 sm:w-32"
+                    className="h-24 w-24 shrink-0 rounded-xl border-4 border-white object-cover shadow-card sm:h-32 sm:w-32"
                   />
                 ) : (
-                  <span className="grid h-24 w-24 shrink-0 place-items-center rounded-[1.4rem] border-4 border-white bg-lime-soft text-[32px] font-extrabold text-forest shadow-card sm:h-32 sm:w-32">
+                  <span className="grid h-24 w-24 shrink-0 place-items-center rounded-xl border-4 border-white bg-lime-soft text-[32px] font-extrabold text-forest shadow-card sm:h-32 sm:w-32">
                     {guide.display_name.slice(0, 1).toUpperCase()}
                   </span>
                 )}
                 <div className="min-w-0 pb-1">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-soft px-2.5 py-1 text-[9px] font-bold tracking-[0.1em] text-forest uppercase">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-soft px-2.5 py-1 text-2xs font-bold tracking-[0.1em] text-forest uppercase">
                     <BadgeCheck className="h-3 w-3" aria-hidden="true" />
                     Approved guide
                   </span>
@@ -238,7 +238,7 @@ export function GuideDetails() {
               </div>
             </div>
 
-            <div className="mt-6 grid grid-cols-3 gap-2 border-t border-line pt-4">
+            <div className="mt-6 grid grid-cols-1 gap-2 border-t border-line pt-4 min-[360px]:grid-cols-3">
               <Stat
                 icon={CalendarDays}
                 value={guide.years_experience > 0 ? `${guide.years_experience} yrs` : 'New'}
@@ -324,7 +324,7 @@ export function GuideDetails() {
                           <p className="text-[16px] leading-none font-extrabold tracking-[-0.03em]">
                             {formatBdt(service.price_bdt)}
                           </p>
-                          <p className="mt-1 text-[8.5px] font-bold tracking-[0.1em] text-muted uppercase">
+                          <p className="mt-1 text-2xs font-bold tracking-[0.1em] text-muted uppercase">
                             {pricingTypeLabel(service.pricing_type)}
                           </p>
                         </div>
@@ -428,7 +428,7 @@ export function GuideDetails() {
                             <p className="text-[11.5px] font-bold">
                               {review.reviewer_name ?? 'Traveller'}
                             </p>
-                            <p className="text-[9.5px] text-muted">
+                            <p className="text-2xs text-muted">
                               {formatReviewDate(review.created_at)}
                             </p>
                           </div>
@@ -554,7 +554,7 @@ function ServiceList({
 
   return (
     <div>
-      <p className="text-[8.5px] font-bold tracking-[0.1em] text-muted uppercase">{title}</p>
+      <p className="text-2xs font-bold tracking-[0.1em] text-muted uppercase">{title}</p>
       {items.length === 0 ? (
         <p className="mt-1 text-[10.5px] text-muted">Not listed</p>
       ) : (
@@ -592,7 +592,7 @@ function Stat({
       </span>
       <div>
         <p className="text-[13px] leading-none font-extrabold tracking-[-0.03em]">{value}</p>
-        <p className="mt-1 text-[8.5px] font-bold tracking-[0.1em] text-muted uppercase">{label}</p>
+        <p className="mt-1 text-2xs font-bold tracking-[0.1em] text-muted uppercase">{label}</p>
       </div>
     </div>
   )
@@ -604,7 +604,7 @@ function ReviewStars({ rating }: { rating: number }) {
       {[1, 2, 3, 4, 5].map((value) => (
         <Star
           key={value}
-          className={`h-3 w-3 ${value <= rating ? 'text-[#b7791f]' : 'text-line'}`}
+          className={`h-3 w-3 ${value <= rating ? 'text-gold' : 'text-line'}`}
           fill={value <= rating ? 'currentColor' : 'none'}
           aria-hidden="true"
         />
@@ -616,7 +616,7 @@ function ReviewStars({ rating }: { rating: number }) {
 function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[9.5px] font-bold tracking-[0.12em] text-muted uppercase">{label}</dt>
+      <dt className="text-2xs font-bold tracking-[0.12em] text-muted uppercase">{label}</dt>
       <dd className="mt-1 text-[12.5px] leading-relaxed font-medium">{value}</dd>
     </div>
   )

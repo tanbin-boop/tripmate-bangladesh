@@ -188,24 +188,19 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
       className="relative z-30 mx-auto w-full max-w-[1240px] px-5 sm:px-8"
     >
       <div className="relative overflow-hidden rounded-[1.6rem] border border-line bg-white p-4 shadow-soft sm:rounded-[1.9rem] sm:p-5 lg:p-6">
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-lime to-transparent"
-        />
-
         <div className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="eyebrow text-pine">Trip planner</span>
+            <span className="eyebrow text-pine">Trip details</span>
             <h2
               id="trip-search-title"
               className="mt-1 text-lg font-extrabold tracking-[-0.025em] sm:text-xl"
             >
-              Build a trip that fits your budget
+              Start with the basics
             </h2>
           </div>
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-cream px-3 py-1.5 text-[9.5px] font-bold tracking-[0.13em] text-muted uppercase ring-1 ring-line">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-cream px-3 py-1.5 text-2xs font-bold tracking-[0.13em] text-muted uppercase ring-1 ring-line">
             <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden="true" />
-            Sample estimates · no live booking
+            Estimates only · not a live quote
           </span>
         </div>
 
@@ -356,7 +351,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                     {travellers === 1 ? 'person' : 'people'}
                   </span>
                 </span>
-                <span className="flex items-center gap-1">
+                <span className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -365,9 +360,9 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                     }}
                     disabled={travellers <= 1}
                     aria-label="Remove one traveller"
-                    className="grid h-7 w-7 place-items-center rounded-full bg-cream text-ink ring-1 ring-line transition hover:bg-lime-soft disabled:cursor-not-allowed disabled:opacity-35"
+                    className="grid h-10 w-10 place-items-center rounded-full bg-cream text-ink ring-1 ring-line transition hover:bg-lime-soft disabled:cursor-not-allowed disabled:opacity-35"
                   >
-                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Minus className="h-4 w-4" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
@@ -377,9 +372,9 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                     }}
                     disabled={travellers >= 12}
                     aria-label="Add one traveller"
-                    className="grid h-7 w-7 place-items-center rounded-full bg-cream text-ink ring-1 ring-line transition hover:bg-lime-soft disabled:cursor-not-allowed disabled:opacity-35"
+                    className="grid h-10 w-10 place-items-center rounded-full bg-cream text-ink ring-1 ring-line transition hover:bg-lime-soft disabled:cursor-not-allowed disabled:opacity-35"
                   >
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Plus className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </span>
               </div>
@@ -406,7 +401,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[9px] font-bold tracking-[0.14em] text-pine uppercase ring-1 ring-line">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-2xs font-bold tracking-[0.14em] text-pine uppercase ring-1 ring-line">
                     <CheckCircle2 className="h-3 w-3 text-pine" aria-hidden="true" />
                     Sample trip preview
                   </span>
@@ -485,7 +480,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                     <div className="mt-3 grid gap-2 border-t border-line pt-3">
                       {result.itinerary.map((item) => (
                         <div key={item.day} className="flex gap-3 rounded-xl bg-white/60 p-3">
-                          <span className="h-fit shrink-0 rounded-full bg-lime-soft px-2.5 py-1 text-[9.5px] font-bold tracking-[0.1em] text-forest uppercase">
+                          <span className="h-fit shrink-0 rounded-full bg-lime-soft px-2.5 py-1 text-2xs font-bold tracking-[0.1em] text-forest uppercase">
                             {item.day}
                           </span>
                           <div>

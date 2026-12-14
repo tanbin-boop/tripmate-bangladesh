@@ -324,7 +324,7 @@ export function BudgetPlannerPage() {
                 <button
                   type="button"
                   onClick={reset}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-cream px-2.5 py-1.5 text-[9.5px] font-bold text-muted ring-1 ring-line transition hover:text-ink"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-cream px-2.5 py-1.5 text-2xs font-bold text-muted ring-1 ring-line transition hover:text-ink"
                 >
                   <RotateCcw className="h-3 w-3" aria-hidden="true" />
                   Reset
@@ -395,7 +395,7 @@ export function BudgetPlannerPage() {
               <div className="mt-4">
                 <div className="flex items-center justify-between gap-3">
                   <span className="field-label mb-0">Travel style</span>
-                  <span className="rounded-full bg-cream px-2 py-0.5 text-[9px] font-bold tracking-[0.12em] text-muted uppercase ring-1 ring-line">
+                  <span className="rounded-full bg-cream px-2 py-0.5 text-2xs font-bold tracking-[0.12em] text-muted uppercase ring-1 ring-line">
                     {style === 'custom' ? 'Custom mix' : `${travelStyleLabels[style]} preset`}
                   </span>
                 </div>
@@ -455,7 +455,7 @@ export function BudgetPlannerPage() {
                     </div>
                   </div>
                   <span
-                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[9.5px] font-extrabold ${
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-2xs font-extrabold ${
                       withinBudget ? 'bg-lime-soft text-forest' : 'bg-clay/10 text-clay'
                     }`}
                   >
@@ -476,7 +476,7 @@ export function BudgetPlannerPage() {
                   className="budget-range mt-4"
                   style={{ '--pct': `${targetPercent}%` } as CSSProperties}
                 />
-                <div className="mt-2 flex items-center justify-between text-[9.5px] font-semibold text-muted/70 tabular-nums">
+                <div className="mt-2 flex items-center justify-between text-2xs font-semibold text-muted tabular-nums">
                   <span>{taka(targetMin)}</span>
                   <span>{taka(targetMax)}</span>
                 </div>
@@ -491,7 +491,7 @@ export function BudgetPlannerPage() {
                   <Photo
                     src={destination.image}
                     alt={destination.imageAlt}
-                    className="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-line"
+                    className="h-14 w-14 shrink-0 rounded-lg object-cover ring-1 ring-line"
                     width={240}
                     height={240}
                   />
@@ -523,7 +523,7 @@ export function BudgetPlannerPage() {
 
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <div className="rounded-xl bg-white p-2.5 ring-1 ring-line">
-                      <span className="block text-[9px] font-bold tracking-[0.12em] text-muted uppercase">
+                      <span className="block text-2xs font-bold tracking-[0.12em] text-muted uppercase">
                         Per person
                       </span>
                       <span className="mt-0.5 block text-[13px] font-extrabold tabular-nums">
@@ -531,7 +531,7 @@ export function BudgetPlannerPage() {
                       </span>
                     </div>
                     <div className="rounded-xl bg-white p-2.5 ring-1 ring-line">
-                      <span className="block text-[9px] font-bold tracking-[0.12em] text-muted uppercase">
+                      <span className="block text-2xs font-bold tracking-[0.12em] text-muted uppercase">
                         Per day
                       </span>
                       <span className="mt-0.5 block text-[13px] font-extrabold tabular-nums">
@@ -591,7 +591,7 @@ export function BudgetPlannerPage() {
                 </div>
 
                 <Link
-                  to={`/?destination=${encodeURIComponent(destination.name)}#search`}
+                  to={`/plan-trip?destination=${encodeURIComponent(destination.name)}`}
                   className="btn btn-dark group mt-5 w-full"
                 >
                   Use this destination in a trip
@@ -601,7 +601,7 @@ export function BudgetPlannerPage() {
                   />
                 </Link>
 
-                <p className="mt-3 flex items-start gap-1.5 text-[9.5px] leading-relaxed text-muted/80">
+                <p className="mt-3 flex items-start gap-1.5 text-2xs leading-relaxed text-muted">
                   <Info className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
                   Sample prices, not a live quote. Includes a 5% emergency reserve. Peak
                   weekends and holidays usually cost more.
@@ -633,7 +633,7 @@ export function BudgetPlannerPage() {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-[12px] leading-snug font-bold">{suggestion.title}</p>
-                        <span className="shrink-0 rounded-full bg-lime-soft px-2 py-0.5 text-[9.5px] font-extrabold text-forest tabular-nums">
+                        <span className="shrink-0 rounded-full bg-lime-soft px-2 py-0.5 text-2xs font-extrabold text-forest tabular-nums">
                           Save {taka(suggestion.saving)}
                         </span>
                       </div>
@@ -687,7 +687,7 @@ export function BudgetPlannerPage() {
                     >
                       <span>
                         <span
-                          className={`block text-[9.5px] font-bold tracking-[0.14em] uppercase ${
+                          className={`block text-2xs font-bold tracking-[0.14em] uppercase ${
                             active ? 'text-lime' : 'text-muted'
                           }`}
                         >
@@ -695,7 +695,7 @@ export function BudgetPlannerPage() {
                         </span>
                         <span
                           className={`mt-0.5 block text-[10.5px] ${
-                            active ? 'text-cream/55' : 'text-muted'
+                            active ? 'text-cream/75' : 'text-muted'
                           }`}
                         >
                           {taka(perPerson)} per person

@@ -443,7 +443,7 @@ export function GuideBookingRequestPage() {
                   <img
                     src={guide.profile_photo_url}
                     alt=""
-                    className="h-12 w-12 rounded-xl object-cover"
+                    className="h-12 w-12 rounded-lg object-cover"
                   />
                 ) : (
                   <span className="grid h-12 w-12 place-items-center rounded-xl bg-lime-soft text-[16px] font-extrabold text-forest">
@@ -460,7 +460,7 @@ export function GuideBookingRequestPage() {
               </div>
 
               <div className="mt-5 border-t border-line pt-4">
-                <p className="text-[9.5px] font-bold tracking-[0.12em] text-muted uppercase">
+                <p className="text-2xs font-bold tracking-[0.12em] text-muted uppercase">
                   Your request
                 </p>
                 <dl className="mt-3 grid gap-2.5 text-[11.5px]">
@@ -511,7 +511,7 @@ export function GuideBookingRequestPage() {
               </div>
 
               <div className="mt-4 rounded-2xl bg-forest p-4 text-cream">
-                <p className="text-[9.5px] font-bold tracking-[0.12em] text-cream/55 uppercase">
+                <p className="text-2xs font-bold tracking-[0.12em] text-cream/75 uppercase">
                   Estimated total
                 </p>
                 <p className="mt-1 text-[24px] leading-none font-extrabold tracking-[-0.04em] text-lime">
@@ -524,7 +524,7 @@ export function GuideBookingRequestPage() {
 
               {selectedService?.included.length ? (
                 <div className="mt-4">
-                  <p className="text-[9.5px] font-bold tracking-[0.12em] text-muted uppercase">
+                  <p className="text-2xs font-bold tracking-[0.12em] text-muted uppercase">
                     Included
                   </p>
                   <ul className="mt-2 space-y-1.5">

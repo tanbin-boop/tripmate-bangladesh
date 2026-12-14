@@ -39,7 +39,7 @@ export function PlaceholderPage({
             <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted">{description}</p>
 
             <div className="mt-8 rounded-[1.75rem] border border-line bg-white p-6 shadow-card sm:p-8">
-              <span className="inline-flex items-center gap-2 rounded-full bg-lime-soft px-3 py-1.5 text-[9.5px] font-bold tracking-[0.14em] text-forest uppercase">
+              <span className="inline-flex items-center gap-2 rounded-full bg-lime-soft px-3 py-1.5 text-2xs font-bold tracking-[0.14em] text-forest uppercase">
                 <Construction className="h-3.5 w-3.5" aria-hidden="true" />
                 {phase}
               </span>
@@ -66,8 +66,8 @@ export function PlaceholderPage({
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   Back to home
                 </Link>
-                <Link to="/#search" className="btn btn-light btn-sm">
-                  Use the homepage planner
+                <Link to="/plan-trip" className="btn btn-light btn-sm">
+                  Use the trip planner
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>

@@ -20,8 +20,8 @@ export function Logo({ dark = false, className = '' }: LogoProps) {
           TripMate
         </span>
         <span
-          className={`mt-1 block text-[8px] font-bold uppercase tracking-[0.3em] ${
-            dark ? 'text-muted' : 'text-cream/55'
+          className={`mt-1 block text-2xs font-bold uppercase tracking-[0.18em] ${
+            dark ? 'text-muted' : 'text-cream/75'
           }`}
         >
           Bangladesh

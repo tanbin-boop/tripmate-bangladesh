@@ -81,7 +81,7 @@ export function DestinationBrowser() {
           {Array.from({ length: 6 }, (_, index) => (
             <div
               key={index}
-              className="h-[340px] animate-pulse rounded-[1.5rem] border border-line bg-white"
+              className="h-[340px] animate-pulse rounded-2xl border border-line bg-white"
               aria-hidden="true"
             />
           ))}

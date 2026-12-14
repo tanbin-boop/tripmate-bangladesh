@@ -31,7 +31,7 @@ export function PortalPlaceholderPage({
       <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-muted">{description}</p>
 
       <div className="mt-7 rounded-[1.5rem] border border-line bg-white p-6 shadow-card sm:p-8">
-        <span className="inline-flex items-center gap-2 rounded-full bg-lime-soft px-3 py-1.5 text-[9.5px] font-bold tracking-[0.14em] text-forest uppercase">
+        <span className="inline-flex items-center gap-2 rounded-full bg-lime-soft px-3 py-1.5 text-2xs font-bold tracking-[0.14em] text-forest uppercase">
           <Construction className="h-3.5 w-3.5" aria-hidden="true" />
           {phase}
         </span>

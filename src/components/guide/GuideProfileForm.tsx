@@ -455,7 +455,7 @@ function PhotoField({
     <div>
       <span className="field-label">{label}</span>
       <div
-        className={`relative overflow-hidden rounded-2xl border border-line bg-cream ${
+        className={`relative overflow-hidden rounded-lg border border-line bg-cream ${
           aspect === 'portrait' ? 'aspect-[4/3]' : 'aspect-[16/9]'
         }`}
       >

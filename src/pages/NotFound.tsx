@@ -26,7 +26,7 @@ export function NotFound() {
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Back to home
             </Link>
-            <Link to="/#search" className="btn btn-light">
+            <Link to="/plan-trip" className="btn btn-light">
               Plan a trip
             </Link>
           </div>

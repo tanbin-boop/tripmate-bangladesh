@@ -103,7 +103,7 @@ export function SavedTrips() {
                 Every plan you save lives here. Reopen, edit, or continue where you left off.
               </p>
             </div>
-            <Link to="/#search" className="btn btn-dark btn-sm w-fit">
+            <Link to="/plan-trip" className="btn btn-dark btn-sm w-fit">
               Plan a trip
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
@@ -131,12 +131,12 @@ export function SavedTrips() {
               No saved trips yet.
             </h2>
             <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-muted">
-              Start with the homepage planner or browse destinations. When you save a plan, it will
+              Start with the trip planner or browse destinations. When you save a plan, it will
               appear here.
             </p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link to="/#search" className="btn btn-dark btn-sm">
-                Use the homepage planner
+              <Link to="/plan-trip" className="btn btn-dark btn-sm">
+                Open the trip planner
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <Link to="/destinations" className="btn btn-light btn-sm">
@@ -155,7 +155,7 @@ export function SavedTrips() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <span
-                    className={`rounded-full px-2.5 py-1 text-[9px] font-bold tracking-[0.12em] uppercase ring-1 ${
+                    className={`rounded-full px-2.5 py-1 text-2xs font-bold tracking-[0.12em] uppercase ring-1 ${
                       statusStyles[trip.status] ?? statusStyles.draft
                     }`}
                   >

@@ -203,7 +203,7 @@ export function GuideBookingsPage() {
           label="Pending"
           value={counts.pending}
           icon={Clock}
-          tone="bg-[#fff3d6] text-[#8a5a00]"
+          tone="bg-warning-soft text-warning"
         />
         <SummaryStat
           label="Accepted"
@@ -315,7 +315,7 @@ export function GuideBookingsPage() {
                     </p>
                   </div>
                   <span
-                    className={`inline-flex rounded-full px-3 py-1.5 text-[9px] font-bold tracking-[0.12em] uppercase ${bookingStatusTone(booking.status)}`}
+                    className={`inline-flex rounded-full px-3 py-1.5 text-2xs font-bold tracking-[0.12em] uppercase ${bookingStatusTone(booking.status)}`}
                   >
                     {bookingStatusLabel(booking.status)}
                   </span>
@@ -345,7 +345,7 @@ export function GuideBookingsPage() {
                 </div>
 
                 <div className="mt-4 rounded-2xl bg-cream/55 px-4 py-3">
-                  <p className="text-[9px] font-bold tracking-[0.12em] text-muted uppercase">
+                  <p className="text-2xs font-bold tracking-[0.12em] text-muted uppercase">
                     {booking.service?.title ?? booking.service_title ?? 'Guide service'}
                   </p>
                   {booking.conditions ? (
@@ -459,7 +459,7 @@ function SummaryStat({
       <span className={`grid h-9 w-9 place-items-center rounded-xl ${tone}`}>
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
-      <p className="mt-3.5 text-[9.5px] font-bold tracking-[0.14em] text-muted uppercase">
+      <p className="mt-3.5 text-2xs font-bold tracking-[0.14em] text-muted uppercase">
         {label}
       </p>
       <p className="mt-1 text-[20px] leading-none font-extrabold tracking-[-0.04em]">
@@ -480,7 +480,7 @@ function Fact({
 }) {
   return (
     <div>
-      <p className="inline-flex items-center gap-1.5 text-[9px] font-bold tracking-[0.12em] text-muted uppercase">
+      <p className="inline-flex items-center gap-1.5 text-2xs font-bold tracking-[0.12em] text-muted uppercase">
         <Icon className="h-3 w-3" aria-hidden="true" />
         {label}
       </p>

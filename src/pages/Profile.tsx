@@ -72,11 +72,11 @@ export function Profile() {
                 <img
                   src={profile.avatar_url}
                   alt=""
-                  className="h-16 w-16 rounded-2xl object-cover ring-1 ring-line"
+                  className="h-16 w-16 rounded-lg object-cover ring-1 ring-line"
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <span className="grid h-16 w-16 place-items-center rounded-2xl bg-forest text-xl font-extrabold text-lime">
+                <span className="grid h-16 w-16 place-items-center rounded-lg bg-forest text-xl font-extrabold text-lime">
                   {initial}
                 </span>
               )}

@@ -1,6 +1,15 @@
-import { motion, useReducedMotion } from 'framer-motion'
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'framer-motion'
 import type { Variants } from 'framer-motion'
-import { ArrowUpRight, Compass, MapPin } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Compass, MapPin, Sparkles } from 'lucide-react'
+import { useRef } from 'react'
+import { Link } from 'react-router-dom'
+import { AnimatedCounter } from './ui/AnimatedCounter'
+import { Magnetic } from './ui/Magnetic'
 import { Photo } from './ui/Photo'
 
 type HeroSectionProps = {
@@ -9,12 +18,10 @@ type HeroSectionProps = {
 
 const container: Variants = {
   hidden: {},
-  visible: {
-    transition: { staggerChildren: 0.09, delayChildren: 0.08 },
-  },
+  visible: { transition: { staggerChildren: 0.09, delayChildren: 0.08 } },
 }
 
-const fadeUp: Variants = {
+const rise: Variants = {
   hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
@@ -23,169 +30,285 @@ const fadeUp: Variants = {
   },
 }
 
+const stats = [
+  { value: 9, suffix: '', label: 'signature destinations' },
+  { value: 6, suffix: '', label: 'cost categories priced' },
+  { value: 12, suffix: '', label: 'travellers per plan' },
+]
+
+const costRows = [
+  { label: 'Transport', amount: 3300, width: 34, tone: 'bg-lime' },
+  { label: 'Stay & food', amount: 5300, width: 56, tone: 'bg-cream' },
+  { label: 'Getting around', amount: 900, width: 12, tone: 'bg-lime/60' },
+]
+
 export function HeroSection({ onSelectDestination }: HeroSectionProps) {
   const reduceMotion = useReducedMotion()
+  const sectionRef = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  })
+
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '16%'])
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.06, 1.18])
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, -60])
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.15])
 
   return (
-    <section id="home" className="relative overflow-hidden bg-forest text-cream">
+    <section
+      ref={sectionRef}
+      id="home"
+      className="grain relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-forest-deep text-cream"
+    >
+      <motion.div
+        aria-hidden="true"
+        className="absolute inset-0 -z-20"
+        style={reduceMotion ? undefined : { y: bgY, scale: bgScale }}
+      >
+        <Photo
+          src="/images/hero-coxs.webp"
+          alt="Aerial view of the coastline at Cox's Bazar where forest meets the Bay of Bengal"
+          className="h-full w-full object-cover object-center"
+          loading="eager"
+          fetchPriority="high"
+          width={1600}
+          height={1000}
+        />
+      </motion.div>
+
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_80%_at_8%_0%,rgba(185,231,105,0.12),transparent_55%),radial-gradient(70%_70%_at_100%_100%,rgba(30,102,82,0.55),transparent_60%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(11,39,33,0.96)_0%,rgba(11,39,33,0.82)_38%,rgba(11,39,33,0.32)_72%,rgba(11,39,33,0.5)_100%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-32 right-[-8rem] h-[560px] w-[560px] rounded-full border border-lime/10"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(11,39,33,0.92)_0%,transparent_38%,rgba(11,39,33,0.28)_100%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-10 right-[-4rem] h-[360px] w-[360px] rounded-full border border-lime/10"
+        className="animate-aurora pointer-events-none absolute -top-24 -left-24 -z-10 h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(185,231,105,0.22),transparent_62%)] blur-2xl"
       />
 
-      <div className="container-x relative grid items-center gap-12 pt-28 pb-28 md:pt-32 lg:grid-cols-[1.04fr_0.96fr] lg:gap-10 lg:pt-36 lg:pb-44 xl:gap-16">
+      <motion.div
+        style={reduceMotion ? undefined : { y: contentY, opacity: contentOpacity }}
+        className="container-x relative z-10 grid flex-1 grid-cols-[minmax(0,1fr)] items-center gap-12 pt-28 pb-24 md:pt-32 lg:grid-cols-[1.04fr_0.96fr] lg:gap-16 lg:pt-36 lg:pb-28"
+      >
         <motion.div
           variants={container}
           initial={reduceMotion ? false : 'hidden'}
           animate="visible"
-          className="relative z-10"
+          className="w-full min-w-0 max-w-2xl"
         >
-          <motion.div variants={fadeUp}>
-            <span className="inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-white/[0.06] px-3.5 py-1.5 text-[10px] font-bold tracking-[0.22em] text-lime uppercase backdrop-blur-sm">
-              <span className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25" aria-hidden="true" />
-              Explore Bangladesh, your way
+          <motion.div variants={rise} className="flex items-center gap-3">
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-lime/15 ring-1 ring-lime/40">
+              <Compass className="h-3.5 w-3.5 text-lime" aria-hidden="true" />
+            </span>
+            <span className="text-2xs font-bold tracking-[0.24em] text-lime uppercase">
+              TripMate · Bangladesh
             </span>
           </motion.div>
 
           <motion.h1
-            variants={fadeUp}
-            className="mt-6 max-w-[12ch] text-[clamp(2.6rem,6.4vw,5.1rem)] leading-[0.97] font-extrabold tracking-[-0.055em] text-cream"
+            variants={rise}
+            className="mt-6 text-[clamp(2.7rem,6.4vw,5.1rem)] leading-[0.94] font-extrabold tracking-[-0.055em] text-cream"
           >
-            Your next <span className="serif-accent text-lime">adventure</span> starts with a plan.
+            Every taka,{' '}
+            <span className="relative inline-block">
+              <span className="serif-accent text-glow-lime relative z-10 text-lime">planned</span>
+              <motion.span
+                aria-hidden="true"
+                initial={reduceMotion ? false : { scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ delay: 0.85, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute -bottom-1 left-0 h-[3px] w-full origin-left rounded-full bg-gradient-to-r from-lime via-lime-bright to-transparent"
+              />
+            </span>{' '}
+            before you go.
           </motion.h1>
 
           <motion.p
-            variants={fadeUp}
-            className="mt-6 max-w-[30rem] text-[15px] leading-[1.75] text-cream/65 md:text-[16.5px]"
+            variants={rise}
+            className="mt-6 max-w-[32rem] text-[15.5px] leading-[1.75] text-cream/75 md:text-[17px]"
           >
-            Discover amazing destinations, plan smarter journeys, and make every taka
-            count. Your entire trip, planned in one place.
+            Choose where you’re going, how long, and how many people. We estimate transport,
+            stays, food, and getting around — in taka — before you commit to any of it.
           </motion.p>
 
-          <motion.div variants={fadeUp} className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <a href="#search" className="btn btn-lime group px-7 py-4">
-              Plan My Trip
-              <ArrowUpRight
-                className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          <motion.div
+            variants={rise}
+            className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center"
+          >
+            <Magnetic className="inline-flex w-full sm:w-auto">
+              <Link
+                to="/plan-trip"
+                className="btn btn-lime group w-full justify-center px-7 py-4 text-[15px] sm:w-auto"
+              >
+                Plan a trip
+                <ArrowUpRight
+                  className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            </Magnetic>
+            <a
+              href="#destinations"
+              className="btn btn-ghost-light group w-full justify-center px-7 py-4 text-[15px] sm:w-auto"
+            >
+              Browse destinations
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
                 aria-hidden="true"
               />
-            </a>
-            <a href="#destinations" className="btn btn-ghost-light group px-7 py-4">
-              <Compass
-                className="h-4 w-4 text-lime transition-transform duration-500 group-hover:rotate-45"
-                aria-hidden="true"
-              />
-              Explore Destinations
             </a>
           </motion.div>
 
-          <motion.div
-            variants={fadeUp}
-            className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-[12px] font-medium text-cream/50"
+          <motion.dl
+            variants={rise}
+            className="mt-11 grid max-w-lg grid-cols-3 gap-4 border-t border-white/15 pt-6"
           >
-            <span className="inline-flex items-center gap-2">
-              <MapPin className="h-3.5 w-3.5 text-lime" aria-hidden="true" />
-              Made for travellers across Bangladesh.
-            </span>
-            <span className="hidden h-1 w-1 rounded-full bg-cream/25 sm:block" aria-hidden="true" />
-            <span>Free to plan · No account needed</span>
-          </motion.div>
+            {stats.map((stat) => (
+              <div key={stat.label} className="flex flex-col gap-1">
+                <dt className="order-2 text-[11px] leading-tight font-medium text-cream/60">
+                  {stat.label}
+                </dt>
+                <dd className="order-1 text-[2rem] leading-none font-extrabold tracking-[-0.045em] text-cream tabular-nums">
+                  <AnimatedCounter value={stat.value} suffix={stat.suffix} />
+                  <span className="text-lime">.</span>
+                </dd>
+              </div>
+            ))}
+          </motion.dl>
         </motion.div>
 
         <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 26, scale: 0.985 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 30, rotate: -2 }}
+          animate={{ opacity: 1, y: 0, rotate: 0 }}
           transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 mx-auto w-full max-w-[460px] sm:max-w-[520px] lg:ml-auto"
+          className="relative mx-auto w-full min-w-0 max-w-[430px] lg:ml-auto"
         >
           <div
             aria-hidden="true"
-            className="absolute -inset-3 hidden rounded-[2.4rem] border border-white/10 sm:block"
+            className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-lime/12 blur-2xl"
           />
 
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[1.6rem] bg-pine ring-1 ring-white/12 sm:aspect-[4/5] sm:rounded-[2rem]">
-            <motion.div
-              initial={reduceMotion ? false : { scale: 1.07 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }}
-              className="h-full w-full"
-            >
-              <Photo
-                src="/images/hero-coxs.webp"
-                alt="Aerial view of the long coastline at Cox's Bazar, where the forest meets the Bay of Bengal"
-                className="h-full w-full object-cover object-center saturate-[1.04]"
-                loading="eager"
-                fetchPriority="high"
-                width={1200}
-                height={1500}
-              />
-            </motion.div>
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-forest/90 via-forest/10 to-forest/25"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-forest/15 mix-blend-multiply"
-            />
-
-            <span className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-forest/45 px-3 py-1.5 text-[9.5px] font-bold tracking-[0.16em] text-cream uppercase backdrop-blur-md">
-              <MapPin className="h-3 w-3 text-lime" aria-hidden="true" />
-              Cox’s Bazar · Bay of Bengal
-            </span>
-
-            <div className="absolute right-4 bottom-4 text-right text-[9px] font-semibold tracking-[0.2em] text-cream/55 uppercase">
-              <span className="block">21.43° N</span>
-              <span className="block">91.98° E</span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onSelectDestination("Cox's Bazar")}
-            className="group relative z-20 mx-4 -mt-12 flex w-[calc(100%-2rem)] items-center gap-3 rounded-2xl bg-white p-3.5 text-left text-ink shadow-[0_28px_60px_-24px_rgba(11,39,33,0.65)] ring-1 ring-black/5 transition duration-300 hover:-translate-y-1 hover:shadow-[0_34px_70px_-24px_rgba(11,39,33,0.7)] sm:absolute sm:bottom-5 sm:left-5 sm:mx-0 sm:mt-0 sm:w-[278px] sm:p-4 lg:-left-12"
-            aria-label="Plan a trip to Cox's Bazar"
+          <motion.div
+            animate={reduceMotion ? undefined : { y: [0, -12, 0] }}
+            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+            className="relative overflow-hidden rounded-[1.75rem] border border-white/15 bg-forest-deep/55 p-5 shadow-[0_40px_90px_-32px_rgba(0,0,0,0.7)] backdrop-blur-xl sm:p-6"
           >
-            <Photo
-              src="/images/coxs-thumb.webp"
-              alt=""
-              className="h-12 w-12 shrink-0 rounded-xl object-cover sm:h-14 sm:w-14"
-              width={240}
-              height={240}
-            />
-            <span className="min-w-0 flex-1">
-              <span className="flex items-start justify-between gap-2">
-                <span>
-                  <span className="block text-[14px] font-extrabold tracking-[-0.02em]">
-                    Cox’s Bazar
-                  </span>
-                  <span className="mt-0.5 block text-[10.5px] font-medium text-muted">
-                    One of Bangladesh’s favourite coastal escapes
-                  </span>
+            <div className="flex items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-2xs font-bold tracking-[0.14em] text-cream uppercase ring-1 ring-white/15">
+                <Sparkles className="h-3 w-3 text-lime" aria-hidden="true" />
+                Sample plan
+              </span>
+              <span className="text-2xs font-semibold tracking-[0.16em] text-cream/55 uppercase">
+                21.43° N · 91.98° E
+              </span>
+            </div>
+
+            <div className="mt-5 flex items-center gap-3">
+              <Photo
+                src="/images/coxs-thumb.webp"
+                alt=""
+                className="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-white/15"
+                width={240}
+                height={240}
+              />
+              <div className="min-w-0">
+                <p className="text-[17px] font-extrabold tracking-[-0.02em]">Cox’s Bazar</p>
+                <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] font-medium text-cream/60">
+                  <MapPin className="h-3 w-3 text-lime" aria-hidden="true" />2 nights · 2 travellers
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex items-end justify-between gap-3 border-b border-white/12 pb-5">
+              <div>
+                <span className="text-[10px] font-bold tracking-[0.16em] text-cream/55 uppercase">
+                  Estimated total
                 </span>
-                <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lime-soft text-forest transition duration-300 group-hover:bg-lime">
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <div className="mt-1 text-[2.4rem] leading-none font-extrabold tracking-[-0.05em] text-cream tabular-nums">
+                  ৳9,500
+                </div>
+              </div>
+              <span className="mb-1 rounded-full bg-lime/15 px-2.5 py-1 text-[11px] font-bold text-lime tabular-nums">
+                ৳4,750 each
+              </span>
+            </div>
+
+            <div className="mt-5 space-y-3">
+              {costRows.map((row) => (
+                <div key={row.label}>
+                  <div className="flex items-center justify-between text-[11.5px] font-medium text-cream/70">
+                    <span>{row.label}</span>
+                    <span className="font-bold text-cream tabular-nums">
+                      ৳{row.amount.toLocaleString('en-US')}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
+                    <motion.div
+                      initial={reduceMotion ? false : { width: 0 }}
+                      animate={{ width: `${row.width}%` }}
+                      transition={{ duration: 1, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                      className={`h-full rounded-full ${row.tone}`}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onSelectDestination("Cox's Bazar")}
+              className="group mt-6 flex w-full items-center justify-between gap-3 rounded-xl bg-white p-3.5 text-left text-ink transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_50px_-24px_rgba(0,0,0,0.6)]"
+            >
+              <span>
+                <span className="block text-[13.5px] font-extrabold tracking-[-0.01em]">
+                  Plan this trip
+                </span>
+                <span className="mt-0.5 block text-[10.5px] font-medium text-muted">
+                  Illustrative estimate, not a live quote
                 </span>
               </span>
-              <span className="mt-2 flex items-baseline gap-1 border-t border-line pt-2">
-                <span className="text-[10px] font-medium text-muted">From</span>
-                <span className="text-[15px] font-extrabold tracking-[-0.02em]">৳3,500</span>
-                <span className="text-[10px] font-medium text-muted">/ person</span>
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-lime-soft text-forest transition duration-300 group-hover:bg-lime">
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </span>
-              <span className="mt-1 block text-[8.5px] font-bold tracking-[0.13em] text-muted/70 uppercase">
-                Illustrative starting estimate
+            </button>
+          </motion.div>
+
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.7, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute -right-3 -top-4 hidden rotate-6 rounded-2xl border border-white/20 bg-cream px-3.5 py-2.5 text-forest shadow-xl sm:block"
+          >
+            <span className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] uppercase">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-pine/60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-pine" />
               </span>
+              Live preview
             </span>
-          </button>
+          </motion.div>
         </motion.div>
+      </motion.div>
+
+      <div className="relative z-10 flex justify-center pb-6">
+        <a
+          href="#search"
+          className="group inline-flex flex-col items-center gap-2 text-2xs font-bold tracking-[0.2em] text-cream/55 uppercase transition hover:text-lime"
+        >
+          Start planning
+          <span className="grid h-9 w-9 place-items-center rounded-full border border-white/20 transition group-hover:border-lime/50">
+            <motion.span
+              animate={reduceMotion ? undefined : { y: [0, 5, 0] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <ArrowRight className="h-4 w-4 rotate-90" aria-hidden="true" />
+            </motion.span>
+          </span>
+        </a>
       </div>
     </section>
   )

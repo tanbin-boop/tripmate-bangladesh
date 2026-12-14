@@ -21,7 +21,7 @@ const exploreLinks = [
 ]
 
 const planLinks = [
-  { label: 'Plan My Trip', to: '/#search' },
+  { label: 'Plan My Trip', to: '/plan-trip' },
   { label: 'Budget Planner', to: '/budget-planner' },
   { label: 'AI Travel Assistant', to: '/#features' },
   { label: 'Become a Guide', to: '/guide/apply' },
@@ -129,7 +129,7 @@ export function Footer() {
             >
               <Logo />
             </Link>
-            <p className="mt-5 max-w-lg text-[13.5px] leading-relaxed text-cream/55">
+            <p className="mt-5 max-w-lg text-[13.5px] leading-relaxed text-cream/70">
               A clearer way to plan Bangladesh — routes, stays, food, activities, and budgets
               in one place. Accounts and saved destinations are live; bookings and live prices
               are not available yet.
@@ -142,7 +142,7 @@ export function Footer() {
               <button
                 type="button"
                 onClick={() => placeholder('The contact email')}
-                className="text-[10.5px] font-semibold text-cream/45 transition hover:text-cream"
+                className="text-[10.5px] font-semibold text-cream/70 transition hover:text-cream"
               >
                 hello@tripmate.com.bd
               </button>
@@ -155,7 +155,7 @@ export function Footer() {
                   type="button"
                   onClick={() => placeholder(social.label)}
                   aria-label={`${social.label} — not live in this preview`}
-                  className="grid h-9 w-9 place-items-center rounded-full border border-white/12 bg-white/5 text-[9.5px] font-bold tracking-[0.06em] text-cream/55 transition hover:border-lime/40 hover:bg-lime hover:text-forest"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-white/12 bg-white/5 text-2xs font-bold tracking-[0.06em] text-cream/70 transition hover:border-lime/40 hover:bg-lime hover:text-forest"
                 >
                   {social.short}
                 </button>
@@ -170,7 +170,7 @@ export function Footer() {
               <br />
               We’ll help with the rest.
             </p>
-            <Link to="/#search" className="btn btn-lime btn-sm group mt-5 w-full">
+            <Link to="/plan-trip" className="btn btn-lime btn-sm group mt-5 w-full">
               Plan a trip
               <ArrowRight
                 className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
@@ -182,7 +182,7 @@ export function Footer() {
 
         <div className="grid gap-10 py-12 sm:grid-cols-3 lg:gap-8">
           <div>
-            <h2 className="text-[10px] font-bold tracking-[0.18em] text-cream/35 uppercase">
+            <h2 className="text-[10px] font-bold tracking-[0.18em] text-cream/65 uppercase">
               Explore
             </h2>
             <ul className="mt-4 space-y-2.5">
@@ -200,7 +200,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className="text-[10px] font-bold tracking-[0.18em] text-cream/35 uppercase">
+            <h2 className="text-[10px] font-bold tracking-[0.18em] text-cream/65 uppercase">
               Plan
             </h2>
             <ul className="mt-4 space-y-2.5">
@@ -227,7 +227,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className="text-[10px] font-bold tracking-[0.18em] text-cream/35 uppercase">
+            <h2 className="text-[10px] font-bold tracking-[0.18em] text-cream/65 uppercase">
               Company
             </h2>
             <ul className="mt-4 space-y-2.5">
@@ -288,11 +288,11 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col gap-4 border-t border-white/10 py-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[10.5px] font-medium text-cream/35">
+          <p className="text-[10.5px] font-medium text-cream/65">
             © 2026 TripMate Bangladesh. Accounts are live; bookings are not.
           </p>
           <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 text-[9px] font-bold tracking-[0.13em] text-cream/30 uppercase">
+            <span className="inline-flex items-center gap-1.5 text-2xs font-bold tracking-[0.13em] text-cream/65 uppercase">
               <span className="h-1.5 w-1.5 rounded-full bg-lime/70" aria-hidden="true" />
               Preview build
             </span>
@@ -302,7 +302,7 @@ export function Footer() {
                 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
                 window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
               }}
-              className="group inline-flex items-center gap-1.5 text-[10.5px] font-bold text-cream/50 transition hover:text-lime"
+              className="group inline-flex items-center gap-1.5 text-[10.5px] font-bold text-cream/75 transition hover:text-lime"
             >
               Back to top
               <span className="grid h-6 w-6 place-items-center rounded-full border border-white/12 transition group-hover:border-lime/40">
