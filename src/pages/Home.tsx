@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { BudgetPlanner } from '../components/BudgetPlanner'
-import { DestinationMarquee } from '../components/DestinationMarquee'
 import { FAQ } from '../components/FAQ'
 import { FeaturedExperiences } from '../components/FeaturedExperiences'
 import { HeroSection } from '../components/HeroSection'
@@ -77,10 +76,6 @@ export function Home() {
           onDestinationChange={setSelectedDestination}
           onSavePlan={handleSavePlan}
         />
-      </div>
-
-      <div className="pt-14 md:pt-20 lg:pt-24">
-        <DestinationMarquee />
       </div>
 
       <PlanningOptions />

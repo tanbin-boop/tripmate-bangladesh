@@ -24,9 +24,6 @@
   --color-warning-soft: #fff3d6;
   --color-danger-light: #f0b49e;
 
-  --animate-marquee: marquee 44s linear infinite;
-  --animate-marquee-slow: marquee 70s linear infinite;
-  --animate-marquee-reverse: marquee-reverse 54s linear infinite;
   --animate-float: float 7s ease-in-out infinite;
   --animate-float-slow: float 11s ease-in-out infinite;
   --animate-shimmer: shimmer 3.2s ease-in-out infinite;
@@ -212,24 +209,6 @@
   }
 }
 
-@keyframes marquee {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes marquee-reverse {
-  from {
-    transform: translate3d(-50%, 0, 0);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 @keyframes float {
   0%,
   100% {
@@ -306,17 +285,6 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-  }
-
-  .marquee-mask {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 8%,
-      #000 92%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
   }
 
   .rail {
