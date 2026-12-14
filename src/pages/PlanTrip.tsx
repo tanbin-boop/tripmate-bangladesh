@@ -66,11 +66,15 @@ export function PlanTrip() {
       <div className="container-x">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-end">
           <div>
-            <p className="text-[11px] font-bold tracking-[0.18em] text-pine uppercase">
+            <span className="eyebrow inline-flex items-center gap-2.5 text-pine">
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25"
+                aria-hidden="true"
+              />
               Plan a trip
-            </p>
+            </span>
             <h1 className="mt-3 max-w-2xl text-[clamp(2rem,4vw,3.1rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-              Where, when, and how many.
+              Where, when, and how <span className="serif-accent text-pine">many.</span>
             </h1>
             <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-muted">
               Pick a destination and dates. You’ll get an estimated total, a per-person split,

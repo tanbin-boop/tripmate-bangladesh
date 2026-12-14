@@ -16,7 +16,7 @@ export function NotFound() {
             404 · Off the map
           </p>
           <h1 className="mt-3 text-[clamp(2rem,5vw,3.2rem)] leading-[1.02] font-extrabold tracking-[-0.045em]">
-            This route doesn’t exist.
+            This route doesn’t <span className="serif-accent text-pine">exist.</span>
           </h1>
           <p className="mt-4 text-[15px] leading-relaxed text-muted">
             The page you’re looking for may have moved, or it hasn’t been built yet.
