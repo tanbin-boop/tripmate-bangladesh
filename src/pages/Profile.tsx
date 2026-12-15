@@ -8,14 +8,17 @@ import {
   Mail,
   Phone,
   ShieldCheck,
+  Trash2,
+  Upload,
   UserRound,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useToast } from '../components/ui/toast'
 import { useAuth } from '../context/auth'
 import type { AuthResult, Profile as ProfileRecord, ProfileInput } from '../context/auth'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { removeAvatar, uploadAvatar, validateAvatarFile } from '../lib/avatar'
 import { roleLabel } from '../lib/roles'
 
 type Notify = (message: string) => void
@@ -153,8 +156,68 @@ function ProfileDetailsForm({
   const [bio, setBio] = useState(profile?.bio ?? '')
   const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url ?? '')
   const [saving, setSaving] = useState(false)
+  const [avatarBusy, setAvatarBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  async function handleAvatarFile(file: File | undefined) {
+    if (!file || !profile) return
+    setError('')
+    setNotice('')
+
+    const validationError = validateAvatarFile(file)
+    if (validationError) {
+      setError(validationError)
+      return
+    }
+
+    const previousUrl = avatarUrl.trim()
+    setAvatarBusy(true)
+    try {
+      const { url, error: uploadError } = await uploadAvatar(profile.id, file)
+      if (uploadError || !url) {
+        setError(uploadError ?? 'Could not upload this image. Try again.')
+        return
+      }
+
+      const result = await onSave({ avatar_url: url })
+      if (result.error) {
+        setError(result.error)
+        return
+      }
+
+      setAvatarUrl(url)
+      void removeAvatar(profile.id, previousUrl)
+      setNotice('Photo updated.')
+      notify('Photo updated.')
+    } finally {
+      setAvatarBusy(false)
+    }
+  }
+
+  async function handleRemoveAvatar() {
+    if (!profile) return
+    setError('')
+    setNotice('')
+
+    const previousUrl = avatarUrl.trim()
+    setAvatarBusy(true)
+    try {
+      const result = await onSave({ avatar_url: '' })
+      if (result.error) {
+        setError(result.error)
+        return
+      }
+
+      setAvatarUrl('')
+      void removeAvatar(profile.id, previousUrl)
+      setNotice('Photo removed.')
+      notify('Photo removed.')
+    } finally {
+      setAvatarBusy(false)
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -241,8 +304,69 @@ function ProfileDetailsForm({
       </div>
 
       <div className="mt-4">
+        <span className="field-label">Profile photo</span>
+        <div className="flex items-center gap-3">
+          {avatarUrl.trim() ? (
+            <img
+              src={avatarUrl.trim()}
+              alt=""
+              className="h-12 w-12 rounded-lg object-cover ring-1 ring-line"
+              referrerPolicy="no-referrer"
+            />
+          ) : (
+            <span className="grid h-12 w-12 place-items-center rounded-lg bg-forest text-base font-extrabold text-lime">
+              {(fullName.trim().charAt(0) || '?').toUpperCase()}
+            </span>
+          )}
+          <button
+            type="button"
+            disabled={avatarBusy}
+            onClick={() => fileInputRef.current?.click()}
+            className="btn btn-light btn-sm disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            {avatarBusy ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                Working…
+              </>
+            ) : (
+              <>
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                Upload photo
+              </>
+            )}
+          </button>
+          {avatarUrl.trim() ? (
+            <button
+              type="button"
+              disabled={avatarBusy}
+              onClick={handleRemoveAvatar}
+              className="btn btn-light btn-sm text-clay disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Remove
+            </button>
+          ) : null}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            aria-label="Upload profile photo"
+            onChange={(event) => {
+              void handleAvatarFile(event.target.files?.[0])
+              event.target.value = ''
+            }}
+          />
+        </div>
+        <p className="mt-1.5 text-[11.5px] text-muted">
+          JPG, PNG, or WebP, up to 5 MB.
+        </p>
+      </div>
+
+      <div className="mt-4">
         <label htmlFor="profile-avatar" className="field-label">
-          Profile image URL (optional)
+          Or paste an image link (optional)
         </label>
         <div className="field-shell flex items-center gap-2">
           <ImageIcon className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
