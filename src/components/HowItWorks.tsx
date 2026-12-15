@@ -1,43 +1,31 @@
 import { ArrowRight, Compass, Wallet, Bookmark } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useLanguage } from '../context/language'
 import { Reveal } from './ui/Reveal'
 import { SectionHeading } from './ui/SectionHeading'
 
-const steps: { title: string; description: string; icon: LucideIcon }[] = [
-  {
-    title: 'Tell us the rough shape',
-    description:
-      'Where, when, how many. Don’t overthink it — you can change every part of the plan after you see a number.',
-    icon: Compass,
-  },
-  {
-    title: 'See the estimate',
-    description:
-      'Transport, stays, food, and getting around, added up in taka. A starting point you can argue with, not a promise.',
-    icon: Wallet,
-  },
-  {
-    title: 'Adjust it, then save',
-    description:
-      'Tweak the dates or squeeze the budget, then attach a local guide or save the trip to your account.',
-    icon: Bookmark,
-  },
-]
-
 export function HowItWorks() {
+  const { t } = useLanguage()
+
+  const steps: { title: string; description: string; icon: LucideIcon }[] = [
+    { title: t('steps.1.title'), description: t('steps.1.description'), icon: Compass },
+    { title: t('steps.2.title'), description: t('steps.2.description'), icon: Wallet },
+    { title: t('steps.3.title'), description: t('steps.3.description'), icon: Bookmark },
+  ]
+
   return (
     <section id="how-it-works" className="section-y bg-cream">
       <div className="container-x">
         <Reveal blur>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHeading
-              eyebrow="How it works"
-              title="From a vague idea to a real plan."
-              description="Three steps, and no sign-up required to look around."
+              eyebrow={t('home.howEyebrow')}
+              title={t('home.howTitle')}
+              description={t('home.howDescription')}
             />
             <Link to="/plan-trip" className="btn btn-dark btn-sm group w-fit shrink-0">
-              Start planning
+              {t('newsletter.startPlanning')}
               <ArrowRight
                 className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
                 aria-hidden="true"
@@ -69,7 +57,7 @@ export function HowItWorks() {
                     </span>
 
                     <span className="mt-5 text-2xs font-bold tracking-[0.2em] text-pine uppercase">
-                      Step {String(index + 1).padStart(2, '0')}
+                      {t('steps.label')} {String(index + 1).padStart(2, '0')}
                     </span>
                     <h3 className="mt-2 text-[21px] leading-tight font-extrabold tracking-[-0.03em]">
                       {step.title}

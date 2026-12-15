@@ -1,79 +1,63 @@
 import { ArrowUpRight, MapPin } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useLanguage } from '../context/language'
+import type { TranslationKey } from '../lib/locales/en'
 import { Photo } from './ui/Photo'
 import { Reveal } from './ui/Reveal'
 import { SectionHeading } from './ui/SectionHeading'
 import { TiltCard } from './ui/TiltCard'
 
 type Experience = {
-  category: string
-  title: ReactNode
+  categoryKey: TranslationKey
+  titleKey: TranslationKey
   destination: string
-  description: string
+  descriptionKey: TranslationKey
   image: string
   imageAlt: string
-  duration: string
+  durationKey: TranslationKey
   featured?: boolean
   className: string
 }
 
 const experiences: Experience[] = [
   {
-    category: 'Beach',
-    title: (
-      <>
-        Beach <span className="serif-accent text-lime">escapes</span>
-      </>
-    ),
+    categoryKey: 'exp.beachCategory',
+    titleKey: 'exp.beachTitle',
     destination: 'Saint Martin',
-    description:
-      'Trade the city for soft sand, wooden boats, and water that actually looks blue.',
+    descriptionKey: 'exp.beachDescription',
     image: '/images/saint-martin.webp',
     imageAlt: 'Traditional wooden boats on clear blue water near Saint Martin Island',
-    duration: '2–3 days',
+    durationKey: 'exp.durationDays',
     featured: true,
     className: 'md:col-span-2 lg:col-span-6 lg:row-span-2',
   },
   {
-    category: 'Mountains',
-    title: (
-      <>
-        Mountain <span className="serif-accent text-lime">air</span>
-      </>
-    ),
+    categoryKey: 'exp.mountainsCategory',
+    titleKey: 'exp.mountainsTitle',
     destination: 'Sajek Valley',
-    description: 'Wake up above the clouds and take the long way to the viewpoint.',
+    descriptionKey: 'exp.mountainsDescription',
     image: '/images/sajek-valley-2026.webp',
     imageAlt: 'Thatched hillside huts overlooking a sea of clouds in Sajek Valley',
-    duration: '2–3 days',
+    durationKey: 'exp.durationDays',
     className: 'lg:col-span-3',
   },
   {
-    category: 'Culture',
-    title: (
-      <>
-        Culture & <span className="serif-accent text-lime">food</span>
-      </>
-    ),
+    categoryKey: 'exp.cultureCategory',
+    titleKey: 'exp.cultureTitle',
     destination: 'Old Dhaka',
-    description: 'Follow rickshaw bells through old lanes and eat like you live there.',
+    descriptionKey: 'exp.cultureDescription',
     image: '/images/old-dhaka.webp',
     imageAlt: 'Colourful cycle rickshaws parked in Old Dhaka',
-    duration: 'A slow day',
+    durationKey: 'exp.durationDay',
     className: 'lg:col-span-3',
   },
   {
-    category: 'Nature',
-    title: (
-      <>
-        Wetland <span className="serif-accent text-lime">calm</span>
-      </>
-    ),
+    categoryKey: 'exp.natureCategory',
+    titleKey: 'exp.natureTitle',
     destination: 'Tanguar Haor',
-    description: 'Drift past island villages, watchtowers, and water that mirrors the sky.',
+    descriptionKey: 'exp.natureDescription',
     image: '/images/tanguar.webp',
     imageAlt: 'A traditional boat crossing calm water at Tanguar Haor',
-    duration: '2–3 days',
+    durationKey: 'exp.durationDays',
     className: 'md:col-span-2 lg:col-span-6',
   },
 ]
@@ -83,6 +67,8 @@ type FeaturedExperiencesProps = {
 }
 
 export function FeaturedExperiences({ onSelect }: FeaturedExperiencesProps) {
+  const { t } = useLanguage()
+
   return (
     <section
       id="experiences"
@@ -102,19 +88,12 @@ export function FeaturedExperiences({ onSelect }: FeaturedExperiencesProps) {
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHeading
               invert
-              eyebrow="Travel by mood"
-              title={
-                <>
-                  Find your kind of{' '}
-                  <span className="serif-accent text-lime">escape.</span>
-                </>
-              }
-              description="Four very different sides of Bangladesh. Pick the one that fits how you want to feel."
+              eyebrow={t('home.moodsEyebrow')}
+              title={t('home.moodsTitle')}
+              description={t('home.moodsDescription')}
             />
             <p className="hidden max-w-[13rem] text-right text-[11.5px] leading-relaxed font-medium text-cream/70 md:block">
-              Every card opens the planner
-              <br />
-              with that destination.
+              {t('home.moodsNote')}
             </p>
           </div>
         </Reveal>
@@ -130,7 +109,7 @@ export function FeaturedExperiences({ onSelect }: FeaturedExperiencesProps) {
                 <button
                   type="button"
                   onClick={() => onSelect(experience.destination)}
-                  aria-label={`Plan a ${experience.category.toLowerCase()} trip to ${experience.destination}`}
+                  aria-label={`Plan a ${t(experience.categoryKey).toLowerCase()} trip to ${experience.destination}`}
                   className={`group relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[0.9rem] border border-white/10 p-5 text-left transition duration-500 hover:border-lime/35 focus-visible:outline-offset-4 sm:p-6 ${
                     experience.featured ? 'min-h-[380px] lg:min-h-[480px]' : 'min-h-[210px]'
                   }`}
@@ -153,7 +132,7 @@ export function FeaturedExperiences({ onSelect }: FeaturedExperiencesProps) {
 
                 <div className="relative flex items-start justify-between gap-3">
                   <span className="rounded-full bg-white/12 px-2.5 py-1 text-2xs font-bold tracking-[0.15em] text-cream uppercase ring-1 ring-white/20 backdrop-blur-sm">
-                    {experience.category}
+                    {t(experience.categoryKey)}
                   </span>
                   <span className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-cream ring-1 ring-white/20 backdrop-blur-sm transition duration-300 group-hover:bg-lime group-hover:text-forest">
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -167,7 +146,7 @@ export function FeaturedExperiences({ onSelect }: FeaturedExperiencesProps) {
                     <span aria-hidden="true" className="text-cream/65">
                       /
                     </span>
-                    <span className="normal-case tracking-normal">{experience.duration}</span>
+                    <span className="normal-case tracking-normal">{t(experience.durationKey)}</span>
                   </span>
                   <span
                     className={`mt-2 block font-extrabold tracking-[-0.04em] ${
@@ -176,7 +155,7 @@ export function FeaturedExperiences({ onSelect }: FeaturedExperiencesProps) {
                         : 'text-xl leading-[1.08]'
                     }`}
                   >
-                    {experience.title}
+                    {t(experience.titleKey)}
                   </span>
                   <span
                     className={`mt-2 block max-w-[27rem] text-cream/70 ${
@@ -185,7 +164,7 @@ export function FeaturedExperiences({ onSelect }: FeaturedExperiencesProps) {
                         : 'line-clamp-2 text-[11.5px] leading-relaxed'
                     }`}
                   >
-                    {experience.description}
+                    {t(experience.descriptionKey)}
                   </span>
                 </div>
               </button>

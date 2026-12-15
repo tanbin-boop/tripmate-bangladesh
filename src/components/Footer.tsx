@@ -13,21 +13,6 @@ const socials = [
   { label: 'LinkedIn', short: 'IN' },
 ]
 
-const exploreLinks = [
-  { label: 'All Destinations', to: '/destinations' },
-  { label: 'Find a Local Guide', to: '/guides' },
-  { label: 'Beach Destinations', to: '/destinations?category=Beach' },
-  { label: 'Mountain Destinations', to: '/destinations?category=Mountains' },
-  { label: 'Budget Trips', to: '/budget-planner' },
-]
-
-const planLinks = [
-  { label: 'Plan My Trip', to: '/plan-trip' },
-  { label: 'Budget Planner', to: '/budget-planner' },
-  { label: 'AI Travel Assistant', to: '/#features' },
-  { label: 'Become a Guide', to: '/guide/apply' },
-]
-
 const credits = [
   {
     title: "Cox's Bazar aerial + newsletter coast",
@@ -105,6 +90,21 @@ export function Footer() {
   const [creditsOpen, setCreditsOpen] = useState(false)
   const { notify } = useToast()
   const { t } = useLanguage()
+
+  const exploreLinks = [
+    { label: t('footer.allDestinations'), to: '/destinations' },
+    { label: t('footer.findGuide'), to: '/guides' },
+    { label: t('footer.beachDestinations'), to: '/destinations?category=Beach' },
+    { label: t('footer.mountainDestinations'), to: '/destinations?category=Mountains' },
+    { label: t('footer.budgetTrips'), to: '/budget-planner' },
+  ]
+
+  const planLinks = [
+    { label: t('footer.planMyTrip'), to: '/plan-trip' },
+    { label: t('footer.budgetPlanner'), to: '/budget-planner' },
+    { label: t('footer.aiAssistant'), to: '/#features' },
+    { label: t('footer.becomeGuide'), to: '/guide/apply' },
+  ]
 
   function placeholder(label: string) {
     notify(`${label} is not live in this frontend preview yet.`)
@@ -263,7 +263,7 @@ export function Footer() {
                   onClick={() => placeholder('The privacy policy')}
                   className="text-[12.5px] font-medium text-cream/60 transition hover:text-lime"
                 >
-                  Privacy Policy
+                  {t('footer.privacy')}
                 </button>
               </li>
               <li>
@@ -272,7 +272,7 @@ export function Footer() {
                   onClick={() => placeholder('The terms of service')}
                   className="text-[12.5px] font-medium text-cream/60 transition hover:text-lime"
                 >
-                  Terms of Service
+                  {t('footer.terms')}
                 </button>
               </li>
               <li>
@@ -282,7 +282,7 @@ export function Footer() {
                   className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-cream/60 transition hover:text-lime"
                 >
                   <Info className="h-3 w-3" aria-hidden="true" />
-                  Photography credits
+                  {t('footer.credits')}
                 </button>
               </li>
             </ul>
@@ -291,7 +291,7 @@ export function Footer() {
 
         <div className="flex flex-col gap-4 border-t border-white/10 py-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[10.5px] font-medium text-cream/65">
-            © 2026 TripMate Bangladesh. Accounts are live; bookings are not.
+            {t('footer.copyright')}
           </p>
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1.5 text-2xs font-bold tracking-[0.13em] text-cream/65 uppercase">

@@ -16,6 +16,7 @@ import {
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { destinationNames, findDestination, origins } from '../data/destinations'
+import { useLanguage } from '../context/language'
 import type { TripDraft } from '../lib/trips'
 
 type TripSearchProps = {
@@ -55,6 +56,7 @@ function taka(value: number) {
 }
 
 export function TripSearch({ destination, onDestinationChange, onSavePlan }: TripSearchProps) {
+  const { t } = useLanguage()
   const [todayISO] = useState(() => toISODate(new Date()))
   const [origin, setOrigin] = useState('Dhaka')
   const [departure, setDeparture] = useState(() => toISODate(addDays(new Date(), 14)))
@@ -190,17 +192,17 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
       <div className="relative overflow-hidden rounded-[1.6rem] border border-line bg-white p-4 shadow-soft sm:rounded-[1.9rem] sm:p-5 lg:p-6">
         <div className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="eyebrow text-pine">Trip details</span>
+            <span className="eyebrow text-pine">{t('search.eyebrow')}</span>
             <h2
               id="trip-search-title"
               className="mt-1 text-lg font-extrabold tracking-[-0.025em] sm:text-xl"
             >
-              Start with the basics
+              {t('search.title')}
             </h2>
           </div>
           <span className="inline-flex w-fit items-center gap-2 rounded-full bg-cream px-3 py-1.5 text-2xs font-bold tracking-[0.13em] text-muted uppercase ring-1 ring-line">
             <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden="true" />
-            Estimates only · not a live quote
+            {t('search.note')}
           </span>
         </div>
 
@@ -212,7 +214,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
           <div>
             <div className="field-shell">
               <label htmlFor="trip-origin" className="field-label">
-                Starting from
+                {t('search.origin')}
               </label>
               <div className="relative flex items-center gap-2">
                 <MapPin className="h-4 w-4 shrink-0 text-pine" aria-hidden="true" />
@@ -243,7 +245,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
           <div>
             <div className={`field-shell ${errors.destination ? 'border-clay/60' : ''}`}>
               <label htmlFor="trip-destination" className="field-label">
-                Destination
+                {t('search.destination')}
               </label>
               <div className="relative flex items-center gap-2">
                 <Navigation className="h-4 w-4 shrink-0 text-pine" aria-hidden="true" />
@@ -279,7 +281,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
           <div>
             <div className={`field-shell ${errors.departure ? 'border-clay/60' : ''}`}>
               <label htmlFor="trip-departure" className="field-label">
-                Departure
+                {t('search.departure')}
               </label>
               <div className="flex items-center gap-2">
                 <CalendarDays className="h-4 w-4 shrink-0 text-pine" aria-hidden="true" />
@@ -313,7 +315,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
           <div>
             <div className={`field-shell ${errors.returnDate ? 'border-clay/60' : ''}`}>
               <label htmlFor="trip-return" className="field-label">
-                Return
+                {t('search.return')}
               </label>
               <div className="flex items-center gap-2">
                 <CalendarDays className="h-4 w-4 shrink-0 text-pine" aria-hidden="true" />
@@ -342,7 +344,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
 
           <div>
             <div className="field-shell">
-              <span className="field-label">Travellers</span>
+              <span className="field-label">{t('search.travellers')}</span>
               <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2">
                   <Users className="h-4 w-4 shrink-0 text-pine" aria-hidden="true" />
@@ -384,7 +386,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
           <div className="sm:col-span-2 lg:col-span-1 xl:col-span-1 xl:self-end">
             <button type="submit" className="btn btn-lime h-[56px] w-full px-6 xl:h-[58px]">
               <Search className="h-4 w-4" aria-hidden="true" />
-              Find My Trip
+              {t('search.submit')}
             </button>
           </div>
         </form>
@@ -420,22 +422,22 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                 </div>
                 <div className="shrink-0 rounded-xl bg-white px-4 py-3 ring-1 ring-line sm:text-right">
                   <span className="text-[10px] font-bold tracking-[0.13em] text-muted uppercase">
-                    Estimated total
+                    {t('search.estimatedTotal')}
                   </span>
                   <div className="mt-0.5 text-2xl font-extrabold tracking-[-0.04em] tabular-nums">
                     {taka(result.total)}
                   </div>
                   <span className="text-[10.5px] font-medium text-muted">
-                    {taka(result.perPerson)} per person
+                    {taka(result.perPerson)} {t('search.perPerson')}
                   </span>
                 </div>
               </div>
 
               <div className="mt-4 grid gap-2 sm:grid-cols-3">
                 {[
-                  { label: 'Transport', value: result.transport },
-                  { label: 'Stay & food', value: result.stay },
-                  { label: 'Local & activities', value: result.local },
+                  { label: t('hero.costTransport'), value: result.transport },
+                  { label: t('hero.costStayFood'), value: result.stay },
+                  { label: t('search.costLocal'), value: result.local },
                 ].map((item) => (
                   <div
                     key={item.label}
@@ -455,7 +457,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                   className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[11.5px] font-bold text-ink ring-1 ring-line transition hover:ring-pine/30"
                 >
                   <ListChecks className="h-3.5 w-3.5 text-pine" aria-hidden="true" />
-                  Preview sample itinerary
+                  {t('search.previewItinerary')}
                   <ChevronDown
                     className={`h-3.5 w-3.5 text-muted transition-transform ${
                       showItinerary ? 'rotate-180' : ''

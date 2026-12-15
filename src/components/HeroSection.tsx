@@ -116,9 +116,9 @@ export function HeroSection({ onSelectDestination }: HeroSectionProps) {
             variants={rise}
             className="mt-6 text-[clamp(2.7rem,6.4vw,5.1rem)] leading-[0.94] font-extrabold tracking-[-0.055em] text-cream"
           >
-            Every taka,{' '}
+            {t('hero.titleStart')}{' '}
             <span className="relative inline-block">
-              <span className="serif-accent text-glow-lime relative z-10 text-lime">planned</span>
+              <span className="serif-accent text-glow-lime relative z-10 text-lime">{t('hero.titleAccent')}</span>
               <motion.span
                 aria-hidden="true"
                 initial={reduceMotion ? false : { scaleX: 0 }}
@@ -127,15 +127,14 @@ export function HeroSection({ onSelectDestination }: HeroSectionProps) {
                 className="absolute -bottom-1 left-0 h-[3px] w-full origin-left rounded-full bg-gradient-to-r from-lime via-lime-bright to-transparent"
               />
             </span>{' '}
-            before you go.
+            {t('hero.titleEnd')}
           </motion.h1>
 
           <motion.p
             variants={rise}
             className="mt-6 max-w-[32rem] text-[15.5px] leading-[1.75] text-cream/75 md:text-[17px]"
           >
-            Choose where you’re going, how long, and how many people. We estimate transport,
-            stays, food, and getting around — in taka — before you commit to any of it.
+            {t('hero.paragraph')}
           </motion.p>
 
           <motion.div
@@ -147,7 +146,7 @@ export function HeroSection({ onSelectDestination }: HeroSectionProps) {
                 to="/plan-trip"
                 className="btn btn-lime group w-full justify-center px-7 py-4 text-[15px] sm:w-auto"
               >
-                Plan a trip
+                {t('nav.planTrip')}
                 <ArrowUpRight
                   className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   aria-hidden="true"
@@ -158,7 +157,7 @@ export function HeroSection({ onSelectDestination }: HeroSectionProps) {
               href="#destinations"
               className="btn btn-ghost-light group w-full justify-center px-7 py-4 text-[15px] sm:w-auto"
             >
-              Browse destinations
+              {t('hero.browseDestinations')}
               <ArrowRight
                 className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
                 aria-hidden="true"
