@@ -28,6 +28,6 @@ export const en = {
   'auth.newToTripMate': 'New to TripMate?',
   'auth.alreadyHaveAccount': 'Already have an account?',
   'auth.forgotPassword': 'Forgot password?',
-} as const
+}
 
 export type TranslationKey = keyof typeof en
