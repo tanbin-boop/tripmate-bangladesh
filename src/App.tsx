@@ -50,6 +50,12 @@ const SavedTrips = lazy(() =>
 )
 const Profile = lazy(() => import('./pages/Profile').then((m) => ({ default: m.Profile })))
 const Login = lazy(() => import('./pages/Login').then((m) => ({ default: m.Login })))
+const ForgotPassword = lazy(() =>
+  import('./pages/ForgotPassword').then((m) => ({ default: m.ForgotPassword })),
+)
+const ResetPassword = lazy(() =>
+  import('./pages/ResetPassword').then((m) => ({ default: m.ResetPassword })),
+)
 const Register = lazy(() => import('./pages/Register').then((m) => ({ default: m.Register })))
 const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })))
 const Contact = lazy(() => import('./pages/Contact').then((m) => ({ default: m.Contact })))
@@ -167,6 +173,8 @@ function App() {
                       }
                     />
                     <Route path="login" element={<Login />} />
+                    <Route path="forgot-password" element={<ForgotPassword />} />
+                    <Route path="reset-password" element={<ResetPassword />} />
                     <Route path="register" element={<Register />} />
                     <Route path="about" element={<About />} />
                     <Route

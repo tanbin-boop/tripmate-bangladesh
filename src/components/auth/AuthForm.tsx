@@ -195,6 +195,14 @@ export function AuthForm({ mode, onSuccess, compact = false }: AuthFormProps) {
             )}
           </button>
         </div>
+        {isLogin && !compact ? (
+          <Link
+            to="/forgot-password"
+            className="mt-1 inline-block text-[12px] font-semibold text-pine hover:underline"
+          >
+            Forgot password?
+          </Link>
+        ) : null}
       </div>
 
       {!isLogin ? (
