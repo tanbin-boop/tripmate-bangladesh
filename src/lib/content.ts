@@ -98,21 +98,53 @@ export async function createDestination(input: DestinationInput) {
   const validationError = validateDestinationInput(input)
   if (validationError) return { error: validationError }
 
-  const { error } = await supabase.from('destinations').insert(toRow(input))
-  return { error: error ? 'Could not save this destination. Try again.' : null }
+  const { data, error } = await supabase.from('destinations').insert(toRow(input)).select('id')
+  if (error) {
+    return { error: `Could not save this destination: ${error.message}` }
+  }
+  if (!data || data.length === 0) {
+    return {
+      error: 'Could not save this destination: no permission or destination not found.',
+    }
+  }
+  return { error: null }
 }
 
 export async function updateDestination(id: string, input: DestinationInput) {
   const validationError = validateDestinationInput(input)
   if (validationError) return { error: validationError }
 
-  const { error } = await supabase.from('destinations').update(toRow(input)).eq('id', id)
-  return { error: error ? 'Could not save this destination. Try again.' : null }
+  const { data, error } = await supabase
+    .from('destinations')
+    .update(toRow(input))
+    .eq('id', id)
+    .select('id')
+  if (error) {
+    return { error: `Could not save this destination: ${error.message}` }
+  }
+  if (!data || data.length === 0) {
+    return {
+      error: 'Could not save this destination: no permission or destination not found.',
+    }
+  }
+  return { error: null }
 }
 
 export async function deleteDestination(id: string) {
-  const { error } = await supabase.from('destinations').delete().eq('id', id)
-  return { error: error ? 'Could not delete this destination. Try again.' : null }
+  const { data, error } = await supabase
+    .from('destinations')
+    .delete()
+    .eq('id', id)
+    .select('id')
+  if (error) {
+    return { error: `Could not delete this destination: ${error.message}` }
+  }
+  if (!data || data.length === 0) {
+    return {
+      error: 'Could not delete this destination: no permission or destination not found.',
+    }
+  }
+  return { error: null }
 }
 
 /**
