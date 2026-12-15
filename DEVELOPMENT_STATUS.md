@@ -28,7 +28,7 @@ and what visible changes the owner can expect. Only proceed after the owner says
 | Auth client | `@supabase/supabase-js` | Publishable key only |
 | Hosting | Cloudflare Workers (Static Assets) | `wrangler.jsonc` SPA fallback |
 | Lint | oxlint | `npm run lint` |
-| Tests | Vitest | `npm test`; 76 unit tests |
+| Tests | Vitest | `npm test`; 80 unit tests |
 
 ---
 
@@ -198,7 +198,7 @@ the marketplace never dead-ends.
   grouped by division, instead of typing a free-text location.
 - **Public discovery links** — “Guides” is in the main navigation, footer, and sitemap;
   `/guides` stays indexable while the private `/guide/` portal is blocked in robots.
-- **Quality gates** — `npm run lint`, `npm test` (76 tests), and `npm run build` all pass.
+- **Quality gates** — `npm run lint`, `npm test` (80 tests), and `npm run build` all pass.
 
 ### One-time setup still required
 

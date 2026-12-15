@@ -26,7 +26,7 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import { formatDateKey } from '../lib/calendar'
 import { fetchPublicGuide } from '../lib/guideDirectory'
 import type { PublicGuide } from '../lib/guideDirectory'
-import { REPORT_REASONS, submitGuideReport } from '../lib/reports'
+import { REPORT_REASONS, fetchGuideUserId, submitGuideReport } from '../lib/reports'
 import type { ReportReasonCode } from '../lib/reports'
 import {
   fetchNextAvailableDate,
@@ -57,6 +57,7 @@ export function GuideDetails() {
   const [reportDetails, setReportDetails] = useState('')
   const [reportSubmitting, setReportSubmitting] = useState(false)
   const [reportError, setReportError] = useState('')
+  const [guideOwnerId, setGuideOwnerId] = useState<string | null>(null)
 
   async function handleReportSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -116,6 +117,21 @@ export function GuideDetails() {
       active = false
     }
   }, [guideId, reloadKey])
+
+  useEffect(() => {
+    if (!user || !guideId) return
+
+    let active = true
+    fetchGuideUserId(guideId).then((ownerId) => {
+      if (active) setGuideOwnerId(ownerId)
+    })
+
+    return () => {
+      active = false
+    }
+  }, [user, guideId])
+
+  const isOwnProfile = user !== null && guideOwnerId !== null && guideOwnerId === user.id
 
   const destinationNames = useMemo(
     () => new Map(destinations.map((item) => [item.id, item.name])),
@@ -275,6 +291,7 @@ export function GuideDetails() {
                     ? 'Free to request. The guide accepts or declines.'
                     : 'Services are not listed yet.'}
                 </p>
+                {!isOwnProfile ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -291,6 +308,7 @@ export function GuideDetails() {
                   <Flag className="h-3 w-3" aria-hidden="true" />
                   Report guide
                 </button>
+                ) : null}
               </div>
             </div>
 

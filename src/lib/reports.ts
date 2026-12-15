@@ -29,6 +29,42 @@ export function filterReportsByStatus<T extends { status: string }>(
   return reports.filter((report) => report.status === status)
 }
 
+export type ReportStatus = 'reviewing' | 'resolved' | 'dismissed'
+
+/**
+ * Build the reports-row patch for a status change.
+ * Notes are only written when provided (never silently cleared);
+ * resolved metadata is stamped on resolve/dismiss and cleared on reviewing.
+ */
+export function buildReportPatch(
+  status: ReportStatus,
+  notes: string,
+  adminId: string | null,
+): Record<string, unknown> {
+  const patch: Record<string, unknown> = { status }
+  const trimmed = notes.trim()
+  if (trimmed) patch.resolution_notes = trimmed
+
+  if (status === 'resolved' || status === 'dismissed') {
+    patch.resolved_by = adminId
+    patch.resolved_at = new Date().toISOString()
+  } else {
+    patch.resolved_by = null
+    patch.resolved_at = null
+  }
+
+  return patch
+}
+
+export async function fetchGuideUserId(guideProfileId: string): Promise<string | null> {
+  const { data } = await supabase
+    .from('guide_profiles')
+    .select('user_id')
+    .eq('id', guideProfileId)
+    .maybeSingle()
+  return data?.user_id ?? null
+}
+
 export type ReportRow = {
   id: string
   reporter_id: string
@@ -62,12 +98,8 @@ export async function submitGuideReport(
     return { error: 'Log in to report a guide.' }
   }
 
-  const { data: guideRow } = await supabase
-    .from('guide_profiles')
-    .select('user_id')
-    .eq('id', guideProfileId)
-    .maybeSingle()
-  if (guideRow?.user_id === user.id) {
+  const ownerId = await fetchGuideUserId(guideProfileId)
+  if (ownerId !== null && ownerId === user.id) {
     return { error: 'You cannot report your own profile.' }
   }
 
@@ -134,18 +166,11 @@ export async function fetchAdminReports() {
 
 export async function updateReportStatus(
   reportId: string,
-  status: 'reviewing' | 'resolved' | 'dismissed',
+  status: ReportStatus,
   notes: string,
   adminId: string | null,
 ) {
-  const patch: Record<string, unknown> = {
-    status,
-    resolution_notes: notes.trim() || null,
-  }
-  if (status === 'resolved' || status === 'dismissed') {
-    patch.resolved_by = adminId
-    patch.resolved_at = new Date().toISOString()
-  }
+  const patch = buildReportPatch(status, notes, adminId)
 
   const { error } = await supabase.from('reports').update(patch).eq('id', reportId)
   if (error) {
