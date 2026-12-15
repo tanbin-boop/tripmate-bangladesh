@@ -222,13 +222,14 @@ export async function updateTrip(
   if (patch.status !== undefined) row.status = patch.status
   if (patch.notes !== undefined) row.notes = patch.notes?.trim() || null
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('trips')
     .update(row)
     .eq('id', tripId)
     .eq('user_id', userId)
+    .select('id')
 
-  if (error) {
+  if (error || !data || data.length === 0) {
     return { error: 'Could not save this trip. Please try again.' }
   }
 
@@ -291,7 +292,7 @@ export async function updateItineraryItem(itemId: string, input: ItineraryInput)
   const validationError = validateItineraryInput(input)
   if (validationError) return { error: validationError }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('itinerary_items')
     .update({
       day_number: input.dayNumber,
@@ -302,8 +303,9 @@ export async function updateItineraryItem(itemId: string, input: ItineraryInput)
       cost: input.cost ?? null,
     })
     .eq('id', itemId)
+    .select('id')
 
-  if (error) {
+  if (error || !data || data.length === 0) {
     return { error: 'Could not save this activity. Please try again.' }
   }
 
@@ -311,8 +313,12 @@ export async function updateItineraryItem(itemId: string, input: ItineraryInput)
 }
 
 export async function deleteItineraryItem(itemId: string) {
-  const { error } = await supabase.from('itinerary_items').delete().eq('id', itemId)
-  if (error) {
+  const { data, error } = await supabase
+    .from('itinerary_items')
+    .delete()
+    .eq('id', itemId)
+    .select('id')
+  if (error || !data || data.length === 0) {
     return { error: 'Could not remove this activity. Please try again.' }
   }
 
@@ -344,19 +350,29 @@ export async function moveItineraryItem(
   if (!pair) return { error: null }
 
   const [first, second] = pair
+  const firstOriginalOrder = first!.sort_order
+  const secondOriginalOrder = second!.sort_order
+
   const firstUpdate = await supabase
     .from('itinerary_items')
-    .update({ sort_order: second!.sort_order })
+    .update({ sort_order: secondOriginalOrder })
     .eq('id', first!.id)
-  if (firstUpdate.error) {
+    .select('id')
+  if (firstUpdate.error || !firstUpdate.data || firstUpdate.data.length === 0) {
     return { error: 'Could not reorder activities. Please try again.' }
   }
 
   const secondUpdate = await supabase
     .from('itinerary_items')
-    .update({ sort_order: first!.sort_order })
+    .update({ sort_order: firstOriginalOrder })
     .eq('id', second!.id)
-  if (secondUpdate.error) {
+    .select('id')
+  if (secondUpdate.error || !secondUpdate.data || secondUpdate.data.length === 0) {
+    // Best-effort rollback so a half-applied swap never leaves tied orders.
+    await supabase
+      .from('itinerary_items')
+      .update({ sort_order: firstOriginalOrder })
+      .eq('id', first!.id)
     return { error: 'Could not reorder activities. Please try again.' }
   }
 

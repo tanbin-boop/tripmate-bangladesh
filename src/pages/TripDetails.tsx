@@ -330,12 +330,16 @@ export function TripDetails() {
 
   async function refetchItinerary() {
     if (!trip) return
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('itinerary_items')
       .select('id, day_number, start_time, title, location, notes, cost, sort_order')
       .eq('trip_id', trip.id)
       .order('day_number', { ascending: true })
       .order('sort_order', { ascending: true })
+    if (error) {
+      setItemError('Could not refresh the itinerary order. Please reload the page.')
+      return
+    }
     if (data) setItinerary(data as ItineraryItem[])
   }
 
@@ -944,6 +948,13 @@ export function TripDetails() {
                   type="button"
                   onClick={() => {
                     setAddError('')
+                    if (!addOpen) {
+                      const maxDay = itinerary.reduce(
+                        (max, entry) => Math.max(max, entry.day_number),
+                        1,
+                      )
+                      setAddForm((current) => ({ ...current, dayNumber: String(maxDay) }))
+                    }
                     setAddOpen((value) => !value)
                   }}
                   aria-expanded={addOpen}
@@ -954,7 +965,7 @@ export function TripDetails() {
                 </button>
               </div>
 
-              {itemError ? (
+              {itemError && !editingItemId ? (
                 <p
                   role="alert"
                   className="mt-4 flex items-start gap-2 rounded-xl bg-clay/10 px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-clay"
@@ -1013,11 +1024,17 @@ export function TripDetails() {
                                 <textarea id={`item-notes-${item.id}`} value={itemForm.notes} onChange={(e) => setItemForm((f) => ({ ...f, notes: e.target.value }))} rows={2} className="w-full resize-y rounded-2xl border border-line bg-white px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8" />
                               </div>
                             </div>
+                            {itemError ? (
+                              <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-clay/10 px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-clay">
+                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                                {itemError}
+                              </p>
+                            ) : null}
                             <div className="mt-3 flex flex-wrap gap-2">
                               <button type="submit" disabled={itemBusy} className="btn btn-dark btn-sm disabled:cursor-not-allowed disabled:opacity-70">
                                 {itemBusy ? 'Saving…' : 'Save activity'}
                               </button>
-                              <button type="button" disabled={itemBusy} onClick={() => setEditingItemId(null)} className="btn btn-light btn-sm disabled:cursor-not-allowed disabled:opacity-70">
+                              <button type="button" disabled={itemBusy} onClick={() => { setEditingItemId(null); setItemError('') }} className="btn btn-light btn-sm disabled:cursor-not-allowed disabled:opacity-70">
                                 Cancel
                               </button>
                             </div>
