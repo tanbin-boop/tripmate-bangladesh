@@ -14,12 +14,14 @@ export function validateAvatarFile(file: File): string | null {
   return null
 }
 
-export function avatarStoragePath(url: string | null | undefined): string | null {
+export function avatarStoragePath(url: string | null | undefined, userId: string): string | null {
   if (!url) return null
-  const marker = `/${BUCKET}/`
+  // Only our own public-bucket URLs, scoped to this user's folder. A foreign URL that
+  // merely contains "/guide-photos/<uid>/" must not match.
+  const marker = `/object/public/${BUCKET}/${userId}/`
   const index = url.indexOf(marker)
   if (index === -1) return null
-  return url.slice(index + marker.length) || null
+  return url.slice(index + marker.length - userId.length - 1) || null
 }
 
 export async function uploadAvatar(userId: string, file: File) {
@@ -40,8 +42,12 @@ export async function uploadAvatar(userId: string, file: File) {
   return { url: data.publicUrl, error: null }
 }
 
-export async function removeAvatar(_userId: string, url: string | null | undefined) {
-  const path = avatarStoragePath(url)
+export async function removeAvatar(userId: string, url: string | null | undefined) {
+  const path = avatarStoragePath(url, userId)
   if (!path) return
-  await supabase.storage.from(BUCKET).remove([path])
+  try {
+    await supabase.storage.from(BUCKET).remove([path])
+  } catch {
+    // Best-effort cleanup — never surface an unhandled rejection.
+  }
 }
