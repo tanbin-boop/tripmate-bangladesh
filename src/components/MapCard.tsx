@@ -1,0 +1,68 @@
+import { useEffect, useMemo, useRef } from 'react'
+import type { MapPin } from '../data/destinationCoords'
+
+const PIN_HTML =
+  '<span style="display:block;width:18px;height:18px;border-radius:9999px;background:#B9E769;border:3px solid #123B32;box-shadow:0 2px 8px rgba(0,0,0,.35)"></span>'
+
+export function MapCard({ pins, label }: { pins: MapPin[]; label?: string }) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const pinsJson = useMemo(() => JSON.stringify(pins), [pins])
+
+  useEffect(() => {
+    let cancelled = false
+    let map: import('leaflet').Map | null = null
+
+    const currentPins = JSON.parse(pinsJson) as MapPin[]
+    if (currentPins.length === 0) return
+
+    void (async () => {
+      const leafletModule = await import('leaflet')
+      await import('leaflet/dist/leaflet.css')
+      if (cancelled || !containerRef.current) return
+
+      const L = leafletModule.default
+      map = L.map(containerRef.current, { scrollWheelZoom: false })
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(map)
+
+      const icon = L.divIcon({
+        className: '',
+        html: PIN_HTML,
+        iconSize: [18, 18],
+        iconAnchor: [9, 9],
+      })
+
+      const latLngs = currentPins.map((pin) => {
+        L.marker([pin.lat, pin.lng], { icon })
+          .addTo(map as import('leaflet').Map)
+          .bindPopup(pin.label)
+        return [pin.lat, pin.lng] as [number, number]
+      })
+
+      if (latLngs.length === 1 && latLngs[0]) {
+        map.setView(latLngs[0], 11)
+      } else if (latLngs.length > 1) {
+        map.fitBounds(L.latLngBounds(latLngs), { padding: [32, 32], maxZoom: 12 })
+      }
+    })().catch(() => {
+      // Maps are progressive enhancement — never break the page.
+    })
+
+    return () => {
+      cancelled = true
+      map?.remove()
+    }
+  }, [pinsJson])
+
+  if (pins.length === 0) return null
+
+  return (
+    <div
+      ref={containerRef}
+      role="img"
+      aria-label={label ?? 'Map'}
+      className="h-72 w-full overflow-hidden rounded-2xl"
+    />
+  )
+}
