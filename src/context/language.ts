@@ -1,0 +1,35 @@
+import { createContext, useContext } from 'react'
+import { bn } from '../lib/locales/bn'
+import { en } from '../lib/locales/en'
+import type { TranslationKey } from '../lib/locales/en'
+
+export type Lang = 'en' | 'bn'
+
+export function parseLang(value: string | null | undefined): Lang {
+  return value === 'bn' ? 'bn' : 'en'
+}
+
+export function nextLang(lang: Lang): Lang {
+  return lang === 'en' ? 'bn' : 'en'
+}
+
+export function resolve(key: TranslationKey, lang: Lang): string {
+  if (lang === 'bn') return bn[key] ?? en[key]
+  return en[key]
+}
+
+export type LanguageContextValue = {
+  lang: Lang
+  setLang: (lang: Lang) => void
+  t: (key: TranslationKey) => string
+}
+
+export const LanguageContext = createContext<LanguageContextValue | null>(null)
+
+export function useLanguage() {
+  const context = useContext(LanguageContext)
+  if (!context) {
+    throw new Error('useLanguage must be used inside a LanguageProvider')
+  }
+  return context
+}
