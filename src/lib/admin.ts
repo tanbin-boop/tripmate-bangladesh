@@ -76,6 +76,15 @@ export function canSuspend(user: AdminUser, currentUserId: string | null | undef
   return user.id !== currentUserId && user.account_status === 'active'
 }
 
+/** Data-layer guard: an admin may never suspend their own account. */
+export function canChangeStatus(
+  userId: string,
+  status: 'active' | 'suspended',
+  adminId: string | null,
+): boolean {
+  return !(status === 'suspended' && adminId !== null && userId === adminId)
+}
+
 export function guideNameMap(rows: Array<{ id: string; display_name: string }>): Map<string, string> {
   return new Map(rows.map((row) => [row.id, row.display_name]))
 }
@@ -100,6 +109,9 @@ export async function fetchAdminUsers() {
   if (profilesResult.error) {
     return { data: null, error: 'Could not load travellers. Try again.' }
   }
+  if (rolesResult.error) {
+    return { data: null, error: 'Could not load traveller roles. Try again.' }
+  }
 
   const users = mergeRoles(
     (profilesResult.data ?? []) as ProfileRow[],
@@ -113,6 +125,10 @@ export async function setAccountStatus(
   status: 'active' | 'suspended',
   adminId: string | null,
 ) {
+  if (!canChangeStatus(userId, status, adminId)) {
+    return { error: 'You cannot suspend your own account.' }
+  }
+
   const { error } = await supabase
     .from('profiles')
     .update({ account_status: status })
@@ -147,6 +163,9 @@ export async function fetchAdminBookings() {
   if (bookingsResult.error) {
     return { data: null, error: 'Could not load bookings. Try again.' }
   }
+  if (guidesResult.error) {
+    return { data: null, error: 'Could not load guide names. Try again.' }
+  }
 
   const names = guideNameMap((guidesResult.data ?? []) as Array<{ id: string; display_name: string }>)
   const data = ((bookingsResult.data ?? []) as BookingRow[]).map((booking) => ({
@@ -164,6 +183,9 @@ export async function fetchAdminTrips() {
 
   if (tripsResult.error) {
     return { data: null, error: 'Could not load trips. Try again.' }
+  }
+  if (profilesResult.error) {
+    return { data: null, error: 'Could not load traveller names. Try again.' }
   }
 
   const owners = ownerNameMap(

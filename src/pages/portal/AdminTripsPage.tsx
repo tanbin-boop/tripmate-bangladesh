@@ -1,6 +1,5 @@
-import { AlertCircle, ArrowUpRight, CalendarDays, MapPin, RefreshCw, Users } from 'lucide-react'
+import { AlertCircle, CalendarDays, MapPin, RefreshCw, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { usePageMeta } from '../../hooks/usePageMeta'
 import { fetchAdminTrips } from '../../lib/admin'
 import type { AdminTrip } from '../../lib/admin'
@@ -97,10 +96,7 @@ export function AdminTripsPage() {
         <ul className="mt-5 grid gap-3">
           {trips.map((trip) => (
             <li key={trip.id}>
-              <Link
-                to={`/trip/${trip.id}`}
-                className="group flex flex-col gap-3 rounded-[1.25rem] border border-line bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-pine/25 sm:flex-row sm:items-center sm:gap-4"
-              >
+              <div className="flex flex-col gap-3 rounded-[1.25rem] border border-line bg-white p-4 shadow-card sm:flex-row sm:items-center sm:gap-4">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="truncate text-[14px] font-extrabold tracking-[-0.025em]">{trip.title}</p>
@@ -134,12 +130,8 @@ export function AdminTripsPage() {
                   <p className="text-[15px] font-extrabold tracking-[-0.02em]">
                     {trip.budget != null ? `৳${Number(trip.budget).toLocaleString('en-IN')}` : '—'}
                   </p>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-pine">
-                    Open
-                    <ArrowUpRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </span>
                 </div>
-              </Link>
+              </div>
             </li>
           ))}
         </ul>

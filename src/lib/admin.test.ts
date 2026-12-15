@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  canChangeStatus,
   canSuspend,
   filterBookings,
   filterUsers,
@@ -46,6 +47,15 @@ describe('canSuspend', () => {
     expect(canSuspend(users[0]!, 'admin-1')).toBe(true)
     expect(canSuspend(users[0]!, 'u1')).toBe(false)
     expect(canSuspend(users[1]!, 'admin-1')).toBe(false)
+  })
+})
+
+describe('canChangeStatus', () => {
+  it('blocks self-suspension at the data layer, allows everything else', () => {
+    expect(canChangeStatus('u1', 'suspended', 'u1')).toBe(false)
+    expect(canChangeStatus('u1', 'suspended', 'admin-1')).toBe(true)
+    expect(canChangeStatus('u1', 'active', 'u1')).toBe(true)
+    expect(canChangeStatus('u1', 'suspended', null)).toBe(true)
   })
 })
 
