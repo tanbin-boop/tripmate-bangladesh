@@ -1,0 +1,13 @@
+{
+  "name": "TripMate Bangladesh",
+  "short_name": "TripMate",
+  "description": "Plan trips across Bangladesh and estimate costs in taka.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F8F8F3",
+  "theme_color": "#123B32",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
