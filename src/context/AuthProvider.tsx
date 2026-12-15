@@ -241,6 +241,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [user],
   )
 
+  const requestPasswordReset = useCallback(async (email: string): Promise<AuthResult> => {
+    if (!isSupabaseConfigured) {
+      return { error: 'Authentication is not configured yet.' }
+    }
+
+    const base = (import.meta.env.VITE_SITE_URL || window.location.origin).replace(/\/$/, '')
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${base}/reset-password`,
+    })
+
+    return { error: error ? authErrorMessage(error.message) : null }
+  }, [])
+
+  const completePasswordReset = useCallback(async (password: string): Promise<AuthResult> => {
+    if (!isSupabaseConfigured) {
+      return { error: 'Authentication is not configured yet.' }
+    }
+
+    const { error } = await supabase.auth.updateUser({ password })
+    return { error: error ? authErrorMessage(error.message) : null }
+  }, [])
+
   const refreshProfile = useCallback(async () => {
     if (!user) return
     await Promise.all([loadProfile(user), loadRoles(user)])
@@ -261,6 +283,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut,
       updateProfile,
       changePassword,
+      requestPasswordReset,
+      completePasswordReset,
       refreshProfile,
     }),
     [
@@ -276,6 +300,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut,
       updateProfile,
       changePassword,
+      requestPasswordReset,
+      completePasswordReset,
       refreshProfile,
     ],
   )
