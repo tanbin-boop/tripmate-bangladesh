@@ -1,7 +1,7 @@
 # TripMate Bangladesh — Development Status
 
-Last updated: 2026-12-14
-Current phase: **Phase 14/F — Guide booking budget integration and completed-trip reviews (code complete; verify in production)**
+Last updated: 2026-12-15
+Current phase: **Phase 14.1 — Avatar uploads and password reset (code complete; verify in production)**
 Backend: **Supabase Free** (Postgres + Auth + Row Level Security)
 Frontend host target: **Cloudflare Workers (Static Assets) Free**
 
@@ -46,7 +46,7 @@ what is missing, and what comes next.
 | 12/D | Guide services, BDT pricing, group limits, availability | **Complete; verify** |
 | 13/E | Booking requests: accept/decline, date blocking, notifications | **Code complete; verify** |
 | 14/F | Traveller guide selection, budget integration, post-trip reviews | **Code complete; verify** |
-| 14.1 | **Avatar uploads** (Supabase Storage), **password reset** (custom SMTP) | Not started |
+| 14.1 | **Avatar uploads** (Supabase Storage), **password reset** (built-in mailer) | Code complete; verify |
 | 14.2 | **Bengali (bn-BD) i18n** — static copy, numbers in BDT | Not started |
 | 14.3 | **Analytics** (Plausible/Umami), **PWA** (vite-plugin-pwa) | Not started |
 | 15/G | Full admin dashboard: users, guides, trips, bookings CRUD + search | Not started |
@@ -62,7 +62,7 @@ the marketplace never dead-ends.
 
 **Updated priority (post Phase 14/F):**
 1. Verify Phase 14/F in production (run SQL, two-account test)
-2. Phase 14.1 — Avatar uploads + password reset (unblocks Profile)
+2. Phase 14.1 — Avatar uploads + password reset (**code complete; verify**)
 3. Phase 14.2 — Bengali i18n (local-market differentiator)
 4. Phase 14.3 — Analytics + PWA (low effort, improves retention/SEO)
 5. Phase 15/G — Admin dashboard (users, guides, trips, bookings)
@@ -80,7 +80,10 @@ the marketplace never dead-ends.
 - **Shared shell** — one Navbar, Footer, auth modal, and toast provider.
 - **Real authentication** — email/password register, login, logout, persistent session.
 - **Protected routes** — `/dashboard`, `/saved-trips`, `/bookings`, `/profile`, and guide booking requests redirect to `/login`.
-- **Profile** — edit name, phone, bio, avatar URL; change password; sign out.
+- **Profile** — edit name, phone, bio; upload/remove a profile photo (Supabase Storage,
+  JPG/PNG/WebP ≤ 5 MB, URL paste kept as a fallback); change password; sign out.
+- **Password reset** — `/forgot-password` emails a link (Supabase built-in mailer) and
+  `/reset-password` sets a new password; a "Forgot password?" link sits on the login form.
 - **Navbar** — signed-in user menu (desktop) and account block (mobile), including My bookings.
 - **Dashboard** — greeting, live trip/booking/saved-destination counts, quick actions.
 - **Explore** — search, travel-style cards, featured destinations, and planner hand-off.
@@ -196,6 +199,8 @@ Then apply the guide/admin foundation:
 5. Create the admin auth user in **Authentication → Users** (never in code).
 6. Run `supabase/admin_setup.sql` to assign the `admin` role to
    `tanbin47.mcpsc@gmail.com`.
+7. Add `<siteUrl>/reset-password` to **Authentication → URL Configuration → Redirect URLs**
+   so password-reset links return to the app.
 
 Phase 10/B added the guide self-service policy and the `save_guide_profile` /
 `admin_review_guide` RPCs. Re-run the current `supabase/guides_admin.sql` once if you applied
@@ -259,8 +264,8 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
 - Full admin user/trip/booking management, content management, reports, and audit UI
   (Phases G–H).
 - AI assistant and itinerary editor (Phase 19).
-- **Avatar uploads** — URL field only; Supabase Storage integration planned in Phase 14.1.
-- **Password-reset UI** — needs custom SMTP (SendGrid/Resend); planned in Phase 14.1.
+- **Custom SMTP** for production email volume — password-reset emails currently use
+  Supabase's built-in mailer.
 - **Bengali (bn-BD) translation** — planned in Phase 14.2 with react-i18next.
 - **Analytics & PWA** — Plausible/Umami + vite-plugin-pwa planned in Phase 14.3.
 
@@ -269,10 +274,13 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
 ## 6. Known issues / limitations
 
 1. **Three SQL steps.** Auth works without them, but profiles/trips need `supabase/setup.sql`, guide/admin portals need `supabase/guides_admin.sql`, and the admin role needs `supabase/admin_setup.sql`. Re-run `guides_admin.sql` after pulling the guide phases.
-2. **Email confirmation is disabled** for the demo. Password-reset emails need SMTP.
+2. **Email confirmation is disabled** for the demo. Password reset uses Supabase's built-in
+   mailer (free, rate-limited, and on the free tier often project-team addresses only).
+   Configure custom SMTP (SendGrid/Resend) before relying on reset emails in production.
 3. **Initial JS is split into vendor chunks.** The entry is ~118 kB; React (~258 kB),
    Supabase (~218 kB), and Framer Motion (~143 kB) load as separate cached chunks.
-4. **Avatar is a URL field**; no file upload yet.
+4. **Avatars share the `guide-photos` bucket** (each user's own `{uid}/` folder); no
+   dedicated bucket and no server-side resizing yet.
 5. **Trips can be deleted, but not edited or rescheduled yet.** Duplicate saves open the existing trip.
 6. **Attractions and restaurants are sample data** in `src/data/destinationExtras.ts`; no venue tables yet.
 7. **Budget estimates use sample prices** and a Dhaka-weighted transport base; other origins use a 12% factor. Not live quotes.
@@ -389,9 +397,11 @@ Never put the `service_role` / secret key in the frontend.
 4. Cancel another accepted booking and confirm its budget line is removed. Confirm pending
    requests never change the trip budget.
 
-**Phase 14.1 — Avatar uploads + Password reset** (unblocks Profile UX)
-- Add Supabase Storage upload to Profile + GuideProfilePage (reuse `guide-photos` bucket pattern)
-- Implement `resetPasswordForEmail` flow with custom SMTP (SendGrid/Resend)
+**Phase 14.1 — Avatar uploads + Password reset** (code complete; verify in production)
+- Profile photo upload/remove via the `guide-photos` bucket (`{uid}/avatar-…`); URL paste kept.
+- `/forgot-password` + `/reset-password` using Supabase's built-in mailer. Add
+  `<siteUrl>/reset-password` to Supabase Redirect URLs, then configure custom SMTP
+  (SendGrid/Resend) for reliable delivery.
 
 **Phase 14.2 — Bengali (bn-BD) i18n**
 - Add react-i18next, translate static copy, keep numbers in BDT
