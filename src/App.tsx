@@ -106,6 +106,15 @@ const AdminGuideReviewPage = lazy(() =>
     default: m.AdminGuideReviewPage,
   })),
 )
+const AdminUsersPage = lazy(() =>
+  import('./pages/portal/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage })),
+)
+const AdminBookingsPage = lazy(() =>
+  import('./pages/portal/AdminBookingsPage').then((m) => ({ default: m.AdminBookingsPage })),
+)
+const AdminTripsPage = lazy(() =>
+  import('./pages/portal/AdminTripsPage').then((m) => ({ default: m.AdminTripsPage })),
+)
 const PortalPlaceholderPage = lazy(() =>
   import('./pages/portal/PortalPlaceholderPage').then((m) => ({
     default: m.PortalPlaceholderPage,
@@ -232,36 +241,9 @@ function App() {
                     <Route index element={<AdminDashboard />} />
                     <Route path="guides" element={<AdminGuideQueue />} />
                     <Route path="guides/:guideId" element={<AdminGuideReviewPage />} />
-                    <Route
-                      path="users"
-                      element={
-                        <PortalPlaceholderPage
-                          title="Traveller accounts"
-                          description="Search travellers, review account status, and handle abuse or suspicious activity."
-                          phase="Phase G"
-                          bullets={[
-                            'Search by name or email',
-                            'Suspend and restore accounts',
-                            'Role-aware actions',
-                          ]}
-                        />
-                      }
-                    />
-                    <Route
-                      path="bookings"
-                      element={
-                        <PortalPlaceholderPage
-                          title="Guide bookings"
-                          description="Inspect booking requests and statuses across the marketplace, including disputed trips."
-                          phase="Phase G"
-                          bullets={[
-                            'Filter by status and date',
-                            'View traveller and guide details',
-                            'Resolve disputes with notes',
-                          ]}
-                        />
-                      }
-                    />
+                    <Route path="users" element={<AdminUsersPage />} />
+                    <Route path="bookings" element={<AdminBookingsPage />} />
+                    <Route path="trips" element={<AdminTripsPage />} />
                     <Route
                       path="content"
                       element={

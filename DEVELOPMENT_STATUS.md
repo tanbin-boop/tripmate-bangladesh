@@ -1,7 +1,7 @@
 # TripMate Bangladesh — Development Status
 
 Last updated: 2026-12-15
-Current phase: **Phase 14.2 — Bengali language toggle (main surfaces code complete; verify in production)**
+Current phase: **Phase 15/G — Full admin dashboard shipped (code complete; verify in production)**
 Backend: **Supabase Free** (Postgres + Auth + Row Level Security)
 Frontend host target: **Cloudflare Workers (Static Assets) Free**
 
@@ -28,7 +28,7 @@ and what visible changes the owner can expect. Only proceed after the owner says
 | Auth client | `@supabase/supabase-js` | Publishable key only |
 | Hosting | Cloudflare Workers (Static Assets) | `wrangler.jsonc` SPA fallback |
 | Lint | oxlint | `npm run lint` |
-| Tests | Vitest | `npm test`; 63 unit tests |
+| Tests | Vitest | `npm test`; 70 unit tests |
 
 ---
 
@@ -53,7 +53,7 @@ and what visible changes the owner can expect. Only proceed after the owner says
 | 14.1 | **Avatar uploads** (Supabase Storage), **password reset** (built-in mailer) | Code complete; verify |
 | 14.2 | **Bengali (bn-BD) i18n** — toggle + homepage/chrome, numbers in BDT | Code complete; verify. Inner pages pending |
 | 14.3 | **PWA** (hand-written SW + manifest); **Analytics** (Umami, env-gated) | PWA code complete; verify. Analytics built, **on hold** |
-| 15/G | Full admin dashboard: users, guides, trips, bookings CRUD + search | Not started |
+| 15/G | Full admin dashboard: users, guides, trips, bookings + search | Code complete; verify |
 | 16/H | Content management, reports, moderation, audit UI | Not started |
 | 17 | Content & discovery: more destinations, durations, **map (Leaflet/OSM)**, compare | Deferred |
 | 18 | Accounts & polish: **trip editing/rescheduling**, deeper dashboard reporting | Deferred |
@@ -69,7 +69,7 @@ the marketplace never dead-ends.
 2. Phase 14.1 — Avatar uploads + password reset (**code complete; verify**)
 3. Phase 14.2 — Bengali i18n (**main surfaces code complete; verify**; page sweep remains)
 4. Phase 14.3 — PWA (**code complete; verify**); analytics **on hold** until launch/promotion (see §11)
-5. Phase 15/G — Admin dashboard (users, guides, trips, bookings)
+5. Phase 15/G — Admin dashboard (**code complete; verify**)
 6. Phase 16/H — Content management (destinations, guides, packages)
 7. Phase 17 — Map (Leaflet/OSM) + search upgrade (Meilisearch)
 8. Phase 18 — Trip editing / itinerary builder
@@ -93,6 +93,9 @@ the marketplace never dead-ends.
 - **PWA** — hand-written service worker (offline homepage fallback) and manifest.
 - **Analytics (built, OFF)** — Umami loads only when `VITE_UMAMI_WEBSITE_ID` is set;
   intentionally left unset for now (owner decision 2026-12-15). Enable at launch — see §11.
+- **Admin dashboard** — `/admin/users` (search by name/phone, suspend/restore with audit
+  log), `/admin/bookings` (status-filtered oversight), `/admin/trips` (site-wide read-only
+  list), on top of the existing guide review queue. No new SQL was required.
 - **Navbar** — signed-in user menu (desktop) and account block (mobile), including My bookings.
 - **Dashboard** — greeting, live trip/booking/saved-destination counts, quick actions.
 - **Explore** — search, travel-style cards, featured destinations, and planner hand-off.
@@ -192,7 +195,7 @@ the marketplace never dead-ends.
   grouped by division, instead of typing a free-text location.
 - **Public discovery links** — “Guides” is in the main navigation, footer, and sitemap;
   `/guides` stays indexable while the private `/guide/` portal is blocked in robots.
-- **Quality gates** — `npm run lint`, `npm test` (63 tests), and `npm run build` all pass.
+- **Quality gates** — `npm run lint`, `npm test` (70 tests), and `npm run build` all pass.
 
 ### One-time setup still required
 
@@ -320,8 +323,8 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
     portal cannot be unlocked, re-run the current `supabase/guides_admin.sql`.
 18. **Public guides live at `/guides`.** The private guide portal is under `/guide/`.
     `robots.txt` blocks `/guide/` and exact `/guide$`, so `/guides` stays indexable.
-19. **Portal shells duplicated.** Guide and Admin sidebars share structure; extract shared `PortalLayout` component (Phase 15/G).
-20. **`supabase/guides_admin.sql` is a single large file.** Split into migrations for team workflow (Phase 15/G).
+19. **Portal shells** — already unified via shared `DashboardShell` (done in an earlier phase).
+20. **`supabase/guides_admin.sql` split** — done: `supabase/migrations/guides_admin/00–15` mirror the canonical file section-by-section (edit canonical first, then re-split).
 21. **Search uses Postgres `ilike`.** Add Meilisearch/Algolia when destination/guide count > 50 (Phase 17).
 
 ---
@@ -433,10 +436,12 @@ Never put the `service_role` / secret key in the frontend.
   set `VITE_UMAMI_WEBSITE_ID` in Cloudflare (Settings → Build → Build variables and
   secrets) → redeploy.
 
-**Phase 15/G — Full admin dashboard**
-- Build users, guides, trips, bookings CRUD + search (replace placeholder routes)
-- Extract shared `PortalLayout` component for Guide/Admin sidebars
-- Split `supabase/guides_admin.sql` into versioned migrations
+**Phase 15/G — Full admin dashboard** (code complete; verify in production)
+- `/admin/users` live: search by name/phone, role chips, suspend/restore (audited, self-suspend guarded).
+- `/admin/bookings` live: status-filtered oversight of all guide bookings.
+- `/admin/trips` live: site-wide read-only trip list.
+- Shared `DashboardShell` already existed (no work). `guides_admin.sql` split into
+  `supabase/migrations/guides_admin/00–15` (canonical file unchanged). No new SQL to run.
 
 **Phase 16/H — Content management**
 - Destination/guide/package editing without code
