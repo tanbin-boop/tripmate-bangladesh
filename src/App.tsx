@@ -115,6 +115,9 @@ const AdminBookingsPage = lazy(() =>
 const AdminTripsPage = lazy(() =>
   import('./pages/portal/AdminTripsPage').then((m) => ({ default: m.AdminTripsPage })),
 )
+const AdminReportsPage = lazy(() =>
+  import('./pages/portal/AdminReportsPage').then((m) => ({ default: m.AdminReportsPage })),
+)
 const PortalPlaceholderPage = lazy(() =>
   import('./pages/portal/PortalPlaceholderPage').then((m) => ({
     default: m.PortalPlaceholderPage,
@@ -259,21 +262,7 @@ function App() {
                         />
                       }
                     />
-                    <Route
-                      path="reports"
-                      element={
-                        <PortalPlaceholderPage
-                          title="Reports and moderation"
-                          description="Handle traveller and guide reports on listings, reviews, bookings, and accounts."
-                          phase="Phase H"
-                          bullets={[
-                            'Open, reviewing, resolved, dismissed',
-                            'Resolution notes and audit trail',
-                            'Content moderation tools',
-                          ]}
-                        />
-                      }
-                    />
+                    <Route path="reports" element={<AdminReportsPage />} />
                     <Route
                       path="*"
                       element={

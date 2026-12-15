@@ -47,6 +47,7 @@ export type AdminReport = ReportRow & {
   reporterName: string
   guideName: string | null
   guideUserId: string | null
+  guideIsHidden: boolean
 }
 
 export async function submitGuideReport(
@@ -125,6 +126,7 @@ export async function fetchAdminReports() {
       reporterName: reporterNames.get(report.reporter_id) ?? 'Unknown traveller',
       guideName: guide?.display_name ?? null,
       guideUserId: guide?.user_id ?? null,
+      guideIsHidden: guide?.is_hidden ?? false,
     }
   })
   return { data, error: null }
