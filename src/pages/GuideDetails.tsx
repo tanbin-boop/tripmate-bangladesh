@@ -227,7 +227,11 @@ export function GuideDetails() {
         </Link>
 
         <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-          <div className="relative aspect-[16/6] min-h-40 bg-forest">
+          <div
+            className={`relative overflow-hidden bg-forest ${
+              guide.cover_photo_url ? 'aspect-[21/9] max-h-80' : 'h-32 sm:h-40'
+            }`}
+          >
             {guide.cover_photo_url ? (
               <img src={guide.cover_photo_url} alt="" className="h-full w-full object-cover" />
             ) : (
@@ -240,20 +244,30 @@ export function GuideDetails() {
                   aria-hidden="true"
                   className="absolute -right-10 -bottom-24 h-52 w-52 rounded-full bg-lime/10 blur-3xl"
                 />
+                <span
+                  aria-hidden="true"
+                  className="font-serif absolute -bottom-10 left-5 text-[9rem] leading-none text-white/10 italic select-none"
+                >
+                  {guide.display_name.slice(0, 1).toUpperCase()}
+                </span>
               </>
             )}
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-forest-deep/40 to-transparent"
+            />
           </div>
 
           <div className="px-5 pb-6 sm:px-7 sm:pb-7">
-            <div className="relative z-10 -mt-12 sm:-mt-16">
+            <div className="relative z-10 -mt-14 sm:-mt-20">
                 {guide.profile_photo_url ? (
                   <img
                     src={guide.profile_photo_url}
                     alt={`Portrait of ${guide.display_name}`}
-                    className="h-24 w-24 shrink-0 rounded-xl border-4 border-white object-cover shadow-card sm:h-32 sm:w-32"
+                    className="h-28 w-28 shrink-0 rounded-2xl border-4 border-white object-cover shadow-card sm:h-36 sm:w-36"
                   />
                 ) : (
-                  <span className="grid h-24 w-24 shrink-0 place-items-center rounded-xl border-4 border-white bg-lime-soft text-[32px] font-extrabold text-forest shadow-card sm:h-32 sm:w-32">
+                  <span className="grid h-28 w-28 shrink-0 place-items-center rounded-2xl border-4 border-white bg-lime-soft text-[40px] font-extrabold text-forest shadow-card sm:h-36 sm:w-36">
                     {guide.display_name.slice(0, 1).toUpperCase()}
                   </span>
                 )}
@@ -566,7 +580,7 @@ export function GuideDetails() {
                       className="rounded-2xl border border-line/80 bg-cream/35 p-4"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
+    <div className="flex min-w-0 flex-col items-start gap-1.5 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-2.5">
                           <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-[11px] font-extrabold text-pine ring-1 ring-line">
                             {(review.reviewer_name ?? 'Traveller').slice(0, 1).toUpperCase()}
                           </span>
@@ -732,13 +746,13 @@ function Stat({
   label: string
 }) {
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="flex min-w-0 flex-col items-start gap-1.5 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-2.5">
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-cream text-pine">
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
-      <div>
+      <div className="min-w-0">
         <p className="text-[13px] leading-none font-extrabold tracking-[-0.03em]">{value}</p>
-        <p className="mt-1 text-2xs font-bold tracking-[0.1em] text-muted uppercase">{label}</p>
+        <p className="mt-1 text-2xs font-bold tracking-[0.06em] text-muted uppercase min-[480px]:tracking-[0.1em]">{label}</p>
       </div>
     </div>
   )
