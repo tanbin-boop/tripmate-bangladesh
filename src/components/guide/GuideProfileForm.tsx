@@ -5,6 +5,7 @@ import { BD_DISTRICT_GROUPS, BD_DISTRICTS } from '../../data/bdDistricts'
 import { useDestinations } from '../../hooks/useDestinations'
 import { formatList, parseList, saveGuideProfile, uploadGuidePhoto } from '../../lib/guides'
 import type { GuideProfile } from '../../lib/guides'
+import { supabase } from '../../lib/supabase'
 import { useToast } from '../ui/toast'
 
 type GuideProfileFormProps = {
@@ -58,6 +59,19 @@ export function GuideProfileForm({
     if (error) setError('')
   }
 
+  async function persistPhoto(kind: 'profile' | 'cover', url: string | null) {
+    // Photos save immediately so a refresh never loses them. New guides without a
+    // profile row yet are covered by the normal Save submit below.
+    if (!profile?.id) return null
+
+    const column = kind === 'profile' ? 'profile_photo_url' : 'cover_photo_url'
+    const { error: saveError } = await supabase
+      .from('guide_profiles')
+      .update({ [column]: url })
+      .eq('id', profile.id)
+    return saveError ? 'Photo changed, but not saved yet — press Save profile.' : null
+  }
+
   async function handlePhoto(file: File | undefined, kind: 'profile' | 'cover') {
     if (!file) return
 
@@ -80,8 +94,19 @@ export function GuideProfileForm({
     if (kind === 'profile') setProfilePhotoUrl(result.url)
     else setCoverPhotoUrl(result.url)
 
-    notify(kind === 'profile' ? 'Profile photo uploaded.' : 'Cover photo uploaded.')
+    const saveWarning = await persistPhoto(kind, result.url)
+    if (saveWarning) setError(saveWarning)
+
+    notify(kind === 'profile' ? 'Profile photo saved.' : 'Cover photo saved.')
     setUploading(null)
+  }
+
+  async function handleRemovePhoto(kind: 'profile' | 'cover') {
+    if (kind === 'profile') setProfilePhotoUrl('')
+    else setCoverPhotoUrl('')
+
+    const saveWarning = await persistPhoto(kind, null)
+    if (saveWarning) setError(saveWarning)
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -337,6 +362,7 @@ export function GuideProfileForm({
         <h2 className="text-[16px] font-extrabold tracking-[-0.03em]">Photos</h2>
         <p className="mt-1 text-[12px] text-muted">
           Use a clear face photo and a landscape cover photo. JPG, PNG, or WebP up to 5 MB.
+          Photos save automatically when uploaded — other changes still need Save profile.
         </p>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -346,7 +372,7 @@ export function GuideProfileForm({
             url={profilePhotoUrl}
             uploading={uploading === 'profile'}
             onChange={(file) => handlePhoto(file, 'profile')}
-            onRemove={() => setProfilePhotoUrl('')}
+            onRemove={() => void handleRemovePhoto('profile')}
             aspect="portrait"
           />
           <PhotoField
@@ -355,7 +381,7 @@ export function GuideProfileForm({
             url={coverPhotoUrl}
             uploading={uploading === 'cover'}
             onChange={(file) => handlePhoto(file, 'cover')}
-            onRemove={() => setCoverPhotoUrl('')}
+            onRemove={() => void handleRemovePhoto('cover')}
             aspect="wide"
           />
         </div>
