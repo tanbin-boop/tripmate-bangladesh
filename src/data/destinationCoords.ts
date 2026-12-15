@@ -6,7 +6,7 @@ export type MapPin = { lat: number; lng: number; label: string }
 export const DESTINATION_COORDS: Record<string, { lat: number; lng: number }> = {
   bandarban: { lat: 22.1953, lng: 92.2184 },
   'coxs-bazar': { lat: 21.4415, lng: 92.0058 },
-  kuakata: { lat: 21.4819, lng: 90.1221 },
+  kuakata: { lat: 21.498, lng: 90.12 },
   'old-dhaka': { lat: 23.7169, lng: 90.4142 },
   'saint-martin': { lat: 20.5977, lng: 92.3102 },
   'sajek-valley': { lat: 23.3833, lng: 92.303 },
