@@ -229,7 +229,7 @@ export function GuideDetails() {
         <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-white shadow-card">
           <div
             className={`relative overflow-hidden bg-forest ${
-              guide.cover_photo_url ? 'aspect-[21/9] max-h-80' : 'h-32 sm:h-40'
+              guide.cover_photo_url ? 'aspect-[16/9] max-h-96' : 'h-32 sm:h-40'
             }`}
           >
             {guide.cover_photo_url ? (
