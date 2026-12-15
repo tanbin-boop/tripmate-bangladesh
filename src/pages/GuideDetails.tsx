@@ -245,8 +245,7 @@ export function GuideDetails() {
           </div>
 
           <div className="px-5 pb-6 sm:px-7 sm:pb-7">
-            <div className="relative z-10 -mt-12 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex items-end gap-4">
+            <div className="relative z-10 -mt-12 sm:-mt-16">
                 {guide.profile_photo_url ? (
                   <img
                     src={guide.profile_photo_url}
@@ -258,7 +257,10 @@ export function GuideDetails() {
                     {guide.display_name.slice(0, 1).toUpperCase()}
                   </span>
                 )}
-                <div className="min-w-0 pb-1">
+            </div>
+
+            <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-soft px-2.5 py-1 text-2xs font-bold tracking-[0.1em] text-forest uppercase">
                     <BadgeCheck className="h-3 w-3" aria-hidden="true" />
                     Approved guide
@@ -270,7 +272,6 @@ export function GuideDetails() {
                     <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                     {guide.base_location || 'Bangladesh'}
                   </p>
-                </div>
               </div>
 
               <div className="flex shrink-0 flex-col gap-2 sm:items-end">
