@@ -8,6 +8,10 @@ Frontend host target: **Cloudflare Workers (Static Assets) Free**
 This document is the single source of truth for what is built, what is scaffolded,
 what is missing, and what comes next.
 
+**Working agreement (owner request, 2026-12-15):** before starting any phase, explain
+in plain, novice-friendly words what the phase includes, what it adds to the website,
+and what visible changes the owner can expect. Only proceed after the owner says go.
+
 ---
 
 ## 1. Stack
