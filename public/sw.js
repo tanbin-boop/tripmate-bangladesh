@@ -1,6 +1,6 @@
 // TripMate service worker — offline homepage shell.
 // shortcut: manual cache version in CACHE name; bump the suffix on releases.
-const CACHE = 'tripmate-v1'
+const CACHE = 'tripmate-v2'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

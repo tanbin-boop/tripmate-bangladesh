@@ -65,11 +65,16 @@ export function GuideProfileForm({
     if (!profile?.id) return null
 
     const column = kind === 'profile' ? 'profile_photo_url' : 'cover_photo_url'
-    const { error: saveError } = await supabase
+    const { data, error: saveError } = await supabase
       .from('guide_profiles')
       .update({ [column]: url })
       .eq('id', profile.id)
-    return saveError ? 'Photo changed, but not saved yet — press Save profile.' : null
+      .select('id')
+
+    if (saveError || !data || data.length === 0) {
+      return 'Photo changed, but not saved yet — press Save profile.'
+    }
+    return null
   }
 
   async function handlePhoto(file: File | undefined, kind: 'profile' | 'cover') {
@@ -95,9 +100,12 @@ export function GuideProfileForm({
     else setCoverPhotoUrl(result.url)
 
     const saveWarning = await persistPhoto(kind, result.url)
-    if (saveWarning) setError(saveWarning)
-
-    notify(kind === 'profile' ? 'Profile photo saved.' : 'Cover photo saved.')
+    if (saveWarning) {
+      setError(saveWarning)
+      notify(saveWarning)
+    } else {
+      notify(kind === 'profile' ? 'Profile photo saved.' : 'Cover photo saved.')
+    }
     setUploading(null)
   }
 
