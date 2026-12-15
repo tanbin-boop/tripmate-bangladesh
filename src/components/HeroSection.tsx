@@ -8,6 +8,7 @@ import type { Variants } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Compass, MapPin, Sparkles } from 'lucide-react'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { useLanguage } from '../context/language'
 import { AnimatedCounter } from './ui/AnimatedCounter'
 import { Magnetic } from './ui/Magnetic'
 import { Photo } from './ui/Photo'
@@ -30,19 +31,21 @@ const rise: Variants = {
   },
 }
 
-const stats = [
-  { value: 9, suffix: '', label: 'signature destinations' },
-  { value: 6, suffix: '', label: 'cost categories priced' },
-  { value: 12, suffix: '', label: 'travellers per plan' },
-]
-
-const costRows = [
-  { label: 'Transport', amount: 3300, width: 34, tone: 'bg-lime' },
-  { label: 'Stay & food', amount: 5300, width: 56, tone: 'bg-cream' },
-  { label: 'Getting around', amount: 900, width: 12, tone: 'bg-lime/60' },
-]
-
 export function HeroSection({ onSelectDestination }: HeroSectionProps) {
+  const { t } = useLanguage()
+
+  const stats = [
+    { value: 9, suffix: '', label: t('hero.statDestinations') },
+    { value: 6, suffix: '', label: t('hero.statCosts') },
+    { value: 12, suffix: '', label: t('hero.statTravellers') },
+  ]
+
+  const costRows = [
+    { label: t('hero.costTransport'), amount: 3300, width: 34, tone: 'bg-lime' },
+    { label: t('hero.costStayFood'), amount: 5300, width: 56, tone: 'bg-cream' },
+    { label: t('hero.costGettingAround'), amount: 900, width: 12, tone: 'bg-lime/60' },
+  ]
+
   const reduceMotion = useReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({

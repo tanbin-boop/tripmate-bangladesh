@@ -17,7 +17,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/auth'
 import type { Profile } from '../context/auth'
+import { useLanguage } from '../context/language'
 import { hasPortalAccess } from '../lib/roles'
+import { LanguageToggle } from './LanguageToggle'
 import { Logo } from './ui/Logo'
 import { useToast } from './ui/toast'
 
@@ -26,16 +28,6 @@ type AuthMode = 'login' | 'signup'
 type NavbarProps = {
   onOpenAuth: (mode: AuthMode) => void
 }
-
-const links = [
-  { label: 'Home', to: '/', id: 'home' },
-  { label: 'Explore', to: '/explore', id: 'explore' },
-  { label: 'Guides', to: '/guides', id: 'guides' },
-  { label: 'Destinations', to: '/destinations', id: 'destinations' },
-  { label: 'Plan a trip', to: '/plan-trip', id: 'plan-trip' },
-  { label: 'How It Works', to: '/#how-it-works', id: 'how-it-works' },
-  { label: 'About Us', to: '/#about', id: 'about' },
-]
 
 const sectionIds = ['home', 'experiences', 'destinations', 'how-it-works', 'about']
 
@@ -49,6 +41,17 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
   const menuRef = useRef<HTMLDivElement>(null)
   const { user, profile, roles, signOut, loading } = useAuth()
   const { notify } = useToast()
+  const { t } = useLanguage()
+
+  const links = [
+    { label: t('nav.home'), to: '/', id: 'home' },
+    { label: t('nav.explore'), to: '/explore', id: 'explore' },
+    { label: t('nav.guides'), to: '/guides', id: 'guides' },
+    { label: t('nav.destinations'), to: '/destinations', id: 'destinations' },
+    { label: t('nav.planTrip'), to: '/plan-trip', id: 'plan-trip' },
+    { label: t('nav.howItWorks'), to: '/#how-it-works', id: 'how-it-works' },
+    { label: t('nav.aboutUs'), to: '/#about', id: 'about' },
+  ]
 
   const isHome = location.pathname === '/'
   const solid = scrolled || open || !isHome
@@ -199,6 +202,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
         </div>
 
         <div className="hidden items-center gap-3 lg:flex">
+          <LanguageToggle />
           {loading ? (
             <div
               className={`h-9 w-28 animate-pulse rounded-full ${solid ? 'bg-line/70' : 'bg-white/20'}`}
@@ -323,7 +327,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                   solid ? 'text-muted hover:text-ink' : 'text-cream/75 hover:text-cream'
                 }`}
               >
-                Login
+                {t('nav.login')}
               </button>
               <button
                 type="button"
@@ -412,6 +416,10 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                       </Link>
                     </motion.div>
                   ))}
+                </div>
+
+                <div className="mt-4 flex justify-center lg:hidden">
+                  <LanguageToggle />
                 </div>
 
                 {loading ? (

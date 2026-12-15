@@ -1,7 +1,7 @@
 # TripMate Bangladesh — Development Status
 
 Last updated: 2026-12-15
-Current phase: **Phase 14.3 — PWA offline cache shipped; Umami analytics built but ON HOLD (disabled)**
+Current phase: **Phase 14.2 — Bengali language toggle (main surfaces code complete; verify in production)**
 Backend: **Supabase Free** (Postgres + Auth + Row Level Security)
 Frontend host target: **Cloudflare Workers (Static Assets) Free**
 
@@ -28,7 +28,7 @@ and what visible changes the owner can expect. Only proceed after the owner says
 | Auth client | `@supabase/supabase-js` | Publishable key only |
 | Hosting | Cloudflare Workers (Static Assets) | `wrangler.jsonc` SPA fallback |
 | Lint | oxlint | `npm run lint` |
-| Tests | Vitest | `npm test`; 56 unit tests |
+| Tests | Vitest | `npm test`; 61 unit tests |
 
 ---
 
@@ -51,7 +51,7 @@ and what visible changes the owner can expect. Only proceed after the owner says
 | 13/E | Booking requests: accept/decline, date blocking, notifications | **Code complete; verify** |
 | 14/F | Traveller guide selection, budget integration, post-trip reviews | **Code complete; verify** |
 | 14.1 | **Avatar uploads** (Supabase Storage), **password reset** (built-in mailer) | Code complete; verify |
-| 14.2 | **Bengali (bn-BD) i18n** — static copy, numbers in BDT | Not started |
+| 14.2 | **Bengali (bn-BD) i18n** — toggle + main surfaces, numbers in BDT | Infrastructure code complete; verify |
 | 14.3 | **PWA** (hand-written SW + manifest); **Analytics** (Umami, env-gated) | PWA code complete; verify. Analytics built, **on hold** |
 | 15/G | Full admin dashboard: users, guides, trips, bookings CRUD + search | Not started |
 | 16/H | Content management, reports, moderation, audit UI | Not started |
@@ -67,7 +67,7 @@ the marketplace never dead-ends.
 **Updated priority (post Phase 14/F):**
 1. Verify Phase 14/F in production (run SQL, two-account test)
 2. Phase 14.1 — Avatar uploads + password reset (**code complete; verify**)
-3. Phase 14.2 — Bengali i18n (local-market differentiator)
+3. Phase 14.2 — Bengali i18n (**main surfaces code complete; verify**; page sweep remains)
 4. Phase 14.3 — PWA (**code complete; verify**); analytics **on hold** until launch/promotion (see §11)
 5. Phase 15/G — Admin dashboard (users, guides, trips, bookings)
 6. Phase 16/H — Content management (destinations, guides, packages)
@@ -88,6 +88,8 @@ the marketplace never dead-ends.
   JPG/PNG/WebP ≤ 5 MB, URL paste kept as a fallback); change password; sign out.
 - **Password reset** — `/forgot-password` emails a link (Supabase built-in mailer) and
   `/reset-password` sets a new password; a "Forgot password?" link sits on the login form.
+- **Language toggle** — EN/বাংলা switch in the navbar (persisted); navigation, footer,
+  homepage hero, and auth form translate, with English fallback for untranslated strings.
 - **PWA** — hand-written service worker (offline homepage fallback) and manifest.
 - **Analytics (built, OFF)** — Umami loads only when `VITE_UMAMI_WEBSITE_ID` is set;
   intentionally left unset for now (owner decision 2026-12-15). Enable at launch — see §11.
@@ -190,7 +192,7 @@ the marketplace never dead-ends.
   grouped by division, instead of typing a free-text location.
 - **Public discovery links** — “Guides” is in the main navigation, footer, and sitemap;
   `/guides` stays indexable while the private `/guide/` portal is blocked in robots.
-- **Quality gates** — `npm run lint`, `npm test` (56 tests), and `npm run build` all pass.
+- **Quality gates** — `npm run lint`, `npm test` (61 tests), and `npm run build` all pass.
 
 ### One-time setup still required
 
@@ -273,7 +275,9 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
 - AI assistant and itinerary editor (Phase 19).
 - **Custom SMTP** for production email volume — password-reset emails currently use
   Supabase's built-in mailer.
-- **Bengali (bn-BD) translation** — planned in Phase 14.2 with react-i18next.
+- **Bengali (bn-BD) full sweep** — toggle + nav/footer/hero/auth shipped in Phase 14.2;
+  remaining pages' strings still English until swept key-by-key. Copy needs native-speaker
+  proofreading before launch.
 - **Push notifications / install prompt UI** — PWA shell only; no push in Phase 14.3.
 
 ---
@@ -410,8 +414,12 @@ Never put the `service_role` / secret key in the frontend.
   `<siteUrl>/reset-password` to Supabase Redirect URLs, then configure custom SMTP
   (SendGrid/Resend) for reliable delivery.
 
-**Phase 14.2 — Bengali (bn-BD) i18n**
-- Add react-i18next, translate static copy, keep numbers in BDT
+**Phase 14.2 — Bengali (bn-BD) i18n** (code complete; verify in production)
+- Zero-dependency dictionaries (`src/lib/locales/`) + `LanguageProvider`; EN/বাংলা toggle
+  in the navbar (desktop + mobile), persisted in localStorage (`tripmate-lang`).
+- Translated surfaces: navigation, footer headings/links, homepage hero stats/costs, auth
+  form. Numbers stay Western digits with ৳. Follow-up: sweep remaining pages string-by-string;
+  native-speaker proofread of Bengali copy before launch.
 
 **Phase 14.3 — PWA shipped; analytics ON HOLD** (owner decision 2026-12-15)
 - Hand-written service worker (`public/sw.js`, cache `tripmate-v1`) + manifest:
