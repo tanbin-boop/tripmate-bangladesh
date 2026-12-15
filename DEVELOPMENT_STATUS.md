@@ -1,7 +1,7 @@
 # TripMate Bangladesh — Development Status
 
 Last updated: 2026-12-15
-Current phase: **Phase 14.1 — Avatar uploads and password reset (code complete; verify in production)**
+Current phase: **Phase 14.3 — PWA offline cache and env-gated Umami analytics (code complete; verify in production)**
 Backend: **Supabase Free** (Postgres + Auth + Row Level Security)
 Frontend host target: **Cloudflare Workers (Static Assets) Free**
 
@@ -24,7 +24,7 @@ what is missing, and what comes next.
 | Auth client | `@supabase/supabase-js` | Publishable key only |
 | Hosting | Cloudflare Workers (Static Assets) | `wrangler.jsonc` SPA fallback |
 | Lint | oxlint | `npm run lint` |
-| Tests | Vitest | `npm test`; 52 unit tests |
+| Tests | Vitest | `npm test`; 56 unit tests |
 
 ---
 
@@ -48,7 +48,7 @@ what is missing, and what comes next.
 | 14/F | Traveller guide selection, budget integration, post-trip reviews | **Code complete; verify** |
 | 14.1 | **Avatar uploads** (Supabase Storage), **password reset** (built-in mailer) | Code complete; verify |
 | 14.2 | **Bengali (bn-BD) i18n** — static copy, numbers in BDT | Not started |
-| 14.3 | **Analytics** (Plausible/Umami), **PWA** (vite-plugin-pwa) | Not started |
+| 14.3 | **Analytics** (Umami, env-gated), **PWA** (hand-written SW + manifest) | Code complete; verify |
 | 15/G | Full admin dashboard: users, guides, trips, bookings CRUD + search | Not started |
 | 16/H | Content management, reports, moderation, audit UI | Not started |
 | 17 | Content & discovery: more destinations, durations, **map (Leaflet/OSM)**, compare | Deferred |
@@ -64,7 +64,7 @@ the marketplace never dead-ends.
 1. Verify Phase 14/F in production (run SQL, two-account test)
 2. Phase 14.1 — Avatar uploads + password reset (**code complete; verify**)
 3. Phase 14.2 — Bengali i18n (local-market differentiator)
-4. Phase 14.3 — Analytics + PWA (low effort, improves retention/SEO)
+4. Phase 14.3 — Analytics + PWA (**code complete; verify**)
 5. Phase 15/G — Admin dashboard (users, guides, trips, bookings)
 6. Phase 16/H — Content management (destinations, guides, packages)
 7. Phase 17 — Map (Leaflet/OSM) + search upgrade (Meilisearch)
@@ -84,6 +84,8 @@ the marketplace never dead-ends.
   JPG/PNG/WebP ≤ 5 MB, URL paste kept as a fallback); change password; sign out.
 - **Password reset** — `/forgot-password` emails a link (Supabase built-in mailer) and
   `/reset-password` sets a new password; a "Forgot password?" link sits on the login form.
+- **PWA + analytics** — hand-written service worker (offline homepage fallback) and
+  manifest; Umami analytics loads only when `VITE_UMAMI_WEBSITE_ID` is set.
 - **Navbar** — signed-in user menu (desktop) and account block (mobile), including My bookings.
 - **Dashboard** — greeting, live trip/booking/saved-destination counts, quick actions.
 - **Explore** — search, travel-style cards, featured destinations, and planner hand-off.
@@ -183,7 +185,7 @@ the marketplace never dead-ends.
   grouped by division, instead of typing a free-text location.
 - **Public discovery links** — “Guides” is in the main navigation, footer, and sitemap;
   `/guides` stays indexable while the private `/guide/` portal is blocked in robots.
-- **Quality gates** — `npm run lint`, `npm test` (52 tests), and `npm run build` all pass.
+- **Quality gates** — `npm run lint`, `npm test` (56 tests), and `npm run build` all pass.
 
 ### One-time setup still required
 
@@ -267,7 +269,7 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
 - **Custom SMTP** for production email volume — password-reset emails currently use
   Supabase's built-in mailer.
 - **Bengali (bn-BD) translation** — planned in Phase 14.2 with react-i18next.
-- **Analytics & PWA** — Plausible/Umami + vite-plugin-pwa planned in Phase 14.3.
+- **Push notifications / install prompt UI** — PWA shell only; no push in Phase 14.3.
 
 ---
 
@@ -406,9 +408,12 @@ Never put the `service_role` / secret key in the frontend.
 **Phase 14.2 — Bengali (bn-BD) i18n**
 - Add react-i18next, translate static copy, keep numbers in BDT
 
-**Phase 14.3 — Analytics + PWA**
-- Add Plausible/Umami script in `index.html`
-- Add `vite-plugin-pwa` with offline homepage cache
+**Phase 14.3 — Analytics + PWA** (code complete; verify in production)
+- Hand-written service worker (`public/sw.js`, cache `tripmate-v1`) + manifest:
+  network-first navigations with offline homepage fallback, cache-first hashed assets.
+- Env-gated Umami analytics (`VITE_UMAMI_WEBSITE_ID`): create a free account at
+  cloud.umami.is, add the site, then set `VITE_UMAMI_WEBSITE_ID` in Cloudflare
+  (Settings → Build → Build variables and secrets) and redeploy. Unset = disabled.
 
 **Phase 15/G — Full admin dashboard**
 - Build users, guides, trips, bookings CRUD + search (replace placeholder routes)
