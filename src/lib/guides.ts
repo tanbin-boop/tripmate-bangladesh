@@ -193,8 +193,15 @@ export async function uploadGuidePhoto(
   file: File,
   kind: 'profile' | 'cover',
 ) {
-  if (!file.type.startsWith('image/')) {
-    return { url: null, error: 'Choose a JPG, PNG, or WebP image.' }
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+  if (!allowedTypes.includes(file.type)) {
+    return {
+      url: null,
+      error:
+        file.type === 'image/heic' || file.type === 'image/heif'
+          ? 'HEIC photos aren’t supported yet — please convert to JPG first.'
+          : 'Choose a JPG, PNG, or WebP image.',
+    }
   }
   if (file.size > 5 * 1024 * 1024) {
     return { url: null, error: 'Images must be 5 MB or smaller.' }
@@ -207,7 +214,13 @@ export async function uploadGuidePhoto(
     .upload(path, file, { cacheControl: '3600', upsert: false })
 
   if (error) {
-    return { url: null, error: 'Could not upload this image. Try again.' }
+    const unsupported = /mime|content-type|invalid/i.test(error.message ?? '')
+    return {
+      url: null,
+      error: unsupported
+        ? 'This image type isn’t supported. Use JPG, PNG, or WebP.'
+        : 'Could not upload this image. Try again.',
+    }
   }
 
   const { data } = supabase.storage.from('guide-photos').getPublicUrl(path)

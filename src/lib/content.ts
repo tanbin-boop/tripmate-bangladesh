@@ -130,7 +130,13 @@ export async function uploadDestinationImage(userId: string, file: File) {
     .upload(path, file, { cacheControl: '3600', upsert: false })
 
   if (error) {
-    return { url: null, error: 'Could not upload this image. Try again.' }
+    const unsupported = /mime|content-type|invalid/i.test(error.message ?? '')
+    return {
+      url: null,
+      error: unsupported
+        ? 'This image type isn’t supported. Use JPG, PNG, or WebP.'
+        : 'Could not upload this image. Try again.',
+    }
   }
 
   const { data } = supabase.storage.from('guide-photos').getPublicUrl(path)
