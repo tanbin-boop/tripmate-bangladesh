@@ -39,6 +39,8 @@ export type AuthContextValue = {
   signOut: () => Promise<void>
   updateProfile: (input: ProfileInput) => Promise<AuthResult>
   changePassword: (password: string) => Promise<AuthResult>
+  requestPasswordReset: (email: string) => Promise<AuthResult>
+  completePasswordReset: (password: string) => Promise<AuthResult>
   refreshProfile: () => Promise<void>
 }
 
