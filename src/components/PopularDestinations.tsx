@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, ChevronUp } from 'lucide-react'
 import { useState } from 'react'
-import { destinations } from '../data/destinations'
+import { useDestinations } from '../hooks/useDestinations'
 import { useLanguage } from '../context/language'
 import { DestinationCard } from './DestinationCard'
 import { Reveal } from './ui/Reveal'
@@ -14,6 +14,7 @@ type PopularDestinationsProps = {
 
 export function PopularDestinations({ onSelect }: PopularDestinationsProps) {
   const { t } = useLanguage()
+  const { data: destinations, loading } = useDestinations()
   const [expanded, setExpanded] = useState(false)
   const reduceMotion = useReducedMotion()
   const featuredDestinations = destinations.filter((destination) => destination.featured)
@@ -56,7 +57,15 @@ export function PopularDestinations({ onSelect }: PopularDestinationsProps) {
         </Reveal>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((destination, index) => (
+          {loading && destinations.length === 0
+            ? [0, 1, 2].map((item) => (
+                <div
+                  key={item}
+                  className="h-72 animate-pulse rounded-2xl bg-cream"
+                  aria-hidden="true"
+                />
+              ))
+            : featured.map((destination, index) => (
             <Reveal key={destination.id} delay={(index % 3) * 0.06} className="h-full">
               <TiltCard className="h-full rounded-2xl">
                 <DestinationCard destination={destination} onSelect={onSelect} />

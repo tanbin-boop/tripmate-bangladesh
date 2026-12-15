@@ -46,8 +46,11 @@ const destinationImageUpdates: Record<string, { image: string; imageAlt: string 
   },
 }
 
-function mapRow(row: DestinationRow): DestinationRecord {
+export function mapRow(row: DestinationRow): DestinationRecord {
   const imageUpdate = destinationImageUpdates[row.slug]
+  // Database image wins (admin uploads); built-in refreshes are only a fallback
+  // for rows that have no image_url of their own.
+  const hasDatabaseImage = Boolean(row.image_url?.trim())
 
   return {
     id: row.slug,
@@ -55,8 +58,10 @@ function mapRow(row: DestinationRow): DestinationRecord {
     name: row.name,
     category: row.category,
     description: row.description ?? '',
-    image: imageUpdate?.image ?? row.image_url ?? '',
-    imageAlt: imageUpdate?.imageAlt ?? row.image_alt ?? row.name,
+    image: hasDatabaseImage ? (row.image_url as string) : (imageUpdate?.image ?? ''),
+    imageAlt: hasDatabaseImage
+      ? (row.image_alt ?? row.name)
+      : (imageUpdate?.imageAlt ?? row.image_alt ?? row.name),
     location: row.location ?? '',
     bestTime: row.best_time ?? '',
     startingFrom: row.starting_from ?? 0,
