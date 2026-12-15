@@ -2,11 +2,13 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { MessageCircleQuestion, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { faqs } from '../data/faqs'
+import { useLanguage } from '../context/language'
 import { Reveal } from './ui/Reveal'
 import { SectionHeading } from './ui/SectionHeading'
 import { useToast } from './ui/toast'
 
 export function FAQ() {
+  const { t } = useLanguage()
   const [openIndex, setOpenIndex] = useState<number | null>(0)
   const reduceMotion = useReducedMotion()
   const { notify } = useToast()
@@ -17,8 +19,8 @@ export function FAQ() {
         <Reveal blur className="h-full">
           <div className="lg:sticky lg:top-28">
             <SectionHeading
-              eyebrow="Questions"
-              title="Where the product actually stands."
+              eyebrow={t('home.faqEyebrow')}
+              title={t('home.faqTitle')}
               description="No live bookings yet, no hidden fine print. Here is exactly where the product stands today."
             />
 

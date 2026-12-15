@@ -254,28 +254,28 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                       icon={LayoutDashboard}
                       onClick={() => setMenuOpen(false)}
                     >
-                      Dashboard
+                      {t('nav.dashboard')}
                     </NavMenuItem>
                     <NavMenuItem
                       to="/saved-trips"
                       icon={Bookmark}
                       onClick={() => setMenuOpen(false)}
                     >
-                      Saved trips
+                      {t('nav.savedTrips')}
                     </NavMenuItem>
                     <NavMenuItem
                       to="/bookings"
                       icon={CalendarDays}
                       onClick={() => setMenuOpen(false)}
                     >
-                      My bookings
+                      {t('nav.myBookings')}
                     </NavMenuItem>
                     <NavMenuItem
                       to="/profile"
                       icon={UserRound}
                       onClick={() => setMenuOpen(false)}
                     >
-                      Profile
+                      {t('nav.profile')}
                     </NavMenuItem>
                     {!hasPortalAccess(roles, 'guide') ? (
                       <NavMenuItem
@@ -283,7 +283,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                         icon={BadgeCheck}
                         onClick={() => setMenuOpen(false)}
                       >
-                        Become a guide
+                        {t('footer.becomeGuide')}
                       </NavMenuItem>
                     ) : null}
                     {hasPortalAccess(roles, 'guide') ? (
@@ -292,7 +292,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                         icon={BadgeCheck}
                         onClick={() => setMenuOpen(false)}
                       >
-                        Guide portal
+                        {t('nav.guidePortal')}
                       </NavMenuItem>
                     ) : null}
                     {hasPortalAccess(roles, 'admin') ? (
@@ -301,7 +301,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                         icon={ShieldCheck}
                         onClick={() => setMenuOpen(false)}
                       >
-                        Admin portal
+                        {t('nav.adminPortal')}
                       </NavMenuItem>
                     ) : null}
                     <div className="my-1 h-px bg-line" />
@@ -312,7 +312,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                       className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[12.5px] font-semibold text-clay transition hover:bg-clay/8"
                     >
                       <LogOut className="h-4 w-4" aria-hidden="true" />
-                      Log out
+                      {t('nav.logout')}
                     </button>
                   </motion.div>
                 ) : null}
@@ -334,7 +334,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                 onClick={() => onOpenAuth('signup')}
                 className="btn btn-lime btn-sm group"
               >
-                Sign Up
+                {t('nav.signUp')}
                 <ArrowUpRight
                   className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   aria-hidden="true"
@@ -450,7 +450,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                         onClick={() => setOpen(false)}
                         className="btn btn-light btn-sm justify-between"
                       >
-                        Saved trips
+                        {t('nav.savedTrips')}
                         <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                       <Link
@@ -458,7 +458,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                         onClick={() => setOpen(false)}
                         className="btn btn-light btn-sm justify-between"
                       >
-                        My bookings
+                        {t('nav.myBookings')}
                         <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                       <Link
@@ -475,7 +475,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                           onClick={() => setOpen(false)}
                           className="btn btn-light btn-sm justify-between"
                         >
-                          Become a guide
+                          {t('footer.becomeGuide')}
                           <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       ) : null}
@@ -485,7 +485,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                           onClick={() => setOpen(false)}
                           className="btn btn-light btn-sm justify-between"
                         >
-                          Guide portal
+                          {t('nav.guidePortal')}
                           <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       ) : null}
@@ -495,7 +495,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                           onClick={() => setOpen(false)}
                           className="btn btn-light btn-sm justify-between"
                         >
-                          Admin portal
+                          {t('nav.adminPortal')}
                           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       ) : null}
@@ -504,7 +504,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                         onClick={handleSignOut}
                         className="btn btn-light btn-sm justify-between text-clay"
                       >
-                        Log out
+                        {t('nav.logout')}
                         <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>
@@ -516,14 +516,14 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                       onClick={() => handleAuth('login')}
                       className="btn btn-light w-full"
                     >
-                      Login
+                      {t('nav.login')}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleAuth('signup')}
                       className="btn btn-lime w-full"
                     >
-                      Sign Up
+                      {t('nav.signUp')}
                     </button>
                   </div>
                 )}

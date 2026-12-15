@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useLanguage } from '../context/language'
 import { Reveal } from './ui/Reveal'
 import { SectionHeading } from './ui/SectionHeading'
 import { Photo } from './ui/Photo'
@@ -19,14 +20,15 @@ const budgetFeatures = [
 ]
 
 export function PlanningOptions() {
+  const { t } = useLanguage()
   return (
     <section className="section-y bg-cream">
       <div className="container-x">
         <Reveal blur>
           <SectionHeading
-            eyebrow="Two ways to plan"
-            title="Choose your starting point."
-            description="Start with a place, or start with a number. Either way, you leave with a plan and a rough cost."
+            eyebrow={t('home.optionsEyebrow')}
+            title={t('home.optionsTitle')}
+            description={t('home.optionsDescription')}
           />
         </Reveal>
 

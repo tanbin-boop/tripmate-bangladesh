@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, ChevronUp } from 'lucide-react'
 import { useState } from 'react'
 import { destinations } from '../data/destinations'
+import { useLanguage } from '../context/language'
 import { DestinationCard } from './DestinationCard'
 import { Reveal } from './ui/Reveal'
 import { SectionHeading } from './ui/SectionHeading'
@@ -12,6 +13,7 @@ type PopularDestinationsProps = {
 }
 
 export function PopularDestinations({ onSelect }: PopularDestinationsProps) {
+  const { t } = useLanguage()
   const [expanded, setExpanded] = useState(false)
   const reduceMotion = useReducedMotion()
   const featuredDestinations = destinations.filter((destination) => destination.featured)
@@ -25,8 +27,8 @@ export function PopularDestinations({ onSelect }: PopularDestinationsProps) {
         <Reveal blur>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHeading
-              eyebrow="Signature destinations"
-              title="Where will you go next?"
+              eyebrow={t('home.popularEyebrow')}
+              title={t('home.popularTitle')}
               description="A handful of places worth planning around, from the coast to the hills."
             />
             <button

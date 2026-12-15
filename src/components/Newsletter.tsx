@@ -2,12 +2,14 @@ import { ArrowRight, CheckCircle2, Mail } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useLanguage } from '../context/language'
 import { Photo } from './ui/Photo'
 import { Reveal } from './ui/Reveal'
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export function Newsletter() {
+  const { t } = useLanguage()
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [submitted, setSubmitted] = useState(false)
@@ -59,31 +61,30 @@ export function Newsletter() {
               <div>
                 <div className="flex items-center gap-3">
                   <span aria-hidden="true" className="h-px w-6 bg-lime/50" />
-                  <span className="eyebrow text-lime">The trip notes</span>
+                  <span className="eyebrow text-lime">{t('newsletter.eyebrow')}</span>
                 </div>
                 <h2
                   id="newsletter-title"
                   className="mt-4 max-w-xl text-[clamp(2rem,4vw,3.15rem)] leading-[1.02] font-extrabold tracking-[-0.045em]"
                 >
-                  One useful email a month.{' '}
-                  <span className="serif-accent text-lime">Maybe fewer.</span>
+                  {t('newsletter.title')}{' '}
+                  <span className="serif-accent text-lime">{t('newsletter.titleAccent')}</span>
                 </h2>
                 <p className="mt-4 max-w-md text-[13.5px] leading-relaxed text-cream/70 sm:text-sm">
-                  Trip notes on new destinations, price changes worth knowing, and the plans we’re
-                  testing before they go live.
+                  {t('newsletter.paragraph')}
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-semibold text-cream/70">
-                  <span>One email a month</span>
+                  <span>{t('newsletter.bulletMonthly')}</span>
                   <span className="h-1 w-1 rounded-full bg-lime/60" aria-hidden="true" />
-                  <span>No spam</span>
+                  <span>{t('newsletter.bulletNoSpam')}</span>
                   <span className="h-1 w-1 rounded-full bg-lime/60" aria-hidden="true" />
-                  <span>Preview only</span>
+                  <span>{t('newsletter.bulletPreview')}</span>
                 </div>
               </div>
 
               <div className="rounded-2xl border border-white/12 bg-white/[0.07] p-4 backdrop-blur-md sm:p-5">
                 <Link to="/plan-trip" className="btn btn-lime group w-full">
-                  Start Planning
+                  {t('newsletter.startPlanning')}
                   <ArrowRight
                     className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
                     aria-hidden="true"
@@ -91,7 +92,7 @@ export function Newsletter() {
                 </Link>
                 <div className="my-4 flex items-center gap-3 text-2xs font-bold tracking-[0.14em] text-cream/65 uppercase">
                   <span className="h-px flex-1 bg-white/15" aria-hidden="true" />
-                  Or get trip notes by email
+                  {t('newsletter.orEmail')}
                   <span className="h-px flex-1 bg-white/15" aria-hidden="true" />
                 </div>
                 {submitted ? (
@@ -99,10 +100,9 @@ export function Newsletter() {
                     <span className="grid h-10 w-10 place-items-center rounded-full bg-lime text-forest">
                       <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <p className="mt-4 text-[15px] font-extrabold">That worked.</p>
+                    <p className="mt-4 text-[15px] font-extrabold">{t('newsletter.successTitle')}</p>
                     <p className="mt-1.5 text-[12px] leading-relaxed text-cream/70">
-                      This preview doesn’t send emails or store addresses yet. In the full
-                      product, this is where the trip notes would land.
+                      {t('newsletter.successBody')}
                     </p>
                     <button
                       type="button"
@@ -151,11 +151,11 @@ export function Newsletter() {
                       </p>
                     ) : null}
                     <button type="submit" className="btn btn-light mt-3 w-full">
-                      Join the list
+                      {t('newsletter.join')}
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </button>
                     <p className="mt-3 text-center text-2xs leading-relaxed text-cream/65">
-                      Preview only. No emails are sent and no address is stored.
+                      {t('newsletter.privacyNote')}
                     </p>
                   </form>
                 )}

@@ -1,5 +1,6 @@
 import { Quote, Star } from 'lucide-react'
 import { testimonials } from '../data/testimonials'
+import { useLanguage } from '../context/language'
 import { Reveal } from './ui/Reveal'
 import { SectionHeading } from './ui/SectionHeading'
 
@@ -20,14 +21,15 @@ function Stars({ className = '' }: { className?: string }) {
 }
 
 export function Testimonials() {
+  const { t } = useLanguage()
   return (
     <section className="section-y border-b border-line bg-white">
       <div className="container-x">
         <Reveal blur>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHeading
-              eyebrow="Preview stories"
-              title="What planning with numbers feels like."
+              eyebrow={t('home.storiesEyebrow')}
+              title={t('home.storiesTitle')}
               description="A few sample stories that show the kind of trip planning TripMate is being built for."
             />
             <span className="inline-flex w-fit items-center gap-2 rounded-full bg-cream px-3 py-1.5 text-2xs font-bold tracking-[0.12em] text-muted uppercase ring-1 ring-line">

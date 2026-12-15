@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { nextLang, parseLang, resolve } from '../context/language'
+import { bn } from './locales/bn'
+import { en } from './locales/en'
 
 describe('resolve', () => {
   it('returns Bengali when available', () => {
@@ -12,6 +14,22 @@ describe('resolve', () => {
 
   it('returns English in English mode', () => {
     expect(resolve('nav.home', 'en')).toBe('Home')
+  })
+})
+
+describe('sweep coverage', () => {
+  it('every key except nav.login has a Bengali translation', () => {
+    const missing = Object.keys(en).filter(
+      (key) => key !== 'nav.login' && !bn[key as keyof typeof en],
+    )
+    expect(missing).toEqual([])
+  })
+
+  it('translates the expanded homepage and chrome surfaces', () => {
+    expect(resolve('nav.signUp', 'bn')).toBe('সাইন আপ')
+    expect(resolve('hero.titleAccent', 'bn')).toBe('পরিকল্পিত')
+    expect(resolve('footer.budgetPlanner', 'bn')).toBe('বাজেট পরিকল্পনাকারী')
+    expect(resolve('search.submit', 'bn')).toBe('আমার ভ্রমণ খুঁজুন')
   })
 })
 

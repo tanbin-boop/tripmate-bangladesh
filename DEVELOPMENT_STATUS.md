@@ -28,7 +28,7 @@ and what visible changes the owner can expect. Only proceed after the owner says
 | Auth client | `@supabase/supabase-js` | Publishable key only |
 | Hosting | Cloudflare Workers (Static Assets) | `wrangler.jsonc` SPA fallback |
 | Lint | oxlint | `npm run lint` |
-| Tests | Vitest | `npm test`; 61 unit tests |
+| Tests | Vitest | `npm test`; 63 unit tests |
 
 ---
 
@@ -51,7 +51,7 @@ and what visible changes the owner can expect. Only proceed after the owner says
 | 13/E | Booking requests: accept/decline, date blocking, notifications | **Code complete; verify** |
 | 14/F | Traveller guide selection, budget integration, post-trip reviews | **Code complete; verify** |
 | 14.1 | **Avatar uploads** (Supabase Storage), **password reset** (built-in mailer) | Code complete; verify |
-| 14.2 | **Bengali (bn-BD) i18n** — toggle + main surfaces, numbers in BDT | Infrastructure code complete; verify |
+| 14.2 | **Bengali (bn-BD) i18n** — toggle + homepage/chrome, numbers in BDT | Code complete; verify. Inner pages pending |
 | 14.3 | **PWA** (hand-written SW + manifest); **Analytics** (Umami, env-gated) | PWA code complete; verify. Analytics built, **on hold** |
 | 15/G | Full admin dashboard: users, guides, trips, bookings CRUD + search | Not started |
 | 16/H | Content management, reports, moderation, audit UI | Not started |
@@ -192,7 +192,7 @@ the marketplace never dead-ends.
   grouped by division, instead of typing a free-text location.
 - **Public discovery links** — “Guides” is in the main navigation, footer, and sitemap;
   `/guides` stays indexable while the private `/guide/` portal is blocked in robots.
-- **Quality gates** — `npm run lint`, `npm test` (61 tests), and `npm run build` all pass.
+- **Quality gates** — `npm run lint`, `npm test` (63 tests), and `npm run build` all pass.
 
 ### One-time setup still required
 
@@ -275,8 +275,9 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
 - AI assistant and itinerary editor (Phase 19).
 - **Custom SMTP** for production email volume — password-reset emails currently use
   Supabase's built-in mailer.
-- **Bengali (bn-BD) full sweep** — toggle + nav/footer/hero/auth shipped in Phase 14.2;
-  remaining pages' strings still English until swept key-by-key. Copy needs native-speaker
+- **Bengali (bn-BD) inner pages** — toggle + homepage/chrome shipped in Phase 14.2;
+  inner pages (trip details, dashboard, guides, portals), FAQ answers, testimonial quotes,
+  and validation messages still English until swept key-by-key. Copy needs native-speaker
   proofreading before launch.
 - **Push notifications / install prompt UI** — PWA shell only; no push in Phase 14.3.
 
@@ -417,9 +418,10 @@ Never put the `service_role` / secret key in the frontend.
 **Phase 14.2 — Bengali (bn-BD) i18n** (code complete; verify in production)
 - Zero-dependency dictionaries (`src/lib/locales/`) + `LanguageProvider`; EN/বাংলা toggle
   in the navbar (desktop + mobile), persisted in localStorage (`tripmate-lang`).
-- Translated surfaces: navigation, footer headings/links, homepage hero stats/costs, auth
-  form. Numbers stay Western digits with ৳. Follow-up: sweep remaining pages string-by-string;
-  native-speaker proofread of Bengali copy before launch.
+- Translated surfaces: navigation + account menu, footer (links/legal), homepage hero,
+  trip search, all homepage section headings/cards, newsletter, auth form. Numbers stay
+  Western digits with ৳. Follow-up: sweep inner pages; native-speaker proofread of
+  Bengali copy before launch.
 
 **Phase 14.3 — PWA shipped; analytics ON HOLD** (owner decision 2026-12-15)
 - Hand-written service worker (`public/sw.js`, cache `tripmate-v1`) + manifest:
