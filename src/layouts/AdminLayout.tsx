@@ -3,6 +3,7 @@ import {
   BookOpen,
   CalendarDays,
   Flag,
+  History,
   LayoutDashboard,
   Map,
   Users,
@@ -19,6 +20,7 @@ const nav: PortalNavItem[] = [
   { label: 'Trips', to: '/admin/trips', icon: Map },
   { label: 'Content', to: '/admin/content', icon: BookOpen },
   { label: 'Reports', to: '/admin/reports', icon: Flag },
+  { label: 'Activity', to: '/admin/activity', icon: History },
   { label: 'Guide portal', to: '/guide', icon: UserRound },
 ]
 

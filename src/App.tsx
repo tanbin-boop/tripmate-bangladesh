@@ -118,6 +118,12 @@ const AdminTripsPage = lazy(() =>
 const AdminReportsPage = lazy(() =>
   import('./pages/portal/AdminReportsPage').then((m) => ({ default: m.AdminReportsPage })),
 )
+const AdminContentPage = lazy(() =>
+  import('./pages/portal/AdminContentPage').then((m) => ({ default: m.AdminContentPage })),
+)
+const AdminActivityPage = lazy(() =>
+  import('./pages/portal/AdminActivityPage').then((m) => ({ default: m.AdminActivityPage })),
+)
 const PortalPlaceholderPage = lazy(() =>
   import('./pages/portal/PortalPlaceholderPage').then((m) => ({
     default: m.PortalPlaceholderPage,
@@ -247,22 +253,9 @@ function App() {
                     <Route path="users" element={<AdminUsersPage />} />
                     <Route path="bookings" element={<AdminBookingsPage />} />
                     <Route path="trips" element={<AdminTripsPage />} />
-                    <Route
-                      path="content"
-                      element={
-                        <PortalPlaceholderPage
-                          title="Content management"
-                          description="Manage destinations, guide packages, and review visibility without editing code."
-                          phase="Phase H"
-                          bullets={[
-                            'Destination records and images',
-                            'Guide package promotion',
-                            'Review hiding and removal',
-                          ]}
-                        />
-                      }
-                    />
+                    <Route path="content" element={<AdminContentPage />} />
                     <Route path="reports" element={<AdminReportsPage />} />
+                    <Route path="activity" element={<AdminActivityPage />} />
                     <Route
                       path="*"
                       element={
