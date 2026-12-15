@@ -245,7 +245,7 @@ export function GuideDetails() {
           </div>
 
           <div className="px-5 pb-6 sm:px-7 sm:pb-7">
-            <div className="-mt-12 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between">
+            <div className="relative z-10 -mt-12 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between">
               <div className="flex items-end gap-4">
                 {guide.profile_photo_url ? (
                   <img
@@ -303,9 +303,9 @@ export function GuideDetails() {
                     setReportOpen((value) => !value)
                   }}
                   aria-expanded={reportOpen}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted underline-offset-2 transition hover:text-clay hover:underline"
+                  className="btn btn-light btn-sm mt-1 text-clay"
                 >
-                  <Flag className="h-3 w-3" aria-hidden="true" />
+                  <Flag className="h-3.5 w-3.5" aria-hidden="true" />
                   Report guide
                 </button>
                 ) : null}

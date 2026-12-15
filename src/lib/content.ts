@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import { guideNameMap } from './admin'
+import { validateAvatarFile } from './avatar'
 
 export function slugify(name: string): string {
   return name
@@ -76,7 +77,8 @@ export async function fetchAdminDestinations() {
 
 function toRow(input: DestinationInput) {
   return {
-    slug: input.slug.trim(),
+    // Manual slugs are normalized so public URLs stay clean.
+    slug: slugify(input.slug) || input.slug.trim(),
     name: input.name.trim(),
     category: input.category.trim(),
     description: input.description?.trim() || null,
@@ -111,6 +113,28 @@ export async function updateDestination(id: string, input: DestinationInput) {
 export async function deleteDestination(id: string) {
   const { error } = await supabase.from('destinations').delete().eq('id', id)
   return { error: error ? 'Could not delete this destination. Try again.' : null }
+}
+
+/**
+ * Upload a destination image to the public guide-photos bucket (under the
+ * admin's own folder, which existing storage policies already allow).
+ */
+export async function uploadDestinationImage(userId: string, file: File) {
+  const validationError = validateAvatarFile(file)
+  if (validationError) return { url: null, error: validationError }
+
+  const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg'
+  const path = `${userId}/destination-${Date.now()}.${extension}`
+  const { error } = await supabase.storage
+    .from('guide-photos')
+    .upload(path, file, { cacheControl: '3600', upsert: false })
+
+  if (error) {
+    return { url: null, error: 'Could not upload this image. Try again.' }
+  }
+
+  const { data } = supabase.storage.from('guide-photos').getPublicUrl(path)
+  return { url: data.publicUrl, error: null }
 }
 
 export async function fetchAdminReviews() {
