@@ -106,6 +106,9 @@ const AdminGuideReviewPage = lazy(() =>
     default: m.AdminGuideReviewPage,
   })),
 )
+const AdminUsersPage = lazy(() =>
+  import('./pages/portal/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage })),
+)
 const PortalPlaceholderPage = lazy(() =>
   import('./pages/portal/PortalPlaceholderPage').then((m) => ({
     default: m.PortalPlaceholderPage,
@@ -232,21 +235,7 @@ function App() {
                     <Route index element={<AdminDashboard />} />
                     <Route path="guides" element={<AdminGuideQueue />} />
                     <Route path="guides/:guideId" element={<AdminGuideReviewPage />} />
-                    <Route
-                      path="users"
-                      element={
-                        <PortalPlaceholderPage
-                          title="Traveller accounts"
-                          description="Search travellers, review account status, and handle abuse or suspicious activity."
-                          phase="Phase G"
-                          bullets={[
-                            'Search by name or email',
-                            'Suspend and restore accounts',
-                            'Role-aware actions',
-                          ]}
-                        />
-                      }
-                    />
+                    <Route path="users" element={<AdminUsersPage />} />
                     <Route
                       path="bookings"
                       element={
