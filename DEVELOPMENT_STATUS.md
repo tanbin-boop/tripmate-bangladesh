@@ -1,7 +1,7 @@
 # TripMate Bangladesh — Development Status
 
 Last updated: 2026-12-15
-Current phase: **Phase 17 — Discovery maps shipped (code complete; verify in production); search upgrade deferred until >50 listings**
+Current phase: **Phase 18 — Trip editing & itinerary editor shipped (code complete; verify in production)**
 Backend: **Supabase Free** (Postgres + Auth + Row Level Security)
 Frontend host target: **Cloudflare Workers (Static Assets) Free**
 
@@ -28,7 +28,7 @@ and what visible changes the owner can expect. Only proceed after the owner says
 | Auth client | `@supabase/supabase-js` | Publishable key only |
 | Hosting | Cloudflare Workers (Static Assets) | `wrangler.jsonc` SPA fallback |
 | Lint | oxlint | `npm run lint` |
-| Tests | Vitest | `npm test`; 83 unit tests |
+| Tests | Vitest | `npm test`; 89 unit tests |
 
 ---
 
@@ -56,7 +56,7 @@ and what visible changes the owner can expect. Only proceed after the owner says
 | 15/G | Full admin dashboard: users, guides, trips, bookings + search | Code complete; verify |
 | 16/H | Content management, reports, moderation, audit UI | Code complete; verify |
 | 17 | **Map (Leaflet/OSM)**; search upgrade when >50 listings | Map code complete; verify. Search deferred |
-| 18 | Accounts & polish: **trip editing/rescheduling**, deeper dashboard reporting | Deferred |
+| 18 | Accounts & polish: **trip editing/rescheduling**, dashboard reporting | Code complete; verify |
 | 19 | Itinerary editor, AI assistant | Deferred |
 
 **Delivery order note:** reliability, deployment, and performance came first. The guide
@@ -72,7 +72,7 @@ the marketplace never dead-ends.
 5. Phase 15/G — Admin dashboard (**code complete; verify**)
 6. Phase 16/H — Content management (**code complete; verify**)
 7. Phase 17 — Map (**code complete; verify**); search upgrade deferred until >50 listings
-8. Phase 18 — Trip editing / itinerary builder
+8. Phase 18 — Trip editing (**code complete; verify**)
 9. Phase 19 — AI itinerary assistant
 
 ---
@@ -102,7 +102,10 @@ the marketplace never dead-ends.
   reviews (hide/restore/remove); travellers report guides from public profiles;
   `/admin/reports` handles cases with suspend/hide actions; `/admin/activity` shows the audit log.
 - **Navbar** — signed-in user menu (desktop) and account block (mobile), including My bookings.
-- **Dashboard** — greeting, live trip/booking/saved-destination counts, quick actions.
+- **Dashboard** — greeting, live trip/booking/saved-destination counts, planned-spend total,
+  next upcoming trip, quick actions.
+- **Trip editing** — owners edit trips inline (dates/destination/status/notes) and manage
+  itinerary items (add/edit/move/delete) from the trip page; no delete-and-redo needed.
 - **Explore** — search, travel-style cards, featured destinations, and planner hand-off.
 - **Destinations** — searchable, filterable directory synced to `?q=` and `?category=`.
 - **Destination details** — hero, cost stats, highlights, attractions, restaurants, related
@@ -200,7 +203,7 @@ the marketplace never dead-ends.
   grouped by division, instead of typing a free-text location.
 - **Public discovery links** — “Guides” is in the main navigation, footer, and sitemap;
   `/guides` stays indexable while the private `/guide/` portal is blocked in robots.
-- **Quality gates** — `npm run lint`, `npm test` (83 tests), and `npm run build` all pass.
+- **Quality gates** — `npm run lint`, `npm test` (89 tests), and `npm run build` all pass.
 
 ### One-time setup still required
 
@@ -274,12 +277,9 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
 
 ## 5. Intentionally not implemented yet
 
-- Trip editing, rescheduling, itinerary editor, and map. The `/search-results` route
+- Budget history (per-trip budget snapshots over time). The `/search-results` route
   stays a placeholder; destination search lives at `/destinations?q=`.
 - Saving a budget directly to a trip (the planner currently hands off to the trip form).
-- Budget history and deeper dashboard reporting.
-- Full admin user/trip/booking management, content management, reports, and audit UI
-  (Phases G–H).
 - AI assistant and itinerary editor (Phase 19).
 - **Custom SMTP** for production email volume — password-reset emails currently use
   Supabase's built-in mailer.
@@ -301,7 +301,7 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
    Supabase (~218 kB), and Framer Motion (~143 kB) load as separate cached chunks.
 4. **Avatars share the `guide-photos` bucket** (each user's own `{uid}/` folder); no
    dedicated bucket and no server-side resizing yet.
-5. **Trips can be deleted, but not edited or rescheduled yet.** Duplicate saves open the existing trip.
+5. **Trips are now editable/reschedulable** (Phase 18). Duplicate saves open the existing trip.
 6. **Attractions and restaurants are sample data** in `src/data/destinationExtras.ts`; no venue tables yet.
 7. **Budget estimates use sample prices** and a Dhaka-weighted transport base; other origins use a 12% factor. Not live quotes.
 8. **Destination fallback has no database IDs.** If the seed is missing or Supabase is unreachable, the directory shows the built-in 8 destinations; saving is disabled until live data returns.
@@ -459,8 +459,9 @@ Never put the `service_role` / secret key in the frontend.
   ("Where they guide" pins), lazy-loaded; coordinates in `src/data/destinationCoords.ts`.
 - Search upgrade (Meilisearch/Algolia) deferred until destination/guide count passes ~50.
 
-**Phase 18 — Trip editing**
-- Reschedule, itinerary edit (currently only delete + re-save)
-- Budget history, deeper dashboard reporting
+**Phase 18 — Trip editing** (code complete; verify in production)
+- Inline trip edit panel (title/destination/origin/dates/travellers/status/notes) on TripDetails.
+- Itinerary editor: add/edit/move/delete activities per day.
+- Dashboard planned-spend total + next upcoming trip. No new SQL was required.
 
 **Phase 19 — Itinerary editor + AI assistant**

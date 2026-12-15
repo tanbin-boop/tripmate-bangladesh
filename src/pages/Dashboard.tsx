@@ -20,6 +20,10 @@ export function Dashboard() {
 
   const { user, profile, roles } = useAuth()
   const [counts, setCounts] = useState({ trips: 0, saved: 0, bookings: 0 })
+  const [plannedSpend, setPlannedSpend] = useState(0)
+  const [nextTrip, setNextTrip] = useState<{ id: string; title: string; startDate: string } | null>(
+    null,
+  )
 
   useEffect(() => {
     if (!user) return
@@ -27,7 +31,8 @@ export function Dashboard() {
     let active = true
 
     async function load() {
-      const [trips, saved, bookings] = await Promise.all([
+      const today = new Date().toISOString().slice(0, 10)
+      const [trips, saved, bookings, spendRows, nextTripResult] = await Promise.all([
         supabase.from('trips').select('id', { count: 'exact', head: true }).eq('user_id', userId),
         supabase
           .from('saved_destinations')
@@ -37,6 +42,20 @@ export function Dashboard() {
           .from('guide_bookings')
           .select('id', { count: 'exact', head: true })
           .eq('traveler_id', userId),
+        supabase
+          .from('trips')
+          .select('budget')
+          .eq('user_id', userId)
+          .neq('status', 'cancelled'),
+        supabase
+          .from('trips')
+          .select('id, title, start_date')
+          .eq('user_id', userId)
+          .neq('status', 'cancelled')
+          .gte('start_date', today)
+          .order('start_date', { ascending: true })
+          .limit(1)
+          .maybeSingle(),
       ])
 
       if (!active) return
@@ -45,6 +64,18 @@ export function Dashboard() {
         saved: saved.count ?? 0,
         bookings: bookings.count ?? 0,
       })
+      setPlannedSpend(
+        (spendRows.data ?? []).reduce(
+          (sum, row) => sum + Number((row as { budget: number | null }).budget ?? 0),
+          0,
+        ),
+      )
+      const upcoming = nextTripResult.data as
+        | { id: string; title: string; start_date: string }
+        | null
+      setNextTrip(
+        upcoming ? { id: upcoming.id, title: upcoming.title, startDate: upcoming.start_date } : null,
+      )
     }
 
     void load()
@@ -66,6 +97,24 @@ export function Dashboard() {
     { label: 'Guide bookings', value: counts.bookings, icon: Compass, to: '/bookings' },
     { label: 'Saved destinations', value: counts.saved, icon: Bookmark, to: '/saved-trips' },
     { label: 'Member since', value: memberSince, icon: UserRound, to: '/profile' },
+    {
+      label: 'Planned spend',
+      value: `৳${plannedSpend.toLocaleString('en-IN')}`,
+      icon: Wallet,
+      to: '/saved-trips',
+    },
+    {
+      label: 'Next trip',
+      value: nextTrip
+        ? new Date(`${nextTrip.startDate}T00:00:00`).toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'short',
+          })
+        : '—',
+      sub: nextTrip ? nextTrip.title : 'No upcoming trips',
+      icon: MapPin,
+      to: nextTrip ? `/trip/${nextTrip.id}` : '/saved-trips',
+    },
   ]
 
   const actions = [
@@ -128,7 +177,7 @@ export function Dashboard() {
           </div>
         </Reveal>
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {stats.map((stat) => {
             const Icon = stat.icon
             return (
@@ -146,6 +195,9 @@ export function Dashboard() {
                 <p className="mt-1 text-[24px] leading-none font-extrabold tracking-[-0.04em]">
                   {stat.value}
                 </p>
+                {'sub' in stat && stat.sub ? (
+                  <p className="mt-1.5 truncate text-[11.5px] font-medium text-muted">{stat.sub}</p>
+                ) : null}
               </Link>
             )
           })}
@@ -216,8 +268,8 @@ export function Dashboard() {
         </div>
 
         <p className="mt-8 text-[11.5px] leading-relaxed text-muted">
-          Trip counts update automatically when you save a plan from the homepage. Trip editing
-          and richer itinerary tools arrive in later phases.
+          Trip counts update automatically when you save or edit a plan. Planned spend sums your
+          non-cancelled trip budgets.
         </p>
       </div>
     </section>
