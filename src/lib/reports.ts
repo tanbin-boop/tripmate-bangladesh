@@ -109,8 +109,13 @@ export async function fetchAdminReports() {
   )
   const guides = new Map(
     (
-      guidesResult.data ?? []
-    ) as Array<{ id: string; display_name: string; user_id: string; is_hidden: boolean }>,
+      (guidesResult.data ?? []) as Array<{
+        id: string
+        display_name: string
+        user_id: string
+        is_hidden: boolean
+      }>
+    ).map((guide) => [guide.id, guide] as const),
   )
 
   const data = ((reportsResult.data ?? []) as ReportRow[]).map((report) => {
