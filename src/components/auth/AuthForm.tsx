@@ -5,6 +5,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/auth'
 import { useAuthModal } from '../../context/auth-modal'
 import type { AuthMode } from '../../context/auth-modal'
+import { useLanguage } from '../../context/language'
 import { useToast } from '../ui/toast'
 
 type AuthFormProps = {
@@ -19,6 +20,7 @@ export function AuthForm({ mode, onSuccess, compact = false }: AuthFormProps) {
   const { signIn, signUp, configured } = useAuth()
   const { openAuth } = useAuthModal()
   const { notify } = useToast()
+  const { t } = useLanguage()
   const location = useLocation()
   const id = useId()
 
@@ -118,7 +120,7 @@ export function AuthForm({ mode, onSuccess, compact = false }: AuthFormProps) {
       {!isLogin ? (
         <div>
           <label htmlFor={`${id}-name`} className="field-label">
-            Full name
+            {t('auth.fullName')}
           </label>
           <div className="field-shell flex items-center gap-2">
             <User className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
@@ -141,7 +143,7 @@ export function AuthForm({ mode, onSuccess, compact = false }: AuthFormProps) {
 
       <div>
         <label htmlFor={`${id}-email`} className="field-label">
-          Email address
+          {t('auth.email')}
         </label>
         <div className="field-shell flex items-center gap-2">
           <Mail className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
@@ -166,7 +168,7 @@ export function AuthForm({ mode, onSuccess, compact = false }: AuthFormProps) {
 
       <div>
         <label htmlFor={`${id}-password`} className="field-label">
-          Password
+          {t('auth.password')}
         </label>
         <div className="field-shell flex items-center gap-2">
           <Lock className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
@@ -200,7 +202,7 @@ export function AuthForm({ mode, onSuccess, compact = false }: AuthFormProps) {
             to="/forgot-password"
             className="mt-1 inline-block text-[12px] font-semibold text-pine hover:underline"
           >
-            Forgot password?
+            {t('auth.forgotPassword')}
           </Link>
         ) : null}
       </div>
@@ -208,7 +210,7 @@ export function AuthForm({ mode, onSuccess, compact = false }: AuthFormProps) {
       {!isLogin ? (
         <div>
           <label htmlFor={`${id}-confirm`} className="field-label">
-            Confirm password
+            {t('auth.confirmPassword')}
           </label>
           <div className="field-shell flex items-center gap-2">
             <Lock className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
@@ -256,24 +258,24 @@ export function AuthForm({ mode, onSuccess, compact = false }: AuthFormProps) {
         {submitting ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            {isLogin ? 'Logging in…' : 'Creating account…'}
+            {isLogin ? t('auth.login') : t('auth.createAccount')}
           </>
         ) : isLogin ? (
-          'Log in'
+          t('auth.login')
         ) : (
-          'Create account'
+          t('auth.createAccount')
         )}
       </button>
 
       <p className="text-center text-[12.5px] text-muted">
-        {isLogin ? 'New to TripMate?' : 'Already have an account?'}{' '}
+        {isLogin ? t('auth.newToTripMate') : t('auth.alreadyHaveAccount')}{' '}
         {compact ? (
           <button
             type="button"
             onClick={() => openAuth(isLogin ? 'signup' : 'login')}
             className="font-bold text-pine hover:underline"
           >
-            {isLogin ? 'Create an account' : 'Log in'}
+            {isLogin ? t('auth.createAccount') : t('auth.login')}
           </button>
         ) : (
           <Link
@@ -281,7 +283,7 @@ export function AuthForm({ mode, onSuccess, compact = false }: AuthFormProps) {
             state={location.state}
             className="font-bold text-pine hover:underline"
           >
-            {isLogin ? 'Create an account' : 'Log in'}
+            {isLogin ? t('auth.createAccount') : t('auth.login')}
           </Link>
         )}
       </p>
