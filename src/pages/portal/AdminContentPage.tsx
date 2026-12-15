@@ -7,11 +7,13 @@ import {
   RefreshCw,
   Star,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useToast } from '../../components/ui/toast'
+import { useAuth } from '../../context/auth'
 import { usePageMeta } from '../../hooks/usePageMeta'
 import {
   createDestination,
@@ -22,6 +24,7 @@ import {
   setReviewStatus,
   slugify,
   updateDestination,
+  uploadDestinationImage,
   validateDestinationInput,
 } from '../../lib/content'
 import type { AdminDestination, AdminReview, DestinationInput } from '../../lib/content'
@@ -95,6 +98,7 @@ export function AdminContentPage() {
   usePageMeta({ title: 'Content management', noindex: true })
 
   const { notify } = useToast()
+  const { user } = useAuth()
   const [destinations, setDestinations] = useState<AdminDestination[]>([])
   const [reviews, setReviews] = useState<AdminReview[]>([])
   const [loading, setLoading] = useState(true)
@@ -110,6 +114,8 @@ export function AdminContentPage() {
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null)
   const [confirmingRemoveId, setConfirmingRemoveId] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [imageBusy, setImageBusy] = useState(false)
+  const [imageError, setImageError] = useState('')
 
   useEffect(() => {
     let active = true
@@ -161,6 +167,22 @@ export function AdminContentPage() {
       }
       return next
     })
+  }
+
+  async function handleImageFile(file: File | undefined) {
+    if (!file || !user) return
+    setImageError('')
+    setImageBusy(true)
+    try {
+      const result = await uploadDestinationImage(user.id, file)
+      if (result.error || !result.url) {
+        setImageError(result.error ?? 'Could not upload this image.')
+        return
+      }
+      updateField('image_url', result.url)
+    } finally {
+      setImageBusy(false)
+    }
   }
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
@@ -337,8 +359,50 @@ export function AdminContentPage() {
                   <input id="dest-location" type="text" value={form.location} onChange={(e) => updateField('location', e.target.value)} placeholder="Bandarban" className="field-control" />
                 </div>
                 <div className="sm:col-span-2">
-                  <label htmlFor="dest-image" className="field-label">Image URL</label>
-                  <input id="dest-image" type="url" value={form.image_url} onChange={(e) => updateField('image_url', e.target.value)} placeholder="https://…" className="field-control" />
+                  <span className="field-label">Destination image</span>
+                  <div className="flex items-center gap-3">
+                    {form.image_url ? (
+                      <img
+                        src={form.image_url}
+                        alt=""
+                        className="h-14 w-20 shrink-0 rounded-lg object-cover ring-1 ring-line"
+                      />
+                    ) : null}
+                    <label
+                      htmlFor="dest-image-file"
+                      className="btn btn-light btn-sm inline-flex cursor-pointer items-center gap-1.5"
+                    >
+                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                      {imageBusy ? 'Uploading…' : 'Upload image'}
+                    </label>
+                    <input
+                      id="dest-image-file"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      disabled={imageBusy}
+                      onChange={(event) => {
+                        void handleImageFile(event.target.files?.[0])
+                        event.target.value = ''
+                      }}
+                    />
+                  </div>
+                  <input
+                    id="dest-image"
+                    type="url"
+                    value={form.image_url}
+                    onChange={(e) => updateField('image_url', e.target.value)}
+                    placeholder="…or paste an image URL"
+                    aria-label="Destination image URL"
+                    className="field-control mt-2"
+                  />
+                  <p className="mt-1.5 text-[11px] text-muted">JPG, PNG, or WebP, up to 5 MB.</p>
+                  {imageError ? (
+                    <p role="alert" className="mt-2 flex items-start gap-2 rounded-xl bg-clay/10 px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-clay">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      {imageError}
+                    </p>
+                  ) : null}
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="dest-image-alt" className="field-label">Image description (alt text)</label>
