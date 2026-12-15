@@ -231,6 +231,7 @@ create policy "Admins view all saved destinations"
 
 grant usage on schema public to anon, authenticated;
 grant select on public.destinations to anon, authenticated;
+grant insert, update, delete on public.destinations to authenticated;
 grant select, insert, update, delete on public.profiles to authenticated;
 grant select, insert, update, delete on public.trips to authenticated;
 grant select, insert, update, delete on public.itinerary_items to authenticated;
