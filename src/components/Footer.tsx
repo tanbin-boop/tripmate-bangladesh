@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUp, ArrowUpRight, Info, MapPin } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useLanguage } from '../context/language'
 import { Logo } from './ui/Logo'
 import { Modal } from './ui/Modal'
 import { useToast } from './ui/toast'
@@ -103,6 +104,7 @@ const credits = [
 export function Footer() {
   const [creditsOpen, setCreditsOpen] = useState(false)
   const { notify } = useToast()
+  const { t } = useLanguage()
 
   function placeholder(label: string) {
     notify(`${label} is not live in this frontend preview yet.`)
@@ -183,7 +185,7 @@ export function Footer() {
         <div className="grid gap-10 py-12 sm:grid-cols-3 lg:gap-8">
           <div>
             <h2 className="text-[10px] font-bold tracking-[0.18em] text-cream/65 uppercase">
-              Explore
+              {t('footer.explore')}
             </h2>
             <ul className="mt-4 space-y-2.5">
               {exploreLinks.map((link) => (
@@ -201,7 +203,7 @@ export function Footer() {
 
           <div>
             <h2 className="text-[10px] font-bold tracking-[0.18em] text-cream/65 uppercase">
-              Plan
+              {t('footer.plan')}
             </h2>
             <ul className="mt-4 space-y-2.5">
               {planLinks.map((link) => (
@@ -220,7 +222,7 @@ export function Footer() {
                   onClick={() => placeholder('The travel guide')}
                   className="text-[12.5px] font-medium text-cream/60 transition hover:text-lime"
                 >
-                  Travel Guide
+                  {t('footer.travelGuide')}
                 </button>
               </li>
             </ul>
@@ -228,7 +230,7 @@ export function Footer() {
 
           <div>
             <h2 className="text-[10px] font-bold tracking-[0.18em] text-cream/65 uppercase">
-              Company
+              {t('footer.company')}
             </h2>
             <ul className="mt-4 space-y-2.5">
               <li>
@@ -236,7 +238,7 @@ export function Footer() {
                   to="/about"
                   className="text-[12.5px] font-medium text-cream/60 transition hover:text-lime"
                 >
-                  About Us
+                  {t('nav.aboutUs')}
                 </Link>
               </li>
               <li>
@@ -244,7 +246,7 @@ export function Footer() {
                   to="/contact"
                   className="text-[12.5px] font-medium text-cream/60 transition hover:text-lime"
                 >
-                  Contact
+                  {t('footer.contact')}
                 </Link>
               </li>
               <li>
@@ -252,7 +254,7 @@ export function Footer() {
                   to="/#faq"
                   className="text-[12.5px] font-medium text-cream/60 transition hover:text-lime"
                 >
-                  FAQs
+                  {t('footer.faqs')}
                 </Link>
               </li>
               <li>

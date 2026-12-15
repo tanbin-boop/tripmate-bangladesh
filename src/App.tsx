@@ -7,6 +7,7 @@ import { ToastProvider } from './components/ui/ToastProvider'
 import { AuthModalProvider } from './context/AuthModalProvider'
 import { AuthProvider } from './context/AuthProvider'
 import { SavedDestinationsProvider } from './context/SavedDestinationsProvider'
+import { LanguageProvider } from './lib/i18n'
 import { AdminLayout } from './layouts/AdminLayout'
 import { GuideLayout } from './layouts/GuideLayout'
 import { SiteLayout } from './layouts/SiteLayout'
@@ -117,8 +118,9 @@ function App() {
       <BrowserRouter>
         <ToastProvider>
           <AuthProvider>
-            <SavedDestinationsProvider>
-              <AuthModalProvider>
+            <LanguageProvider>
+              <SavedDestinationsProvider>
+                <AuthModalProvider>
                 <Routes>
                   <Route element={<SiteLayout />}>
                     <Route index element={<Home />} />
@@ -303,8 +305,9 @@ function App() {
                     />
                   </Route>
                 </Routes>
-              </AuthModalProvider>
-            </SavedDestinationsProvider>
+                </AuthModalProvider>
+              </SavedDestinationsProvider>
+            </LanguageProvider>
           </AuthProvider>
         </ToastProvider>
       </BrowserRouter>
