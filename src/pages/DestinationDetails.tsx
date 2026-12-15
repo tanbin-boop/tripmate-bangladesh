@@ -11,15 +11,20 @@ import {
   UtensilsCrossed,
   Wallet,
 } from 'lucide-react'
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { SaveDestinationButton } from '../components/destinations/SaveDestinationButton'
 import { DestinationTile } from '../components/destinations/DestinationTile'
 import { Photo } from '../components/ui/Photo'
 import { Reveal } from '../components/ui/Reveal'
 import { getDestinationExtras } from '../data/destinationExtras'
+import { pinsForSlugs } from '../data/destinationCoords'
 import { useDestinations } from '../hooks/useDestinations'
 import { usePageMeta } from '../hooks/usePageMeta'
+
+const MapCard = lazy(() =>
+  import('../components/MapCard').then((m) => ({ default: m.MapCard })),
+)
 
 function taka(value: number) {
   return `৳${value.toLocaleString('en-US')}`
@@ -232,6 +237,27 @@ export function DestinationDetails() {
               )
             })}
           </div>
+
+          {pinsForSlugs([{ slug: destination.id, name: destination.name }]).length > 0 ? (
+            <div className="mt-8 rounded-[1.75rem] border border-line bg-white p-6 shadow-card sm:p-8">
+              <span className="eyebrow text-pine">Where it is</span>
+              <h2 className="mt-3 text-[20px] font-extrabold tracking-[-0.03em]">
+                {destination.name} on the map
+              </h2>
+              <div className="mt-4">
+                <Suspense
+                  fallback={
+                    <div className="h-72 animate-pulse rounded-2xl bg-cream" aria-hidden="true" />
+                  }
+                >
+                  <MapCard
+                    pins={pinsForSlugs([{ slug: destination.id, name: destination.name }])}
+                    label={`Map of ${destination.name}`}
+                  />
+                </Suspense>
+              </div>
+            </div>
+          ) : null}
 
           <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
             <Reveal>
