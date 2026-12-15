@@ -61,6 +61,15 @@ export async function submitGuideReport(
     return { error: 'Log in to report a guide.' }
   }
 
+  const { data: guideRow } = await supabase
+    .from('guide_profiles')
+    .select('user_id')
+    .eq('id', guideProfileId)
+    .maybeSingle()
+  if (guideRow?.user_id === user.id) {
+    return { error: 'You cannot report your own profile.' }
+  }
+
   const { error } = await supabase.from('reports').insert({
     reporter_id: user.id,
     target_type: 'guide',

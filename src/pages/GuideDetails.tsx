@@ -6,6 +6,7 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
+  Flag,
   Languages,
   MapPin,
   Sparkles,
@@ -15,12 +16,18 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { useAuth } from '../context/auth'
+import { useAuthModal } from '../context/auth-modal'
+import { useToast } from '../components/ui/toast'
 import { useDestinations } from '../hooks/useDestinations'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { formatDateKey } from '../lib/calendar'
 import { fetchPublicGuide } from '../lib/guideDirectory'
 import type { PublicGuide } from '../lib/guideDirectory'
+import { REPORT_REASONS, submitGuideReport } from '../lib/reports'
+import type { ReportReasonCode } from '../lib/reports'
 import {
   fetchNextAvailableDate,
   fetchPublicGuideServices,
@@ -33,6 +40,9 @@ import type { GuideReview } from '../lib/reviews'
 
 export function GuideDetails() {
   const { guideId } = useParams<{ guideId: string }>()
+  const { user } = useAuth()
+  const { openAuth } = useAuthModal()
+  const { notify } = useToast()
   const { data: destinations } = useDestinations()
   const [guide, setGuide] = useState<PublicGuide | null>(null)
   const [services, setServices] = useState<GuideService[]>([])
@@ -42,6 +52,36 @@ export function GuideDetails() {
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
   const [loadedGuideId, setLoadedGuideId] = useState<string | null>(null)
+  const [reportOpen, setReportOpen] = useState(false)
+  const [reportReason, setReportReason] = useState<ReportReasonCode>('unsafe_behavior')
+  const [reportDetails, setReportDetails] = useState('')
+  const [reportSubmitting, setReportSubmitting] = useState(false)
+  const [reportError, setReportError] = useState('')
+
+  async function handleReportSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!guide || reportSubmitting) return
+    setReportError('')
+
+    if (!user) {
+      openAuth('signup')
+      return
+    }
+
+    setReportSubmitting(true)
+    try {
+      const result = await submitGuideReport(guide.id, reportReason, reportDetails)
+      if (result.error) {
+        setReportError(result.error)
+        return
+      }
+      setReportOpen(false)
+      setReportDetails('')
+      notify('Report sent. Our team will review it.')
+    } finally {
+      setReportSubmitting(false)
+    }
+  }
 
   usePageMeta({
     title: guide ? `${guide.display_name} — Local guide` : 'Local guide',
@@ -235,6 +275,22 @@ export function GuideDetails() {
                     ? 'Free to request. The guide accepts or declines.'
                     : 'Services are not listed yet.'}
                 </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!user) {
+                      openAuth('signup')
+                      return
+                    }
+                    setReportError('')
+                    setReportOpen((value) => !value)
+                  }}
+                  aria-expanded={reportOpen}
+                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted underline-offset-2 transition hover:text-clay hover:underline"
+                >
+                  <Flag className="h-3 w-3" aria-hidden="true" />
+                  Report guide
+                </button>
               </div>
             </div>
 
@@ -249,6 +305,77 @@ export function GuideDetails() {
             </div>
           </div>
         </div>
+
+        {reportOpen ? (
+          <section
+            className="mt-5 rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6"
+            aria-label="Report this guide"
+          >
+            <h2 className="text-[16px] font-extrabold tracking-[-0.03em]">Report this guide</h2>
+            <p className="mt-1 text-[12.5px] leading-relaxed text-muted">
+              Tell us what went wrong. Reports go to the TripMate admin team and the guide is
+              not notified.
+            </p>
+            <form onSubmit={handleReportSubmit} className="mt-4 grid gap-4" noValidate>
+              <div>
+                <label htmlFor="report-reason" className="field-label">
+                  Reason
+                </label>
+                <select
+                  id="report-reason"
+                  value={reportReason}
+                  onChange={(event) => setReportReason(event.target.value as ReportReasonCode)}
+                  className="field-control"
+                >
+                  {REPORT_REASONS.map((reason) => (
+                    <option key={reason.code} value={reason.code}>
+                      {reason.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="report-details" className="field-label">
+                  Details (optional)
+                </label>
+                <textarea
+                  id="report-details"
+                  value={reportDetails}
+                  onChange={(event) => setReportDetails(event.target.value)}
+                  rows={4}
+                  placeholder="What happened? Dates, places, or anything else that helps us review."
+                  className="w-full resize-y rounded-2xl border border-line bg-white px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8"
+                />
+              </div>
+              {reportError ? (
+                <p
+                  role="alert"
+                  className="flex items-start gap-2 rounded-xl bg-clay/10 px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-clay"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  {reportError}
+                </p>
+              ) : null}
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="submit"
+                  disabled={reportSubmitting}
+                  className="btn btn-dark btn-sm disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {reportSubmitting ? 'Sending…' : 'Send report'}
+                </button>
+                <button
+                  type="button"
+                  disabled={reportSubmitting}
+                  onClick={() => setReportOpen(false)}
+                  className="btn btn-light btn-sm disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </section>
+        ) : null}
 
         <div className="mt-5 grid gap-5 lg:grid-cols-[1.3fr_0.7fr] lg:items-start">
           <div className="space-y-4">
