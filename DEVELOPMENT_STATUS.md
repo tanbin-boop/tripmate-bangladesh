@@ -1,7 +1,7 @@
 # TripMate Bangladesh — Development Status
 
 Last updated: 2026-12-15
-Current phase: **Phase 14.3 — PWA offline cache and env-gated Umami analytics (code complete; verify in production)**
+Current phase: **Phase 14.3 — PWA offline cache shipped; Umami analytics built but ON HOLD (disabled)**
 Backend: **Supabase Free** (Postgres + Auth + Row Level Security)
 Frontend host target: **Cloudflare Workers (Static Assets) Free**
 
@@ -48,7 +48,7 @@ what is missing, and what comes next.
 | 14/F | Traveller guide selection, budget integration, post-trip reviews | **Code complete; verify** |
 | 14.1 | **Avatar uploads** (Supabase Storage), **password reset** (built-in mailer) | Code complete; verify |
 | 14.2 | **Bengali (bn-BD) i18n** — static copy, numbers in BDT | Not started |
-| 14.3 | **Analytics** (Umami, env-gated), **PWA** (hand-written SW + manifest) | Code complete; verify |
+| 14.3 | **PWA** (hand-written SW + manifest); **Analytics** (Umami, env-gated) | PWA code complete; verify. Analytics built, **on hold** |
 | 15/G | Full admin dashboard: users, guides, trips, bookings CRUD + search | Not started |
 | 16/H | Content management, reports, moderation, audit UI | Not started |
 | 17 | Content & discovery: more destinations, durations, **map (Leaflet/OSM)**, compare | Deferred |
@@ -64,7 +64,7 @@ the marketplace never dead-ends.
 1. Verify Phase 14/F in production (run SQL, two-account test)
 2. Phase 14.1 — Avatar uploads + password reset (**code complete; verify**)
 3. Phase 14.2 — Bengali i18n (local-market differentiator)
-4. Phase 14.3 — Analytics + PWA (**code complete; verify**)
+4. Phase 14.3 — PWA (**code complete; verify**); analytics **on hold** until launch/promotion (see §11)
 5. Phase 15/G — Admin dashboard (users, guides, trips, bookings)
 6. Phase 16/H — Content management (destinations, guides, packages)
 7. Phase 17 — Map (Leaflet/OSM) + search upgrade (Meilisearch)
@@ -84,8 +84,9 @@ the marketplace never dead-ends.
   JPG/PNG/WebP ≤ 5 MB, URL paste kept as a fallback); change password; sign out.
 - **Password reset** — `/forgot-password` emails a link (Supabase built-in mailer) and
   `/reset-password` sets a new password; a "Forgot password?" link sits on the login form.
-- **PWA + analytics** — hand-written service worker (offline homepage fallback) and
-  manifest; Umami analytics loads only when `VITE_UMAMI_WEBSITE_ID` is set.
+- **PWA** — hand-written service worker (offline homepage fallback) and manifest.
+- **Analytics (built, OFF)** — Umami loads only when `VITE_UMAMI_WEBSITE_ID` is set;
+  intentionally left unset for now (owner decision 2026-12-15). Enable at launch — see §11.
 - **Navbar** — signed-in user menu (desktop) and account block (mobile), including My bookings.
 - **Dashboard** — greeting, live trip/booking/saved-destination counts, quick actions.
 - **Explore** — search, travel-style cards, featured destinations, and planner hand-off.
@@ -408,12 +409,15 @@ Never put the `service_role` / secret key in the frontend.
 **Phase 14.2 — Bengali (bn-BD) i18n**
 - Add react-i18next, translate static copy, keep numbers in BDT
 
-**Phase 14.3 — Analytics + PWA** (code complete; verify in production)
+**Phase 14.3 — PWA shipped; analytics ON HOLD** (owner decision 2026-12-15)
 - Hand-written service worker (`public/sw.js`, cache `tripmate-v1`) + manifest:
   network-first navigations with offline homepage fallback, cache-first hashed assets.
-- Env-gated Umami analytics (`VITE_UMAMI_WEBSITE_ID`): create a free account at
-  cloud.umami.is, add the site, then set `VITE_UMAMI_WEBSITE_ID` in Cloudflare
-  (Settings → Build → Build variables and secrets) and redeploy. Unset = disabled.
+- Analytics code is built but intentionally disabled (no `VITE_UMAMI_WEBSITE_ID` set).
+  **Remind the owner to enable it when**: the site is publicly launched/promoted, ads or
+  social posts start driving traffic, or decisions need visitor numbers. Until then it
+  stays at the end of the queue. To enable: free account at cloud.umami.is → add site →
+  set `VITE_UMAMI_WEBSITE_ID` in Cloudflare (Settings → Build → Build variables and
+  secrets) → redeploy.
 
 **Phase 15/G — Full admin dashboard**
 - Build users, guides, trips, bookings CRUD + search (replace placeholder routes)
