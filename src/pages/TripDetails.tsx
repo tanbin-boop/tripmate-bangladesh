@@ -1,11 +1,15 @@
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowUpRight,
-  Bookmark,
   CalendarDays,
   ChevronRight,
+  ChevronUp,
+  ChevronDown,
   Compass,
   MapPin,
+  Pencil,
+  Plus,
   Printer,
   RefreshCw,
   Share2,
@@ -14,21 +18,34 @@ import {
   Wallet,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Modal } from '../components/ui/Modal'
 import { Reveal } from '../components/ui/Reveal'
 import { useToast } from '../components/ui/toast'
 import { useAuth } from '../context/auth'
+import { origins } from '../data/destinations'
+import { useDestinations } from '../hooks/useDestinations'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { bookingStatusLabel, bookingStatusTone } from '../lib/bookings'
 import type { BookingStatus } from '../lib/bookings'
 import { supabase } from '../lib/supabase'
-import { deleteTrip } from '../lib/trips'
+import {
+  TRIP_STATUSES,
+  createItineraryItem,
+  deleteTrip,
+  deleteItineraryItem,
+  moveItineraryItem,
+  updateTrip,
+  updateItineraryItem,
+} from '../lib/trips'
+import type { TripPatch, TripStatus } from '../lib/trips'
 
 type TripRecord = {
   id: string
   title: string
   status: string
+  destination_id: string | null
   origin: string | null
   start_date: string | null
   end_date: string | null
@@ -132,6 +149,7 @@ export function TripDetails() {
   const { notify } = useToast()
   const { user } = useAuth()
   const userId = user?.id
+  const { data: destinations } = useDestinations()
   const [trip, setTrip] = useState<TripRecord | null>(null)
   const [itinerary, setItinerary] = useState<ItineraryItem[]>([])
   const [budgetItems, setBudgetItems] = useState<BudgetItem[]>([])
@@ -143,6 +161,77 @@ export function TripDetails() {
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
+  const [editingItemId, setEditingItemId] = useState<string | null>(null)
+  const [itemForm, setItemForm] = useState({ title: '', startTime: '', location: '', cost: '', notes: '' })
+  const [itemBusy, setItemBusy] = useState(false)
+  const [itemError, setItemError] = useState('')
+  const [confirmingDeleteItemId, setConfirmingDeleteItemId] = useState<string | null>(null)
+  const [addOpen, setAddOpen] = useState(false)
+  const [addForm, setAddForm] = useState({ dayNumber: '1', title: '', startTime: '', location: '', cost: '', notes: '' })
+  const [addSaving, setAddSaving] = useState(false)
+  const [addError, setAddError] = useState('')
+  const [editOpen, setEditOpen] = useState(false)
+  const [editSaving, setEditSaving] = useState(false)
+  const [editError, setEditError] = useState('')
+  const [editForm, setEditForm] = useState({
+    title: '',
+    destinationId: '',
+    origin: 'Dhaka',
+    startDate: '',
+    endDate: '',
+    travellers: '2',
+    status: 'planned' as TripStatus,
+    notes: '',
+  })
+
+  function openEdit() {
+    if (!trip) return
+    setEditForm({
+      title: trip.title,
+      destinationId: trip.destination_id ?? '',
+      origin: trip.origin ?? 'Dhaka',
+      startDate: trip.start_date ?? '',
+      endDate: trip.end_date ?? '',
+      travellers: String(trip.travellers || 1),
+      status: TRIP_STATUSES.includes(trip.status as TripStatus)
+        ? (trip.status as TripStatus)
+        : 'draft',
+      notes: trip.notes ?? '',
+    })
+    setEditError('')
+    setEditOpen(true)
+  }
+
+  async function handleEditSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!userId || !trip || editSaving) return
+    setEditError('')
+
+    const patch: TripPatch = {
+      title: editForm.title,
+      destinationId: editForm.destinationId || null,
+      origin: editForm.origin,
+      startDate: editForm.startDate || null,
+      endDate: editForm.endDate || null,
+      travellers: Number(editForm.travellers),
+      status: editForm.status,
+      notes: editForm.notes,
+    }
+
+    setEditSaving(true)
+    try {
+      const result = await updateTrip(userId, trip.id, patch)
+      if (result.error) {
+        setEditError(result.error)
+        return
+      }
+      setEditOpen(false)
+      setReloadKey((key) => key + 1)
+      notify('Trip updated.')
+    } finally {
+      setEditSaving(false)
+    }
+  }
 
   usePageMeta({
     title: trip?.title ?? 'Trip details',
@@ -165,7 +254,7 @@ export function TripDetails() {
       const { data: tripData, error: tripError } = await supabase
         .from('trips')
         .select(
-          'id, title, status, origin, start_date, end_date, travellers, budget, notes, created_at, destinations(name, slug)',
+          'id, title, status, destination_id, origin, start_date, end_date, travellers, budget, notes, created_at, destinations(name, slug)',
         )
         .eq('id', id)
         .eq('user_id', userId)
@@ -237,6 +326,138 @@ export function TripDetails() {
 
     notify('Trip deleted.')
     navigate('/saved-trips', { replace: true })
+  }
+
+  async function refetchItinerary() {
+    if (!trip) return
+    const { data, error } = await supabase
+      .from('itinerary_items')
+      .select('id, day_number, start_time, title, location, notes, cost, sort_order')
+      .eq('trip_id', trip.id)
+      .order('day_number', { ascending: true })
+      .order('sort_order', { ascending: true })
+    if (error) {
+      setItemError('Could not refresh the itinerary order. Please reload the page.')
+      return
+    }
+    if (data) setItinerary(data as ItineraryItem[])
+  }
+
+  function startEditItem(item: ItineraryItem) {
+    setItemError('')
+    setEditingItemId(item.id)
+    setItemForm({
+      title: item.title,
+      startTime: item.start_time ?? '',
+      location: item.location ?? '',
+      cost: item.cost != null ? String(item.cost) : '',
+      notes: item.notes ?? '',
+    })
+  }
+
+  async function handleSaveItem(event: FormEvent<HTMLFormElement>, item: ItineraryItem) {
+    event.preventDefault()
+    if (itemBusy) return
+    setItemError('')
+    setItemBusy(true)
+    try {
+      const result = await updateItineraryItem(item.id, {
+        dayNumber: item.day_number,
+        title: itemForm.title,
+        startTime: itemForm.startTime || null,
+        location: itemForm.location,
+        notes: itemForm.notes,
+        cost: itemForm.cost.trim() === '' ? null : Number(itemForm.cost),
+      })
+      if (result.error) {
+        setItemError(result.error)
+        return
+      }
+      setItinerary((current) =>
+        current.map((entry) =>
+          entry.id === item.id
+            ? {
+                ...entry,
+                title: itemForm.title.trim(),
+                start_time: itemForm.startTime || null,
+                location: itemForm.location.trim() || null,
+                notes: itemForm.notes.trim() || null,
+                cost: itemForm.cost.trim() === '' ? null : Number(itemForm.cost),
+              }
+            : entry,
+        ),
+      )
+      setEditingItemId(null)
+      notify('Activity updated.')
+    } finally {
+      setItemBusy(false)
+    }
+  }
+
+  async function handleDeleteItem(item: ItineraryItem) {
+    if (itemBusy) return
+    setItemError('')
+    setItemBusy(true)
+    try {
+      const result = await deleteItineraryItem(item.id)
+      if (result.error) {
+        setItemError(result.error)
+        return
+      }
+      setItinerary((current) => current.filter((entry) => entry.id !== item.id))
+      setConfirmingDeleteItemId(null)
+      notify('Activity removed.')
+    } finally {
+      setItemBusy(false)
+    }
+  }
+
+  async function handleMoveItem(item: ItineraryItem, direction: 'up' | 'down') {
+    if (!trip || itemBusy) return
+    setItemError('')
+    setItemBusy(true)
+    try {
+      const result = await moveItineraryItem(trip.id, item.id, direction)
+      if (result.error) {
+        setItemError(result.error)
+        return
+      }
+      await refetchItinerary()
+    } finally {
+      setItemBusy(false)
+    }
+  }
+
+  async function handleAddItem(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!trip || addSaving) return
+    setAddError('')
+    setAddSaving(true)
+    try {
+      const result = await createItineraryItem(trip.id, {
+        dayNumber: Number(addForm.dayNumber),
+        title: addForm.title,
+        startTime: addForm.startTime || null,
+        location: addForm.location,
+        notes: addForm.notes,
+        cost: addForm.cost.trim() === '' ? null : Number(addForm.cost),
+      })
+      if (result.error || !result.data) {
+        setAddError(result.error ?? 'Could not add this activity.')
+        return
+      }
+      const created = result.data as ItineraryItem
+      setItinerary((current) =>
+        [...current, created].sort(
+          (a, b) => a.day_number - b.day_number || a.sort_order - b.sort_order,
+        ),
+      )
+      setAddForm({ dayNumber: String(created.day_number), title: '', startTime: '', location: '', cost: '', notes: '' })
+      setAddOpen(false)
+      notify('Activity added.')
+    } finally {
+      setAddSaving(false)
+    }
   }
 
   if (loading) {
@@ -507,6 +728,15 @@ export function TripDetails() {
             </div>
 
             <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+              <button
+                type="button"
+                onClick={openEdit}
+                aria-expanded={editOpen}
+                className="btn btn-light btn-sm"
+              >
+                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                Edit trip
+              </button>
               <Link to="/saved-trips" className="btn btn-light btn-sm">
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 Saved trips
@@ -542,6 +772,151 @@ export function TripDetails() {
           </div>
         </Reveal>
 
+        {editOpen ? (
+          <form
+            onSubmit={handleEditSave}
+            noValidate
+            className="mt-6 rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6"
+          >
+            <h2 className="text-[16px] font-extrabold tracking-[-0.03em]">Edit trip</h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="edit-title" className="field-label">Title</label>
+                <input
+                  id="edit-title"
+                  type="text"
+                  value={editForm.title}
+                  onChange={(e) => setEditForm((f) => ({ ...f, title: e.target.value }))}
+                  className="field-control"
+                />
+              </div>
+              <div>
+                <label htmlFor="edit-destination" className="field-label">Destination</label>
+                <select
+                  id="edit-destination"
+                  value={editForm.destinationId}
+                  onChange={(e) => setEditForm((f) => ({ ...f, destinationId: e.target.value }))}
+                  className="field-control"
+                >
+                  <option value="">No destination</option>
+                  {destinations.map((d) => (
+                    <option key={d.dbId} value={d.dbId}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-[11px] text-muted">
+                  Changing destination keeps your current itinerary items — edit them below.
+                </p>
+              </div>
+              <div>
+                <label htmlFor="edit-origin" className="field-label">Starting from</label>
+                <select
+                  id="edit-origin"
+                  value={editForm.origin}
+                  onChange={(e) => setEditForm((f) => ({ ...f, origin: e.target.value }))}
+                  className="field-control"
+                >
+                  {(origins as readonly string[]).includes(editForm.origin) ? null : editForm.origin ? (
+                    <option value={editForm.origin}>{editForm.origin}</option>
+                  ) : null}
+                  {origins.map((origin) => (
+                    <option key={origin} value={origin}>
+                      {origin}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="edit-status" className="field-label">Status</label>
+                <select
+                  id="edit-status"
+                  value={editForm.status}
+                  onChange={(e) =>
+                    setEditForm((f) => ({ ...f, status: e.target.value as TripStatus }))
+                  }
+                  className="field-control"
+                >
+                  {TRIP_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {status.charAt(0).toUpperCase() + status.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="edit-start" className="field-label">Start date</label>
+                <input
+                  id="edit-start"
+                  type="date"
+                  value={editForm.startDate}
+                  onChange={(e) => setEditForm((f) => ({ ...f, startDate: e.target.value }))}
+                  className="field-control"
+                />
+              </div>
+              <div>
+                <label htmlFor="edit-end" className="field-label">End date</label>
+                <input
+                  id="edit-end"
+                  type="date"
+                  value={editForm.endDate}
+                  onChange={(e) => setEditForm((f) => ({ ...f, endDate: e.target.value }))}
+                  className="field-control"
+                />
+              </div>
+              <div>
+                <label htmlFor="edit-travellers" className="field-label">Travellers</label>
+                <input
+                  id="edit-travellers"
+                  type="number"
+                  min="1"
+                  value={editForm.travellers}
+                  onChange={(e) => setEditForm((f) => ({ ...f, travellers: e.target.value }))}
+                  className="field-control"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="edit-notes" className="field-label">Notes</label>
+                <textarea
+                  id="edit-notes"
+                  value={editForm.notes}
+                  onChange={(e) => setEditForm((f) => ({ ...f, notes: e.target.value }))}
+                  rows={3}
+                  className="w-full resize-y rounded-2xl border border-line bg-white px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8"
+                />
+              </div>
+            </div>
+
+            {editError ? (
+              <p
+                role="alert"
+                className="mt-4 flex items-start gap-2 rounded-xl bg-clay/10 px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-clay"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                {editError}
+              </p>
+            ) : null}
+
+            <div className="mt-5 flex flex-wrap gap-2">
+              <button
+                type="submit"
+                disabled={editSaving}
+                className="btn btn-dark btn-sm disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {editSaving ? 'Saving…' : 'Save changes'}
+              </button>
+              <button
+                type="button"
+                disabled={editSaving}
+                onClick={() => setEditOpen(false)}
+                className="btn btn-light btn-sm disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : null}
+
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat) => {
             const Icon = stat.icon
@@ -569,44 +944,237 @@ export function TripDetails() {
                     Your itinerary
                   </h2>
                 </div>
-                <Bookmark className="h-5 w-5 text-pine/40" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAddError('')
+                    if (!addOpen) {
+                      const maxDay = itinerary.reduce(
+                        (max, entry) => Math.max(max, entry.day_number),
+                        1,
+                      )
+                      setAddForm((current) => ({ ...current, dayNumber: String(maxDay) }))
+                    }
+                    setAddOpen((value) => !value)
+                  }}
+                  aria-expanded={addOpen}
+                  className="btn btn-dark btn-sm shrink-0"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Add activity
+                </button>
               </div>
+
+              {itemError && !editingItemId ? (
+                <p
+                  role="alert"
+                  className="mt-4 flex items-start gap-2 rounded-xl bg-clay/10 px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-clay"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  {itemError}
+                </p>
+              ) : null}
 
               {itinerary.length === 0 ? (
                 <p className="mt-5 rounded-2xl border border-dashed border-line bg-cream/50 px-4 py-3.5 text-[12.5px] leading-relaxed text-muted">
-                  This trip does not have itinerary items yet. The editor arrives in a later phase.
+                  No activities yet. Add your first activity to start planning day by day.
                 </p>
               ) : (
                 <ol className="mt-5 space-y-3">
-                  {itinerary.map((item) => (
-                    <li
-                      key={item.id}
-                      className="flex gap-3 rounded-2xl border border-line/80 bg-cream/40 p-4"
-                    >
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-forest text-[11px] font-extrabold text-lime">
-                        D{item.day_number}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-[14px] font-extrabold tracking-[-0.02em]">{item.title}</p>
-                        <p className="mt-1 flex items-center gap-1.5 text-[11px] text-muted">
-                          <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
-                          <span className="truncate">{item.location ?? place}</span>
-                        </p>
-                        {item.notes ? (
-                          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-                            {item.notes}
-                          </p>
-                        ) : null}
-                        {item.cost ? (
-                          <p className="mt-1.5 text-[11px] font-bold text-pine">
-                            {taka(Number(item.cost))}
-                          </p>
-                        ) : null}
-                      </div>
-                    </li>
-                  ))}
+                  {itinerary.map((item) => {
+                    const siblings = itinerary.filter(
+                      (entry) => entry.day_number === item.day_number,
+                    )
+                    const siblingIndex = siblings.findIndex((entry) => entry.id === item.id)
+                    const isEditing = editingItemId === item.id
+                    const confirmingDelete = confirmingDeleteItemId === item.id
+                    return (
+                      <li
+                        key={item.id}
+                        className="flex gap-3 rounded-2xl border border-line/80 bg-cream/40 p-4"
+                      >
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-forest text-[11px] font-extrabold text-lime">
+                          D{item.day_number}
+                        </span>
+                        {isEditing ? (
+                          <form
+                            onSubmit={(event) => void handleSaveItem(event, item)}
+                            noValidate
+                            className="min-w-0 flex-1"
+                          >
+                            <div className="grid gap-3 sm:grid-cols-2">
+                              <div className="sm:col-span-2">
+                                <label htmlFor={`item-title-${item.id}`} className="field-label">Title</label>
+                                <input id={`item-title-${item.id}`} type="text" value={itemForm.title} onChange={(e) => setItemForm((f) => ({ ...f, title: e.target.value }))} className="field-control" />
+                              </div>
+                              <div>
+                                <label htmlFor={`item-time-${item.id}`} className="field-label">Time (optional)</label>
+                                <input id={`item-time-${item.id}`} type="time" value={itemForm.startTime} onChange={(e) => setItemForm((f) => ({ ...f, startTime: e.target.value }))} className="field-control" />
+                              </div>
+                              <div>
+                                <label htmlFor={`item-cost-${item.id}`} className="field-label">Cost (৳, optional)</label>
+                                <input id={`item-cost-${item.id}`} type="number" min="0" value={itemForm.cost} onChange={(e) => setItemForm((f) => ({ ...f, cost: e.target.value }))} className="field-control" />
+                              </div>
+                              <div className="sm:col-span-2">
+                                <label htmlFor={`item-location-${item.id}`} className="field-label">Location (optional)</label>
+                                <input id={`item-location-${item.id}`} type="text" value={itemForm.location} onChange={(e) => setItemForm((f) => ({ ...f, location: e.target.value }))} className="field-control" />
+                              </div>
+                              <div className="sm:col-span-2">
+                                <label htmlFor={`item-notes-${item.id}`} className="field-label">Notes (optional)</label>
+                                <textarea id={`item-notes-${item.id}`} value={itemForm.notes} onChange={(e) => setItemForm((f) => ({ ...f, notes: e.target.value }))} rows={2} className="w-full resize-y rounded-2xl border border-line bg-white px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8" />
+                              </div>
+                            </div>
+                            {itemError ? (
+                              <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-clay/10 px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-clay">
+                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                                {itemError}
+                              </p>
+                            ) : null}
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              <button type="submit" disabled={itemBusy} className="btn btn-dark btn-sm disabled:cursor-not-allowed disabled:opacity-70">
+                                {itemBusy ? 'Saving…' : 'Save activity'}
+                              </button>
+                              <button type="button" disabled={itemBusy} onClick={() => { setEditingItemId(null); setItemError('') }} className="btn btn-light btn-sm disabled:cursor-not-allowed disabled:opacity-70">
+                                Cancel
+                              </button>
+                            </div>
+                          </form>
+                        ) : (
+                          <>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-[14px] font-extrabold tracking-[-0.02em]">{item.title}</p>
+                              <p className="mt-1 flex items-center gap-1.5 text-[11px] text-muted">
+                                <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                <span className="truncate">{item.location ?? place}</span>
+                                {item.start_time ? <span>· {item.start_time.slice(0, 5)}</span> : null}
+                              </p>
+                              {item.notes ? (
+                                <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+                                  {item.notes}
+                                </p>
+                              ) : null}
+                              {item.cost ? (
+                                <p className="mt-1.5 text-[11px] font-bold text-pine">
+                                  {taka(Number(item.cost))}
+                                </p>
+                              ) : null}
+                            </div>
+                            <div className="flex shrink-0 flex-col gap-1">
+                              <button
+                                type="button"
+                                disabled={itemBusy || siblingIndex <= 0}
+                                onClick={() => void handleMoveItem(item, 'up')}
+                                aria-label={`Move ${item.title} up`}
+                                className="grid h-8 w-8 place-items-center rounded-full bg-white text-muted ring-1 ring-line transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={itemBusy || siblingIndex >= siblings.length - 1}
+                                onClick={() => void handleMoveItem(item, 'down')}
+                                aria-label={`Move ${item.title} down`}
+                                className="grid h-8 w-8 place-items-center rounded-full bg-white text-muted ring-1 ring-line transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={itemBusy}
+                                onClick={() => startEditItem(item)}
+                                aria-label={`Edit ${item.title}`}
+                                className="grid h-8 w-8 place-items-center rounded-full bg-white text-muted ring-1 ring-line transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                <Pencil className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                              {confirmingDelete ? (
+                                <button
+                                  type="button"
+                                  disabled={itemBusy}
+                                  onClick={() => void handleDeleteItem(item)}
+                                  className="rounded-full bg-clay px-2.5 py-1 text-[10px] font-bold whitespace-nowrap text-white disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                  Confirm remove
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={itemBusy}
+                                  onClick={() => setConfirmingDeleteItemId(item.id)}
+                                  aria-label={`Remove ${item.title}`}
+                                  className="grid h-8 w-8 place-items-center rounded-full bg-white text-clay ring-1 ring-line transition hover:bg-clay/10 disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                </button>
+                              )}
+                              {confirmingDelete ? (
+                                <button
+                                  type="button"
+                                  disabled={itemBusy}
+                                  onClick={() => setConfirmingDeleteItemId(null)}
+                                  className="text-[10px] font-bold text-muted underline underline-offset-2"
+                                >
+                                  Keep it
+                                </button>
+                              ) : null}
+                            </div>
+                          </>
+                        )}
+                      </li>
+                    )
+                  })}
                 </ol>
               )}
+
+              {addOpen ? (
+                <form
+                  onSubmit={handleAddItem}
+                  noValidate
+                  className="mt-4 rounded-2xl border border-line bg-white p-4"
+                >
+                  <h3 className="text-[14px] font-extrabold tracking-[-0.02em]">New activity</h3>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+                      <label htmlFor="add-item-title" className="field-label">Title</label>
+                      <input id="add-item-title" type="text" value={addForm.title} onChange={(e) => setAddForm((f) => ({ ...f, title: e.target.value }))} placeholder="Sunrise hike" className="field-control" />
+                    </div>
+                    <div>
+                      <label htmlFor="add-item-day" className="field-label">Day</label>
+                      <input id="add-item-day" type="number" min="1" value={addForm.dayNumber} onChange={(e) => setAddForm((f) => ({ ...f, dayNumber: e.target.value }))} className="field-control" />
+                    </div>
+                    <div>
+                      <label htmlFor="add-item-time" className="field-label">Time (optional)</label>
+                      <input id="add-item-time" type="time" value={addForm.startTime} onChange={(e) => setAddForm((f) => ({ ...f, startTime: e.target.value }))} className="field-control" />
+                    </div>
+                    <div>
+                      <label htmlFor="add-item-location" className="field-label">Location (optional)</label>
+                      <input id="add-item-location" type="text" value={addForm.location} onChange={(e) => setAddForm((f) => ({ ...f, location: e.target.value }))} className="field-control" />
+                    </div>
+                    <div>
+                      <label htmlFor="add-item-cost" className="field-label">Cost (৳, optional)</label>
+                      <input id="add-item-cost" type="number" min="0" value={addForm.cost} onChange={(e) => setAddForm((f) => ({ ...f, cost: e.target.value }))} className="field-control" />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label htmlFor="add-item-notes" className="field-label">Notes (optional)</label>
+                      <textarea id="add-item-notes" value={addForm.notes} onChange={(e) => setAddForm((f) => ({ ...f, notes: e.target.value }))} rows={2} className="w-full resize-y rounded-2xl border border-line bg-white px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8" />
+                    </div>
+                  </div>
+                  {addError ? (
+                    <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-clay/10 px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-clay">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      {addError}
+                    </p>
+                  ) : null}
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <button type="submit" disabled={addSaving} className="btn btn-dark btn-sm disabled:cursor-not-allowed disabled:opacity-70">
+                      {addSaving ? 'Adding…' : 'Add activity'}
+                    </button>
+                    <button type="button" disabled={addSaving} onClick={() => setAddOpen(false)} className="btn btn-light btn-sm disabled:cursor-not-allowed disabled:opacity-70">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              ) : null}
             </div>
           </Reveal>
 

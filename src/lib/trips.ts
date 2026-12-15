@@ -134,3 +134,247 @@ export async function deleteTrip(
 
   return { error: null }
 }
+
+export type TripStatus = 'draft' | 'planned' | 'completed' | 'cancelled'
+
+export const TRIP_STATUSES: TripStatus[] = ['draft', 'planned', 'completed', 'cancelled']
+
+export type TripPatch = {
+  title?: string
+  destinationId?: string | null
+  origin?: string | null
+  startDate?: string | null
+  endDate?: string | null
+  travellers?: number
+  status?: TripStatus
+  notes?: string | null
+}
+
+export type ItineraryInput = {
+  dayNumber: number
+  startTime?: string | null
+  title: string
+  location?: string | null
+  notes?: string | null
+  cost?: number | null
+}
+
+export function validateTripPatch(patch: TripPatch): string | null {
+  if (patch.title !== undefined && !patch.title.trim()) {
+    return 'Enter a trip title.'
+  }
+  if (patch.travellers !== undefined && (!Number.isFinite(patch.travellers) || patch.travellers < 1)) {
+    return 'At least 1 traveller is required.'
+  }
+  if (patch.status !== undefined && !TRIP_STATUSES.includes(patch.status)) {
+    return 'Choose a valid trip status.'
+  }
+  if (patch.startDate && patch.endDate && patch.endDate < patch.startDate) {
+    return 'End date must be on or after the start date.'
+  }
+  return null
+}
+
+export function validateItineraryInput(input: ItineraryInput): string | null {
+  if (!input.title.trim()) return 'Enter an activity title.'
+  if (!Number.isInteger(input.dayNumber) || input.dayNumber < 1) {
+    return 'Day number must be at least 1.'
+  }
+  if (input.cost != null && (Number.isNaN(input.cost) || input.cost < 0)) {
+    return 'Cost cannot be negative.'
+  }
+  return null
+}
+
+/** Items must already be sorted by sort_order within their day. */
+export function neighborSwap<T extends { id: string }>(
+  items: T[],
+  itemId: string,
+  direction: 'up' | 'down',
+): [T, T] | null {
+  const index = items.findIndex((item) => item.id === itemId)
+  if (index === -1) return null
+
+  if (direction === 'up') {
+    if (index === 0) return null
+    return [items[index - 1] as T, items[index] as T]
+  }
+
+  if (index === items.length - 1) return null
+  return [items[index] as T, items[index + 1] as T]
+}
+
+export async function updateTrip(
+  userId: string,
+  tripId: string,
+  patch: TripPatch,
+): Promise<{ error: string | null }> {
+  const validationError = validateTripPatch(patch)
+  if (validationError) return { error: validationError }
+
+  const row: Record<string, unknown> = { updated_at: new Date().toISOString() }
+  if (patch.title !== undefined) row.title = patch.title.trim()
+  if (patch.destinationId !== undefined) row.destination_id = patch.destinationId
+  if (patch.origin !== undefined) row.origin = patch.origin?.trim() || null
+  if (patch.startDate !== undefined) row.start_date = patch.startDate || null
+  if (patch.endDate !== undefined) row.end_date = patch.endDate || null
+  if (patch.travellers !== undefined) row.travellers = patch.travellers
+  if (patch.status !== undefined) row.status = patch.status
+  if (patch.notes !== undefined) row.notes = patch.notes?.trim() || null
+
+  const { data, error } = await supabase
+    .from('trips')
+    .update(row)
+    .eq('id', tripId)
+    .eq('user_id', userId)
+    .select('id')
+
+  if (error || !data || data.length === 0) {
+    return { error: 'Could not save this trip. Please try again.' }
+  }
+
+  return { error: null }
+}
+
+type ItineraryRow = {
+  id: string
+  trip_id: string
+  day_number: number
+  start_time: string | null
+  title: string
+  location: string | null
+  notes: string | null
+  cost: number | null
+  sort_order: number
+}
+
+function toItineraryRow(tripId: string, input: ItineraryInput, sortOrder: number) {
+  return {
+    trip_id: tripId,
+    day_number: input.dayNumber,
+    start_time: input.startTime?.trim() || null,
+    title: input.title.trim(),
+    location: input.location?.trim() || null,
+    notes: input.notes?.trim() || null,
+    cost: input.cost ?? null,
+    sort_order: sortOrder,
+  }
+}
+
+export async function createItineraryItem(tripId: string, input: ItineraryInput) {
+  const validationError = validateItineraryInput(input)
+  if (validationError) return { data: null, error: validationError }
+
+  const { data: last } = await supabase
+    .from('itinerary_items')
+    .select('sort_order')
+    .eq('trip_id', tripId)
+    .eq('day_number', input.dayNumber)
+    .order('sort_order', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  const nextOrder = ((last?.sort_order as number | undefined) ?? -1) + 1
+  const { data, error } = await supabase
+    .from('itinerary_items')
+    .insert(toItineraryRow(tripId, input, nextOrder))
+    .select('*')
+    .single()
+
+  if (error) {
+    return { data: null, error: 'Could not add this activity. Please try again.' }
+  }
+
+  return { data: data as ItineraryRow, error: null }
+}
+
+export async function updateItineraryItem(itemId: string, input: ItineraryInput) {
+  const validationError = validateItineraryInput(input)
+  if (validationError) return { error: validationError }
+
+  const { data, error } = await supabase
+    .from('itinerary_items')
+    .update({
+      day_number: input.dayNumber,
+      start_time: input.startTime?.trim() || null,
+      title: input.title.trim(),
+      location: input.location?.trim() || null,
+      notes: input.notes?.trim() || null,
+      cost: input.cost ?? null,
+    })
+    .eq('id', itemId)
+    .select('id')
+
+  if (error || !data || data.length === 0) {
+    return { error: 'Could not save this activity. Please try again.' }
+  }
+
+  return { error: null }
+}
+
+export async function deleteItineraryItem(itemId: string) {
+  const { data, error } = await supabase
+    .from('itinerary_items')
+    .delete()
+    .eq('id', itemId)
+    .select('id')
+  if (error || !data || data.length === 0) {
+    return { error: 'Could not remove this activity. Please try again.' }
+  }
+
+  return { error: null }
+}
+
+export async function moveItineraryItem(
+  tripId: string,
+  itemId: string,
+  direction: 'up' | 'down',
+) {
+  const { data, error } = await supabase
+    .from('itinerary_items')
+    .select('id, day_number, sort_order')
+    .eq('trip_id', tripId)
+    .order('day_number', { ascending: true })
+    .order('sort_order', { ascending: true })
+
+  if (error) {
+    return { error: 'Could not reorder activities. Please try again.' }
+  }
+
+  const rows = (data ?? []) as Array<{ id: string; day_number: number; sort_order: number }>
+  const moving = rows.find((row) => row.id === itemId)
+  if (!moving) return { error: null }
+
+  const siblings = rows.filter((row) => row.day_number === moving.day_number)
+  const pair = neighborSwap(siblings, itemId, direction)
+  if (!pair) return { error: null }
+
+  const [first, second] = pair
+  const firstOriginalOrder = first!.sort_order
+  const secondOriginalOrder = second!.sort_order
+
+  const firstUpdate = await supabase
+    .from('itinerary_items')
+    .update({ sort_order: secondOriginalOrder })
+    .eq('id', first!.id)
+    .select('id')
+  if (firstUpdate.error || !firstUpdate.data || firstUpdate.data.length === 0) {
+    return { error: 'Could not reorder activities. Please try again.' }
+  }
+
+  const secondUpdate = await supabase
+    .from('itinerary_items')
+    .update({ sort_order: firstOriginalOrder })
+    .eq('id', second!.id)
+    .select('id')
+  if (secondUpdate.error || !secondUpdate.data || secondUpdate.data.length === 0) {
+    // Best-effort rollback so a half-applied swap never leaves tied orders.
+    await supabase
+      .from('itinerary_items')
+      .update({ sort_order: firstOriginalOrder })
+      .eq('id', first!.id)
+    return { error: 'Could not reorder activities. Please try again.' }
+  }
+
+  return { error: null }
+}
