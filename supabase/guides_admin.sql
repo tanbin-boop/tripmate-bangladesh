@@ -1678,6 +1678,7 @@ grant select, insert, update, delete on public.reviews to authenticated;
 grant select, insert, update on public.notifications to authenticated;
 grant select, insert, update on public.reports to authenticated;
 grant select, insert on public.admin_audit_logs to authenticated;
+grant insert, update, delete on public.destinations to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Existing data consistency
