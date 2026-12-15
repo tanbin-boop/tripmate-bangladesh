@@ -1,7 +1,7 @@
 # TripMate Bangladesh — Development Status
 
 Last updated: 2026-12-15
-Current phase: **Phase 16/H — Content management, reports & moderation shipped (code complete; verify in production)**
+Current phase: **Phase 17 — Discovery maps shipped (code complete; verify in production); search upgrade deferred until >50 listings**
 Backend: **Supabase Free** (Postgres + Auth + Row Level Security)
 Frontend host target: **Cloudflare Workers (Static Assets) Free**
 
@@ -28,7 +28,7 @@ and what visible changes the owner can expect. Only proceed after the owner says
 | Auth client | `@supabase/supabase-js` | Publishable key only |
 | Hosting | Cloudflare Workers (Static Assets) | `wrangler.jsonc` SPA fallback |
 | Lint | oxlint | `npm run lint` |
-| Tests | Vitest | `npm test`; 80 unit tests |
+| Tests | Vitest | `npm test`; 83 unit tests |
 
 ---
 
@@ -55,7 +55,7 @@ and what visible changes the owner can expect. Only proceed after the owner says
 | 14.3 | **PWA** (hand-written SW + manifest); **Analytics** (Umami, env-gated) | PWA code complete; verify. Analytics built, **on hold** |
 | 15/G | Full admin dashboard: users, guides, trips, bookings + search | Code complete; verify |
 | 16/H | Content management, reports, moderation, audit UI | Code complete; verify |
-| 17 | Content & discovery: more destinations, durations, **map (Leaflet/OSM)**, compare | Deferred |
+| 17 | **Map (Leaflet/OSM)**; search upgrade when >50 listings | Map code complete; verify. Search deferred |
 | 18 | Accounts & polish: **trip editing/rescheduling**, deeper dashboard reporting | Deferred |
 | 19 | Itinerary editor, AI assistant | Deferred |
 
@@ -71,7 +71,7 @@ the marketplace never dead-ends.
 4. Phase 14.3 — PWA (**code complete; verify**); analytics **on hold** until launch/promotion (see §11)
 5. Phase 15/G — Admin dashboard (**code complete; verify**)
 6. Phase 16/H — Content management (**code complete; verify**)
-7. Phase 17 — Map (Leaflet/OSM) + search upgrade (Meilisearch)
+7. Phase 17 — Map (**code complete; verify**); search upgrade deferred until >50 listings
 8. Phase 18 — Trip editing / itinerary builder
 9. Phase 19 — AI itinerary assistant
 
@@ -91,6 +91,8 @@ the marketplace never dead-ends.
 - **Language toggle** — EN/বাংলা switch in the navbar (persisted); navigation, footer,
   homepage hero, and auth form translate, with English fallback for untranslated strings.
 - **PWA** — hand-written service worker (offline homepage fallback) and manifest.
+- **Maps** — lazy Leaflet/OpenStreetMap cards on destination pages and guide service areas;
+  coordinates keyed by slug in `src/data/destinationCoords.ts`.
 - **Analytics (built, OFF)** — Umami loads only when `VITE_UMAMI_WEBSITE_ID` is set;
   intentionally left unset for now (owner decision 2026-12-15). Enable at launch — see §11.
 - **Admin dashboard** — `/admin/users` (search by name/phone, suspend/restore with audit
@@ -198,7 +200,7 @@ the marketplace never dead-ends.
   grouped by division, instead of typing a free-text location.
 - **Public discovery links** — “Guides” is in the main navigation, footer, and sitemap;
   `/guides` stays indexable while the private `/guide/` portal is blocked in robots.
-- **Quality gates** — `npm run lint`, `npm test` (80 tests), and `npm run build` all pass.
+- **Quality gates** — `npm run lint`, `npm test` (83 tests), and `npm run build` all pass.
 
 ### One-time setup still required
 
@@ -452,9 +454,10 @@ Never put the `service_role` / secret key in the frontend.
   `/admin/reports` inbox with status workflow, guide suspend/hide actions, and audit logging.
 - `/admin/activity`: read-only admin audit log. No new SQL was required.
 
-**Phase 17 — Discovery upgrades**
-- Leaflet + OpenStreetMap on DestinationDetails + Guide profiles
-- Meilisearch/Algolia when records > 50
+**Phase 17 — Discovery upgrades** (map shipped; search deferred)
+- Leaflet + OpenStreetMap on DestinationDetails ("Where it is") and Guide profiles
+  ("Where they guide" pins), lazy-loaded; coordinates in `src/data/destinationCoords.ts`.
+- Search upgrade (Meilisearch/Algolia) deferred until destination/guide count passes ~50.
 
 **Phase 18 — Trip editing**
 - Reschedule, itinerary edit (currently only delete + re-save)

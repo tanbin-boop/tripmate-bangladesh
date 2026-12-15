@@ -15,12 +15,13 @@ import {
   X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/auth'
 import { useAuthModal } from '../context/auth-modal'
 import { useToast } from '../components/ui/toast'
+import { pinsForSlugs } from '../data/destinationCoords'
 import { useDestinations } from '../hooks/useDestinations'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { formatDateKey } from '../lib/calendar'
@@ -37,6 +38,10 @@ import {
 import type { GuideService } from '../lib/guideServices'
 import { fetchGuideReviews, formatReviewDate, summarizeReviews } from '../lib/reviews'
 import type { GuideReview } from '../lib/reviews'
+
+const MapCard = lazy(() =>
+  import('../components/MapCard').then((m) => ({ default: m.MapCard })),
+)
 
 export function GuideDetails() {
   const { guideId } = useParams<{ guideId: string }>()
@@ -214,6 +219,7 @@ export function GuideDetails() {
     name: destinationNames.get(slug) ?? slug,
   }))
   const reviewSummary = summarizeReviews(reviews)
+  const guidePins = pinsForSlugs(areaNames)
 
   return (
     <section className="bg-cream pt-28 pb-16 md:pt-32 md:pb-24">
@@ -548,6 +554,17 @@ export function GuideDetails() {
                   ))}
                 </div>
               )}
+              {guidePins.length > 0 ? (
+                <div className="mt-4">
+                  <Suspense
+                    fallback={
+                      <div className="h-72 animate-pulse rounded-2xl bg-cream" aria-hidden="true" />
+                    }
+                  >
+                    <MapCard pins={guidePins} label="Map of guiding areas" />
+                  </Suspense>
+                </div>
+              ) : null}
             </section>
 
             <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
