@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MapPin } from '../data/destinationCoords'
 
 const PIN_HTML =
@@ -6,6 +6,7 @@ const PIN_HTML =
 
 export function MapCard({ pins, label }: { pins: MapPin[]; label?: string }) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const [failed, setFailed] = useState(false)
   const pinsJson = useMemo(() => JSON.stringify(pins), [pins])
 
   useEffect(() => {
@@ -46,7 +47,8 @@ export function MapCard({ pins, label }: { pins: MapPin[]; label?: string }) {
         map.fitBounds(L.latLngBounds(latLngs), { padding: [32, 32], maxZoom: 12 })
       }
     })().catch(() => {
-      // Maps are progressive enhancement — never break the page.
+      // Maps are progressive enhancement — show a fallback instead of a blank box.
+      if (!cancelled) setFailed(true)
     })
 
     return () => {
@@ -56,6 +58,18 @@ export function MapCard({ pins, label }: { pins: MapPin[]; label?: string }) {
   }, [pinsJson])
 
   if (pins.length === 0) return null
+
+  if (failed) {
+    return (
+      <div
+        role="img"
+        aria-label={label ?? 'Map'}
+        className="grid h-72 w-full place-items-center rounded-2xl bg-cream text-[13px] text-muted"
+      >
+        Map unavailable right now.
+      </div>
+    )
+  }
 
   return (
     <div
