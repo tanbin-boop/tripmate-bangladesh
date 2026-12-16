@@ -77,7 +77,7 @@ export async function handleAssistant(
   const groqResponse = await fetchImpl('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${env.GROQ_API_KEY}`,
+      Authorization: `Bearer ${env.GROQ_API_KEY.trim()}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
@@ -96,7 +96,21 @@ export async function handleAssistant(
     )
   }
   if (!groqResponse.ok) {
-    return json({ error: 'The assistant is unavailable right now. Please try again later.' }, 502)
+    // Temporary debug: surface Groq's own error text so the owner can report it.
+    const detail = await groqResponse.text().catch(() => '')
+    let hint = detail.slice(0, 160)
+    try {
+      const parsed = JSON.parse(detail) as { error?: { message?: unknown } }
+      if (typeof parsed.error?.message === 'string') hint = parsed.error.message.slice(0, 160)
+    } catch {
+      // keep raw text snippet
+    }
+    return json(
+      {
+        error: `The assistant is unavailable right now. Please try again later. (Groq ${groqResponse.status}: ${hint})`,
+      },
+      502,
+    )
   }
 
   const payload = (await groqResponse.json().catch(() => null)) as
