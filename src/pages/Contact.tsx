@@ -6,7 +6,7 @@ export function Contact() {
       eyebrow="Contact"
       title={
         <>
-          Say <span className="serif-accent text-pine">hello.</span>
+          Say <span className="serif-accent text-accent">hello.</span>
         </>
       }
       description="A contact form with validation and a clear delivery status. Until a backend email service is configured, the form will not send messages."

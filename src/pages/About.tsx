@@ -6,7 +6,7 @@ export function About() {
       eyebrow="About us"
       title={
         <>
-          Built for travellers <span className="serif-accent text-pine">here.</span>
+          Built for travellers <span className="serif-accent text-accent">here.</span>
         </>
       }
       description="The story behind TripMate, the problem it solves for travellers in Bangladesh, and where the product is heading. The homepage footer currently carries the short version."

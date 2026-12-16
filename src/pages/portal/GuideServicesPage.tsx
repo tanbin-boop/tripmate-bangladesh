@@ -80,8 +80,8 @@ export function GuideServicesPage() {
 
   if (!profile) {
     return (
-      <div className="mx-auto max-w-2xl rounded-[1.5rem] border border-line bg-white p-6 shadow-card sm:p-8">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lime-soft text-forest">
+      <div className="mx-auto max-w-2xl rounded-[1.5rem] border border-line bg-surface p-6 shadow-card sm:p-8">
+        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lime-soft text-brand">
           <BadgeCheck className="h-5 w-5" aria-hidden="true" />
         </span>
         <h1 className="mt-4 text-[24px] leading-tight font-extrabold tracking-[-0.04em]">
@@ -189,9 +189,9 @@ export function GuideServicesPage() {
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="eyebrow text-pine">Services and pricing</span>
+          <span className="eyebrow text-accent">Services and pricing</span>
           <h1 className="mt-3 text-[clamp(1.8rem,3.5vw,2.7rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-            Set your <span className="serif-accent text-pine">rate.</span>
+            Set your <span className="serif-accent text-accent">rate.</span>
           </h1>
           <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-muted">
             Create clear offers with BDT pricing, group limits, and what is included. Travellers
@@ -213,7 +213,7 @@ export function GuideServicesPage() {
       </div>
 
       {!approved ? (
-        <div className="mt-5 flex flex-col gap-2 rounded-2xl border border-line bg-white px-4 py-3.5 text-[12px] leading-relaxed text-muted shadow-card sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-5 flex flex-col gap-2 rounded-2xl border border-line bg-surface px-4 py-3.5 text-[12px] leading-relaxed text-muted shadow-card sm:flex-row sm:items-center sm:justify-between">
           <span>
             You can prepare services now, but they stay hidden from travellers until your guide
             profile is approved.
@@ -282,8 +282,8 @@ export function GuideServicesPage() {
       </div>
 
       {services.length === 0 && !editor && !servicesError ? (
-        <div className="mt-4 rounded-[1.5rem] border border-dashed border-line bg-white/60 p-8 text-center sm:p-10">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-lime-soft text-forest">
+        <div className="mt-4 rounded-[1.5rem] border border-dashed border-line bg-surface/60 p-8 text-center sm:p-10">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-lime-soft text-brand">
             <CalendarDays className="h-5 w-5" aria-hidden="true" />
           </span>
           <h3 className="mt-4 text-[18px] font-extrabold tracking-[-0.035em]">
@@ -310,7 +310,7 @@ export function GuideServicesPage() {
             return (
               <article
                 key={service.id}
-                className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6"
+                className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -321,10 +321,10 @@ export function GuideServicesPage() {
                       <span
                         className={`rounded-full px-2 py-0.5 text-2xs font-bold tracking-[0.1em] uppercase ${
                           publicState === 'Live'
-                            ? 'bg-lime-soft text-forest'
+                            ? 'bg-lime-soft text-brand'
                             : publicState === 'Hidden'
                               ? 'bg-sand/60 text-ink'
-                              : 'bg-cream text-muted ring-1 ring-line'
+                              : 'bg-canvas text-muted ring-1 ring-line'
                         }`}
                       >
                         {publicState}
@@ -445,8 +445,8 @@ function SummaryStat({
   icon: LucideIcon
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-line bg-white p-4 shadow-card">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-cream text-pine">
+    <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-canvas text-accent">
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
       <div>
@@ -477,7 +477,7 @@ function TagList({
             <span
               key={item}
               className={`rounded-full px-2.5 py-1 text-2xs font-bold ${
-                tone === 'lime' ? 'bg-lime-soft text-forest' : 'bg-clay/10 text-clay'
+                tone === 'lime' ? 'bg-lime-soft text-brand' : 'bg-clay/10 text-clay'
               }`}
             >
               {item}

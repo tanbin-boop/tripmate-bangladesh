@@ -59,8 +59,8 @@ describe('booking helpers', () => {
   it('labels and tones every booking status', () => {
     expect(bookingStatusLabel('pending')).toBe('Pending')
     expect(bookingStatusLabel('rejected')).toBe('Declined')
-    expect(bookingStatusTone('pending')).toContain('text-[#8a5a00]')
-    expect(bookingStatusTone('accepted')).toContain('text-forest')
+    expect(bookingStatusTone('pending')).toContain('text-warning')
+    expect(bookingStatusTone('accepted')).toContain('text-brand')
     expect(bookingStatusTone('cancelled')).toContain('text-clay')
   })
 })

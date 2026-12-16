@@ -20,6 +20,7 @@ import type { Profile } from '../context/auth'
 import { useLanguage } from '../context/language'
 import { hasPortalAccess } from '../lib/roles'
 import { LanguageToggle } from './LanguageToggle'
+import { ThemeToggle } from './ThemeToggle'
 import { Logo } from './ui/Logo'
 import { useToast } from './ui/toast'
 
@@ -149,7 +150,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-300 ${
         solid
-          ? 'bg-white/95 shadow-[0_12px_40px_-30px_rgba(18,59,50,0.55)] backdrop-blur-xl'
+          ? 'bg-surface/95 shadow-[0_12px_40px_-30px_rgba(18,59,50,0.55)] backdrop-blur-xl'
           : 'bg-transparent'
       }`}
     >
@@ -181,8 +182,8 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                       ? 'text-ink'
                       : 'text-cream'
                     : solid
-                      ? 'text-muted hover:text-forest'
-                      : 'text-cream/65 hover:text-forest'
+                      ? 'text-muted hover:text-brand'
+                      : 'text-cream/65 hover:text-brand'
                 }`}
               >
                 <span
@@ -202,6 +203,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
         </div>
 
         <div className="hidden items-center gap-3 lg:flex">
+          <ThemeToggle />
           <LanguageToggle />
           {loading ? (
             <div
@@ -217,7 +219,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                 aria-haspopup="menu"
                 className={`flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 ring-1 transition ${
                   solid
-                    ? 'bg-white text-ink ring-line hover:ring-forest/25'
+                    ? 'bg-surface text-ink ring-line hover:ring-forest/25'
                     : 'bg-white/10 text-cream ring-white/20 hover:bg-white/15'
                 }`}
               >
@@ -242,7 +244,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                       duration: reduceMotion ? 0 : 0.18,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-line bg-white p-1.5 shadow-lift"
+                    className="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-lift"
                   >
                     <div className="px-3 py-2">
                       <p className="truncate text-[13px] font-bold text-ink">{displayName}</p>
@@ -352,7 +354,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
           aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
           className={`grid h-11 w-11 place-items-center rounded-full ring-1 transition-colors lg:hidden ${
             solid
-              ? 'bg-cream text-ink ring-line'
+              ? 'bg-canvas text-ink ring-line'
               : 'bg-white/10 text-cream ring-white/20 backdrop-blur-sm'
           }`}
         >
@@ -383,7 +385,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: reduceMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-x-0 top-20 z-50 max-h-[calc(100vh-5rem)] overflow-y-auto border-b border-line bg-cream px-5 pt-4 pb-8 shadow-[0_30px_60px_-30px_rgba(18,59,50,0.4)] lg:hidden"
+              className="fixed inset-x-0 top-20 z-50 max-h-[calc(100vh-5rem)] overflow-y-auto border-b border-line bg-canvas px-5 pt-4 pb-8 shadow-[0_30px_60px_-30px_rgba(18,59,50,0.4)] lg:hidden"
             >
               <div className="mx-auto max-w-lg">
                 <div className="flex flex-col">
@@ -401,7 +403,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                         to={link.to}
                         onClick={() => setOpen(false)}
                         className={`flex items-center justify-between border-b border-line/80 py-4 text-[17px] font-bold tracking-[-0.02em] ${
-                          active === link.id ? 'text-forest' : 'text-ink'
+                          active === link.id ? 'text-brand' : 'text-ink'
                         }`}
                       >
                         <span className="flex items-center gap-3">
@@ -418,7 +420,8 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                   ))}
                 </div>
 
-                <div className="mt-4 flex justify-center lg:hidden">
+                <div className="mt-4 flex items-center justify-center gap-2 lg:hidden">
+                  <ThemeToggle />
                   <LanguageToggle />
                 </div>
 
@@ -428,7 +431,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
                     aria-hidden="true"
                   />
                 ) : user ? (
-                  <div className="mt-6 rounded-2xl border border-line bg-white p-4">
+                  <div className="mt-6 rounded-2xl border border-line bg-surface p-4">
                     <div className="flex items-center gap-3">
                       <UserAvatar profile={profile} email={user.email} />
                       <div className="min-w-0">
@@ -580,7 +583,7 @@ function NavMenuItem({
       to={to}
       role="menuitem"
       onClick={onClick}
-      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12.5px] font-semibold text-ink transition hover:bg-cream"
+      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12.5px] font-semibold text-ink transition hover:bg-canvas"
     >
       <Icon className="h-4 w-4 text-muted" aria-hidden="true" />
       {children}

@@ -22,8 +22,8 @@ const filters = [
 ]
 
 function statusTone(status: string) {
-  if (status === 'open') return 'bg-[#FFF3D6] text-[#8A5A00]'
-  if (status === 'reviewing') return 'bg-lime-soft text-forest'
+  if (status === 'open') return 'bg-warning-soft text-warning'
+  if (status === 'reviewing') return 'bg-lime-soft text-brand'
   if (status === 'resolved') return 'bg-forest text-lime'
   return 'bg-line text-muted'
 }
@@ -166,9 +166,9 @@ export function AdminReportsPage() {
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="eyebrow text-pine">Admin · reports</span>
+          <span className="eyebrow text-accent">Admin · reports</span>
           <h1 className="mt-3 text-[clamp(1.8rem,3.5vw,2.7rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-            Reports <span className="serif-accent text-pine">inbox.</span>
+            Reports <span className="serif-accent text-accent">inbox.</span>
           </h1>
           <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-muted">
             Reports from travellers about guides. Review each one, note the outcome, and
@@ -191,7 +191,7 @@ export function AdminReportsPage() {
             className={`rounded-full px-3.5 py-2 text-[11px] font-bold transition ${
               filter === item.value
                 ? 'bg-forest text-cream'
-                : 'border border-line bg-white text-muted hover:border-pine/25 hover:text-ink'
+                : 'border border-line bg-surface text-muted hover:border-pine/25 hover:text-ink'
             }`}
           >
             {item.label}
@@ -214,11 +214,11 @@ export function AdminReportsPage() {
       {loading ? (
         <div className="mt-5 grid gap-3">
           {[0, 1, 2].map((item) => (
-            <div key={item} className="h-36 animate-pulse rounded-[1.25rem] bg-white/70" />
+            <div key={item} className="h-36 animate-pulse rounded-[1.25rem] bg-surface/70" />
           ))}
         </div>
       ) : visible.length === 0 ? (
-        <div className="mt-5 rounded-[1.5rem] border border-dashed border-line bg-white/60 p-8 text-center">
+        <div className="mt-5 rounded-[1.5rem] border border-dashed border-line bg-surface/60 p-8 text-center">
           <p className="text-[15px] font-extrabold tracking-[-0.03em]">No reports here.</p>
           <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
             {filter === 'all' ? 'Traveller reports will appear here.' : 'No reports match this status yet.'}
@@ -234,7 +234,7 @@ export function AdminReportsPage() {
             return (
               <li
                 key={report.id}
-                className="rounded-[1.25rem] border border-line bg-white p-4 shadow-card sm:p-5"
+                className="rounded-[1.25rem] border border-line bg-surface p-4 shadow-card sm:p-5"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF3D6] px-2.5 py-1 text-2xs font-bold tracking-[0.1em] text-[#8A5A00] uppercase">
@@ -256,7 +256,7 @@ export function AdminReportsPage() {
                   </span>
                 </p>
                 {report.details ? (
-                  <p className="mt-1.5 rounded-xl bg-cream px-3 py-2.5 text-[12.5px] leading-relaxed text-ink/80">
+                  <p className="mt-1.5 rounded-xl bg-canvas px-3 py-2.5 text-[12.5px] leading-relaxed text-ink/80">
                     {report.details}
                   </p>
                 ) : null}

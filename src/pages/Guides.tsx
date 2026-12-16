@@ -76,7 +76,7 @@ export function Guides() {
   }
 
   return (
-    <section className="bg-cream pt-28 pb-16 md:pt-32 md:pb-24">
+    <section className="bg-canvas pt-28 pb-16 md:pt-32 md:pb-24">
       <div className="container-x">
         <div className="relative overflow-hidden rounded-[2rem] bg-forest p-6 text-cream shadow-soft sm:p-9">
           <span
@@ -108,7 +108,7 @@ export function Guides() {
           </div>
         </div>
 
-        <div className="mt-5 rounded-[1.5rem] border border-line bg-white p-3.5 shadow-card">
+        <div className="mt-5 rounded-[1.5rem] border border-line bg-surface p-3.5 shadow-card">
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto]">
             <div className="field-shell flex items-center gap-2">
               <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
@@ -177,7 +177,7 @@ export function Guides() {
               : `${filtered.length} ${filtered.length === 1 ? 'guide' : 'guides'} found`}
           </p>
           <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-muted">
-            <BadgeCheck className="h-3.5 w-3.5 text-pine" aria-hidden="true" />
+            <BadgeCheck className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             Only approved profiles are listed
           </span>
         </div>
@@ -201,7 +201,7 @@ export function Guides() {
         {loading ? (
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2, 3, 4, 5].map((item) => (
-              <div key={item} className="overflow-hidden rounded-2xl bg-white/70">
+              <div key={item} className="overflow-hidden rounded-2xl bg-surface/70">
                 <div className="aspect-[16/10] animate-pulse bg-line/60" />
                 <div className="space-y-3 p-5">
                   <div className="h-4 w-2/3 animate-pulse rounded-full bg-line/60" />
@@ -212,8 +212,8 @@ export function Guides() {
             ))}
           </div>
         ) : !error && filtered.length === 0 ? (
-          <div className="mt-5 rounded-[1.5rem] border border-dashed border-line bg-white/60 p-8 text-center sm:p-10">
-            <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-lime-soft text-forest">
+          <div className="mt-5 rounded-[1.5rem] border border-dashed border-line bg-surface/60 p-8 text-center sm:p-10">
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-lime-soft text-brand">
               <Sparkles className="h-5 w-5" aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-[18px] font-extrabold tracking-[-0.035em]">
@@ -246,7 +246,7 @@ export function Guides() {
               <li key={guide.id}>
                 <Link
                   to={`/guides/${guide.id}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card transition duration-300 hover:-translate-y-1 hover:border-pine/25 hover:shadow-lift"
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition duration-300 hover:-translate-y-1 hover:border-pine/25 hover:shadow-lift"
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-forest">
                     {guide.cover_photo_url || guide.profile_photo_url ? (
@@ -266,7 +266,7 @@ export function Guides() {
                       Verified
                     </span>
                     {guide.starting_price_bdt !== null ? (
-                      <span className="absolute right-3 bottom-3 rounded-full bg-white/90 px-2.5 py-1.5 text-[10px] font-extrabold text-forest shadow-card backdrop-blur">
+                      <span className="absolute right-3 bottom-3 rounded-full bg-surface/90 px-2.5 py-1.5 text-[10px] font-extrabold text-brand shadow-card backdrop-blur">
                         From {formatBdt(guide.starting_price_bdt)}
                       </span>
                     ) : null}
@@ -284,7 +284,7 @@ export function Guides() {
                         </p>
                       </div>
                       <ArrowUpRight
-                        className="h-4 w-4 shrink-0 text-muted transition group-hover:text-pine"
+                        className="h-4 w-4 shrink-0 text-muted transition group-hover:text-accent"
                         aria-hidden="true"
                       />
                     </div>
@@ -297,7 +297,7 @@ export function Guides() {
                       {guide.languages.slice(0, 3).map((item) => (
                         <span
                           key={item}
-                          className="rounded-full bg-cream px-2.5 py-1 text-2xs font-bold text-ink"
+                          className="rounded-full bg-canvas px-2.5 py-1 text-2xs font-bold text-ink"
                         >
                           {item}
                         </span>

@@ -85,7 +85,7 @@ export function verificationLabel(status: GuideVerificationStatus) {
 export function verificationTone(status: GuideVerificationStatus) {
   if (status === 'approved') return 'bg-forest text-lime'
   if (status === 'rejected' || status === 'suspended') return 'bg-clay/10 text-clay'
-  if (status === 'under_review') return 'bg-lime-soft text-forest'
+  if (status === 'under_review') return 'bg-lime-soft text-brand'
   return 'bg-sand/60 text-ink'
 }
 

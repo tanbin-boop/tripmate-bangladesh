@@ -55,9 +55,9 @@ export function AdminGuideQueue() {
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="eyebrow text-pine">Admin · guides</span>
+          <span className="eyebrow text-accent">Admin · guides</span>
           <h1 className="mt-3 text-[clamp(1.8rem,3.5vw,2.7rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-            The review <span className="serif-accent text-pine">queue.</span>
+            The review <span className="serif-accent text-accent">queue.</span>
           </h1>
           <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-muted">
             Check each guide’s profile, identity document, and service areas. Approval is manual
@@ -83,7 +83,7 @@ export function AdminGuideQueue() {
             className={`rounded-full px-3.5 py-2 text-[11px] font-bold transition ${
               filter === item.value
                 ? 'bg-forest text-cream'
-                : 'border border-line bg-white text-muted hover:border-pine/25 hover:text-ink'
+                : 'border border-line bg-surface text-muted hover:border-pine/25 hover:text-ink'
             }`}
           >
             {item.label}
@@ -110,11 +110,11 @@ export function AdminGuideQueue() {
       {loading ? (
         <div className="mt-5 grid gap-3">
           {[0, 1, 2].map((item) => (
-            <div key={item} className="h-28 animate-pulse rounded-[1.25rem] bg-white/70" />
+            <div key={item} className="h-28 animate-pulse rounded-[1.25rem] bg-surface/70" />
           ))}
         </div>
       ) : applications.length === 0 ? (
-        <div className="mt-5 rounded-[1.5rem] border border-dashed border-line bg-white/60 p-8 text-center">
+        <div className="mt-5 rounded-[1.5rem] border border-dashed border-line bg-surface/60 p-8 text-center">
           <p className="text-[15px] font-extrabold tracking-[-0.03em]">Nothing in this queue.</p>
           <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
             {filter === 'open'
@@ -128,7 +128,7 @@ export function AdminGuideQueue() {
             <li key={application.id}>
               <Link
                 to={`/admin/guides/${application.id}`}
-                className="group flex flex-col gap-3 rounded-[1.25rem] border border-line bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-pine/25 sm:flex-row sm:items-center sm:gap-4"
+                className="group flex flex-col gap-3 rounded-[1.25rem] border border-line bg-surface p-4 shadow-card transition hover:-translate-y-0.5 hover:border-pine/25 sm:flex-row sm:items-center sm:gap-4"
               >
                 {application.profile_photo_url ? (
                   <img
@@ -137,7 +137,7 @@ export function AdminGuideQueue() {
                     className="h-14 w-14 shrink-0 rounded-lg object-cover"
                   />
                 ) : (
-                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-lime-soft text-[18px] font-extrabold text-forest">
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-lime-soft text-[18px] font-extrabold text-brand">
                     {application.display_name.slice(0, 1).toUpperCase()}
                   </span>
                 )}
@@ -174,7 +174,7 @@ export function AdminGuideQueue() {
                   ) : null}
                 </div>
 
-                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-pine">
+                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-accent">
                   Review
                   <ArrowUpRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>

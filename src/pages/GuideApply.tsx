@@ -49,10 +49,10 @@ export function GuideApply() {
 
   if (guideProfile) {
     return (
-      <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+      <section className="bg-canvas pt-32 pb-20 md:pt-36 md:pb-28">
         <div className="container-x">
-          <div className="mx-auto max-w-2xl rounded-[2rem] border border-line bg-white p-6 shadow-card sm:p-8">
-            <span className="eyebrow text-pine">Guide application</span>
+          <div className="mx-auto max-w-2xl rounded-[2rem] border border-line bg-surface p-6 shadow-card sm:p-8">
+            <span className="eyebrow text-accent">Guide application</span>
             <h1 className="mt-3 text-[clamp(1.9rem,4vw,2.8rem)] leading-[1.04] font-extrabold tracking-[-0.045em]">
               Your application is already started.
             </h1>
@@ -61,7 +61,7 @@ export function GuideApply() {
               manage your details and verification.
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl bg-cream/60 p-4">
+            <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl bg-canvas/60 p-4">
               <span
                 className={`inline-flex rounded-full px-3 py-1.5 text-2xs font-bold tracking-[0.12em] uppercase ${verificationTone(guideProfile.verification_status)}`}
               >
@@ -112,10 +112,10 @@ export function GuideApply() {
   }
 
   return (
-    <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+    <section className="bg-canvas pt-32 pb-20 md:pt-36 md:pb-28">
       <div className="container-x">
         <div className="mx-auto max-w-4xl">
-          <span className="eyebrow inline-flex items-center gap-2.5 text-pine">
+          <span className="eyebrow inline-flex items-center gap-2.5 text-accent">
             <span
               className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25"
               aria-hidden="true"
@@ -123,7 +123,7 @@ export function GuideApply() {
             Guide application
           </span>
           <h1 className="mt-4 text-[clamp(2rem,4.5vw,3.4rem)] leading-[1.02] font-extrabold tracking-[-0.045em]">
-            Turn your local knowledge into <span className="serif-accent text-pine">a craft.</span>
+            Turn your local knowledge into <span className="serif-accent text-accent">a craft.</span>
           </h1>
           <p className="mt-4 max-w-2xl text-[14px] leading-relaxed text-muted">
             Create your guide profile, choose the places you know best, and submit identity
@@ -140,9 +140,9 @@ export function GuideApply() {
               return (
                 <div
                   key={item.label}
-                  className="rounded-2xl border border-line bg-white p-4 shadow-card"
+                  className="rounded-2xl border border-line bg-surface p-4 shadow-card"
                 >
-                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-lime-soft text-forest">
+                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-lime-soft text-brand">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <p className="mt-3 text-[12px] font-bold">{item.label}</p>

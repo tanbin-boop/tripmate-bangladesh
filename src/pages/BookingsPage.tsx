@@ -164,13 +164,13 @@ export function BookingsPage() {
   }
 
   return (
-    <section className="bg-cream pt-28 pb-20 md:pt-32 md:pb-28">
+    <section className="bg-canvas pt-28 pb-20 md:pt-32 md:pb-28">
       <div className="container-x max-w-5xl">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="eyebrow text-pine">Your guide requests</span>
+            <span className="eyebrow text-accent">Your guide requests</span>
             <h1 className="mt-3 text-[clamp(2rem,4vw,3.1rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-              My <span className="serif-accent text-pine">bookings.</span>
+              My <span className="serif-accent text-accent">bookings.</span>
             </h1>
             <p className="mt-3 max-w-xl text-[13.5px] leading-relaxed text-muted">
               Track requests, guide responses, and confirmed dates in one place.
@@ -193,17 +193,17 @@ export function BookingsPage() {
             label="Accepted"
             value={counts.accepted + counts.confirmed}
             icon={CheckCircle2}
-            tone="bg-lime-soft text-forest"
+            tone="bg-lime-soft text-brand"
           />
           <Stat
             label="Completed"
             value={counts.completed}
             icon={CalendarDays}
-            tone="bg-white text-pine ring-1 ring-line"
+            tone="bg-surface text-accent ring-1 ring-line"
           />
         </div>
 
-        <div className="mt-6 flex flex-wrap gap-1.5 rounded-2xl border border-line bg-white p-1.5 shadow-card">
+        <div className="mt-6 flex flex-wrap gap-1.5 rounded-2xl border border-line bg-surface p-1.5 shadow-card">
           {filters.map((item) => (
             <button
               key={item.value}
@@ -212,7 +212,7 @@ export function BookingsPage() {
               className={`rounded-xl px-3.5 py-2 text-[11.5px] font-bold transition ${
                 filter === item.value
                   ? 'bg-forest text-cream'
-                  : 'text-muted hover:bg-cream hover:text-ink'
+                  : 'text-muted hover:bg-canvas hover:text-ink'
               }`}
             >
               {item.label}
@@ -239,12 +239,12 @@ export function BookingsPage() {
         {loading ? (
           <div className="mt-5 space-y-3">
             {Array.from({ length: 3 }).map((_, index) => (
-              <div key={index} className="h-44 animate-pulse rounded-[1.5rem] bg-white/70" />
+              <div key={index} className="h-44 animate-pulse rounded-[1.5rem] bg-surface/70" />
             ))}
           </div>
         ) : bookings.length === 0 ? (
-          <div className="mt-5 rounded-[1.5rem] border border-line bg-white p-6 shadow-card sm:p-8">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lime-soft text-forest">
+          <div className="mt-5 rounded-[1.5rem] border border-line bg-surface p-6 shadow-card sm:p-8">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lime-soft text-brand">
               <CalendarDays className="h-5 w-5" aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-[22px] font-extrabold tracking-[-0.04em]">
@@ -259,7 +259,7 @@ export function BookingsPage() {
             </Link>
           </div>
         ) : visible.length === 0 ? (
-          <p className="mt-5 rounded-2xl border border-line bg-white px-4 py-6 text-center text-[12.5px] text-muted shadow-card">
+          <p className="mt-5 rounded-2xl border border-line bg-surface px-4 py-6 text-center text-[12.5px] text-muted shadow-card">
             No bookings in this filter.
           </p>
         ) : (
@@ -267,7 +267,7 @@ export function BookingsPage() {
             {visible.map((booking) => (
               <article
                 key={booking.id}
-                className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6"
+                className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
@@ -278,7 +278,7 @@ export function BookingsPage() {
                         className="h-12 w-12 shrink-0 rounded-lg object-cover"
                       />
                     ) : (
-                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-lime-soft text-[16px] font-extrabold text-forest">
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-lime-soft text-[16px] font-extrabold text-brand">
                         {(booking.guide?.display_name ?? booking.traveler_name ?? 'G')
                           .slice(0, 1)
                           .toUpperCase()}
@@ -287,7 +287,7 @@ export function BookingsPage() {
                     <div className="min-w-0">
                       <Link
                         to={`/guides/${booking.guide_id}`}
-                        className="truncate text-[14px] font-extrabold tracking-[-0.02em] transition hover:text-pine"
+                        className="truncate text-[14px] font-extrabold tracking-[-0.02em] transition hover:text-accent"
                       >
                         {booking.guide?.display_name ?? 'Guide'}
                       </Link>
@@ -327,7 +327,7 @@ export function BookingsPage() {
                   />
                 </div>
 
-                <div className="mt-4 rounded-2xl bg-cream/55 px-4 py-3">
+                <div className="mt-4 rounded-2xl bg-canvas/55 px-4 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-2xs font-bold tracking-[0.12em] text-muted uppercase">
                       {booking.service?.title ?? booking.service_title ?? 'Guide service'}
@@ -335,7 +335,7 @@ export function BookingsPage() {
                     {booking.trip ? (
                       <Link
                         to={`/trip/${booking.trip.id}`}
-                        className="text-[10px] font-bold text-pine underline underline-offset-2"
+                        className="text-[10px] font-bold text-accent underline underline-offset-2"
                       >
                         {booking.trip.title}
                       </Link>
@@ -353,13 +353,13 @@ export function BookingsPage() {
                 </div>
 
                 {booking.guide_response ? (
-                  <p className="mt-3 rounded-2xl border border-pine/15 bg-lime-soft/50 px-4 py-3 text-[11.5px] leading-relaxed text-forest">
+                  <p className="mt-3 rounded-2xl border border-pine/15 bg-lime-soft/50 px-4 py-3 text-[11.5px] leading-relaxed text-brand">
                     <span className="font-bold">Guide note:</span> {booking.guide_response}
                   </p>
                 ) : null}
 
                 {booking.review ? (
-                  <div className="mt-3 rounded-2xl border border-line bg-white px-4 py-3">
+                  <div className="mt-3 rounded-2xl border border-line bg-surface px-4 py-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <Stars rating={booking.review.rating} />
                       <span className="text-[10px] font-bold text-muted">
@@ -447,8 +447,8 @@ export function BookingsPage() {
                   aria-pressed={rating === value}
                   className={`grid h-10 w-10 place-items-center rounded-xl border transition ${
                     value <= rating
-                      ? 'border-lime bg-lime-soft text-forest'
-                      : 'border-line bg-white text-muted hover:border-pine/30'
+                      ? 'border-lime bg-lime-soft text-brand'
+                      : 'border-line bg-surface text-muted hover:border-pine/30'
                   }`}
                 >
                   <Star
@@ -529,7 +529,7 @@ function Stat({
   tone: string
 }) {
   return (
-    <div className="rounded-[1.35rem] border border-line bg-white p-4 shadow-card">
+    <div className="rounded-[1.35rem] border border-line bg-surface p-4 shadow-card">
       <span className={`grid h-9 w-9 place-items-center rounded-xl ${tone}`}>
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>

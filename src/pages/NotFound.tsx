@@ -6,17 +6,17 @@ export function NotFound() {
   usePageMeta({ title: 'Page not found', noindex: true })
 
   return (
-    <section className="bg-cream pt-32 pb-24 md:pt-40 md:pb-32">
+    <section className="bg-canvas pt-32 pb-24 md:pt-40 md:pb-32">
       <div className="container-x">
         <div className="mx-auto max-w-xl text-center">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lime-soft text-forest">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lime-soft text-brand">
             <Compass className="h-7 w-7" aria-hidden="true" />
           </span>
-          <p className="mt-6 text-[11px] font-bold tracking-[0.22em] text-pine uppercase">
+          <p className="mt-6 text-[11px] font-bold tracking-[0.22em] text-accent uppercase">
             404 · Off the map
           </p>
           <h1 className="mt-3 text-[clamp(2rem,5vw,3.2rem)] leading-[1.02] font-extrabold tracking-[-0.045em]">
-            This route doesn’t <span className="serif-accent text-pine">exist.</span>
+            This route doesn’t <span className="serif-accent text-accent">exist.</span>
           </h1>
           <p className="mt-4 text-[15px] leading-relaxed text-muted">
             The page you’re looking for may have moved, or it hasn’t been built yet.

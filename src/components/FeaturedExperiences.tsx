@@ -134,7 +134,7 @@ export function FeaturedExperiences({ onSelect }: FeaturedExperiencesProps) {
                   <span className="rounded-full bg-white/12 px-2.5 py-1 text-2xs font-bold tracking-[0.15em] text-cream uppercase ring-1 ring-white/20 backdrop-blur-sm">
                     {t(experience.categoryKey)}
                   </span>
-                  <span className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-cream ring-1 ring-white/20 backdrop-blur-sm transition duration-300 group-hover:bg-lime group-hover:text-forest">
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-cream ring-1 ring-white/20 backdrop-blur-sm transition duration-300 group-hover:bg-lime group-hover:text-on-lime">
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                 </div>

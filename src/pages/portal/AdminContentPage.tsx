@@ -89,8 +89,8 @@ function toNumberOrNull(value: string): number | null {
 }
 
 function reviewTone(status: AdminReview['status']) {
-  if (status === 'published') return 'bg-lime-soft text-forest'
-  if (status === 'hidden') return 'bg-[#FFF3D6] text-[#8A5A00]'
+  if (status === 'published') return 'bg-lime-soft text-brand'
+  if (status === 'hidden') return 'bg-warning-soft text-warning'
   return 'bg-clay/10 text-clay'
 }
 
@@ -281,9 +281,9 @@ export function AdminContentPage() {
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="eyebrow text-pine">Admin · content</span>
+          <span className="eyebrow text-accent">Admin · content</span>
           <h1 className="mt-3 text-[clamp(1.8rem,3.5vw,2.7rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-            Content <span className="serif-accent text-pine">management.</span>
+            Content <span className="serif-accent text-accent">management.</span>
           </h1>
           <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-muted">
             Edit destinations and moderate reviews. Changes appear on the public site right away.
@@ -316,7 +316,7 @@ export function AdminContentPage() {
       {loading ? (
         <div className="mt-5 grid gap-3">
           {[0, 1].map((item) => (
-            <div key={item} className="h-28 animate-pulse rounded-[1.25rem] bg-white/70" />
+            <div key={item} className="h-28 animate-pulse rounded-[1.25rem] bg-surface/70" />
           ))}
         </div>
       ) : (
@@ -325,7 +325,7 @@ export function AdminContentPage() {
             <form
               onSubmit={handleSave}
               noValidate
-              className="mt-5 rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6"
+              className="mt-5 rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6"
             >
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-[16px] font-extrabold tracking-[-0.03em]">
@@ -335,7 +335,7 @@ export function AdminContentPage() {
                   type="button"
                   onClick={() => setFormOpen(false)}
                   aria-label="Close form"
-                  className="grid h-9 w-9 place-items-center rounded-full bg-cream text-muted transition hover:text-ink"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-canvas text-muted transition hover:text-ink"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -410,7 +410,7 @@ export function AdminContentPage() {
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="dest-description" className="field-label">Description</label>
-                  <textarea id="dest-description" value={form.description} onChange={(e) => updateField('description', e.target.value)} rows={4} className="w-full resize-y rounded-2xl border border-line bg-white px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8" />
+                  <textarea id="dest-description" value={form.description} onChange={(e) => updateField('description', e.target.value)} rows={4} className="w-full resize-y rounded-2xl border border-line bg-surface px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8" />
                 </div>
                 <div>
                   <label htmlFor="dest-best-time" className="field-label">Best time to visit</label>
@@ -457,7 +457,7 @@ export function AdminContentPage() {
 
           <h2 className="mt-8 text-[16px] font-extrabold tracking-[-0.03em]">Destinations</h2>
           {destinations.length === 0 ? (
-            <div className="mt-3 rounded-[1.5rem] border border-dashed border-line bg-white/60 p-8 text-center">
+            <div className="mt-3 rounded-[1.5rem] border border-dashed border-line bg-surface/60 p-8 text-center">
               <p className="text-[15px] font-extrabold tracking-[-0.03em]">No destinations yet.</p>
               <p className="mt-1.5 text-[12px] leading-relaxed text-muted">Add your first destination above.</p>
             </div>
@@ -467,11 +467,11 @@ export function AdminContentPage() {
                 const busy = busyId === destination.id
                 const confirmingDelete = confirmingDeleteId === destination.id
                 return (
-                  <li key={destination.id} className="flex flex-col gap-3 rounded-[1.25rem] border border-line bg-white p-4 shadow-card sm:flex-row sm:items-center sm:gap-4">
+                  <li key={destination.id} className="flex flex-col gap-3 rounded-[1.25rem] border border-line bg-surface p-4 shadow-card sm:flex-row sm:items-center sm:gap-4">
                     {destination.image_url ? (
                       <img src={destination.image_url} alt="" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
                     ) : (
-                      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-lg bg-lime-soft text-[16px] font-extrabold text-forest">
+                      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-lg bg-lime-soft text-[16px] font-extrabold text-brand">
                         {destination.name.slice(0, 1).toUpperCase()}
                       </span>
                     )}
@@ -479,7 +479,7 @@ export function AdminContentPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="truncate text-[14px] font-extrabold tracking-[-0.025em]">{destination.name}</p>
                         {destination.featured ? (
-                          <span className="inline-flex rounded-full bg-lime-soft px-2.5 py-1 text-2xs font-bold tracking-[0.1em] text-forest uppercase">
+                          <span className="inline-flex rounded-full bg-lime-soft px-2.5 py-1 text-2xs font-bold tracking-[0.1em] text-brand uppercase">
                             Featured
                           </span>
                         ) : null}
@@ -518,7 +518,7 @@ export function AdminContentPage() {
 
           <h2 className="mt-10 text-[16px] font-extrabold tracking-[-0.03em]">Reviews moderation</h2>
           {reviews.length === 0 ? (
-            <div className="mt-3 rounded-[1.5rem] border border-dashed border-line bg-white/60 p-8 text-center">
+            <div className="mt-3 rounded-[1.5rem] border border-dashed border-line bg-surface/60 p-8 text-center">
               <p className="text-[15px] font-extrabold tracking-[-0.03em]">No reviews yet.</p>
               <p className="mt-1.5 text-[12px] leading-relaxed text-muted">Published guide reviews will appear here.</p>
             </div>
@@ -528,10 +528,10 @@ export function AdminContentPage() {
                 const busy = busyId === review.id
                 const confirmingRemove = confirmingRemoveId === review.id
                 return (
-                  <li key={review.id} className="rounded-[1.25rem] border border-line bg-white p-4 shadow-card sm:p-5">
+                  <li key={review.id} className="rounded-[1.25rem] border border-line bg-surface p-4 shadow-card sm:p-5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1 text-[12px] font-bold text-ink">
-                        <Star className="h-3.5 w-3.5 fill-[#8A5A00] text-[#8A5A00]" aria-hidden="true" />
+                        <Star className="h-3.5 w-3.5 fill-warning text-warning" aria-hidden="true" />
                         {review.rating}/5
                       </span>
                       <span className={`inline-flex rounded-full px-2.5 py-1 text-2xs font-bold tracking-[0.1em] uppercase ${reviewTone(review.status)}`}>

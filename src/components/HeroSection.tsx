@@ -42,7 +42,7 @@ export function HeroSection({ onSelectDestination }: HeroSectionProps) {
 
   const costRows = [
     { label: t('hero.costTransport'), amount: 3300, width: 34, tone: 'bg-lime' },
-    { label: t('hero.costStayFood'), amount: 5300, width: 56, tone: 'bg-cream' },
+    { label: t('hero.costStayFood'), amount: 5300, width: 56, tone: 'bg-canvas' },
     { label: t('hero.costGettingAround'), amount: 900, width: 12, tone: 'bg-lime/60' },
   ]
 
@@ -263,7 +263,7 @@ export function HeroSection({ onSelectDestination }: HeroSectionProps) {
             <button
               type="button"
               onClick={() => onSelectDestination("Cox's Bazar")}
-              className="group mt-6 flex w-full items-center justify-between gap-3 rounded-xl bg-white p-3.5 text-left text-ink transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_50px_-24px_rgba(0,0,0,0.6)]"
+              className="group mt-6 flex w-full items-center justify-between gap-3 rounded-xl bg-surface p-3.5 text-left text-ink transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_50px_-24px_rgba(0,0,0,0.6)]"
             >
               <span>
                 <span className="block text-[13.5px] font-extrabold tracking-[-0.01em]">
@@ -273,7 +273,7 @@ export function HeroSection({ onSelectDestination }: HeroSectionProps) {
                   Illustrative estimate, not a live quote
                 </span>
               </span>
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-lime-soft text-forest transition duration-300 group-hover:bg-lime">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-lime-soft text-brand transition duration-300 group-hover:bg-lime group-hover:text-on-lime">
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </span>
             </button>
@@ -283,7 +283,7 @@ export function HeroSection({ onSelectDestination }: HeroSectionProps) {
             initial={reduceMotion ? false : { opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.7, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute -right-3 -top-4 hidden rotate-6 rounded-2xl border border-white/20 bg-cream px-3.5 py-2.5 text-forest shadow-xl sm:block"
+            className="absolute -right-3 -top-4 hidden rotate-6 rounded-2xl border border-white/20 bg-canvas px-3.5 py-2.5 text-brand shadow-xl sm:block"
           >
             <span className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] uppercase">
               <span className="relative flex h-2 w-2">

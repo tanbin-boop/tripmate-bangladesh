@@ -189,10 +189,10 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
       aria-labelledby="trip-search-title"
       className="relative z-30 mx-auto w-full max-w-[1240px] px-5 sm:px-8"
     >
-      <div className="relative overflow-hidden rounded-[1.6rem] border border-line bg-white p-4 shadow-soft sm:rounded-[1.9rem] sm:p-5 lg:p-6">
+      <div className="relative overflow-hidden rounded-[1.6rem] border border-line bg-surface p-4 shadow-soft sm:rounded-[1.9rem] sm:p-5 lg:p-6">
         <div className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="eyebrow text-pine">{t('search.eyebrow')}</span>
+            <span className="eyebrow text-accent">{t('search.eyebrow')}</span>
             <h2
               id="trip-search-title"
               className="mt-1 text-lg font-extrabold tracking-[-0.025em] sm:text-xl"
@@ -200,7 +200,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
               {t('search.title')}
             </h2>
           </div>
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-cream px-3 py-1.5 text-2xs font-bold tracking-[0.13em] text-muted uppercase ring-1 ring-line">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-canvas px-3 py-1.5 text-2xs font-bold tracking-[0.13em] text-muted uppercase ring-1 ring-line">
             <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden="true" />
             {t('search.note')}
           </span>
@@ -217,7 +217,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                 {t('search.origin')}
               </label>
               <div className="relative flex items-center gap-2">
-                <MapPin className="h-4 w-4 shrink-0 text-pine" aria-hidden="true" />
+                <MapPin className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                 <select
                   id="trip-origin"
                   value={origin}
@@ -248,7 +248,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                 {t('search.destination')}
               </label>
               <div className="relative flex items-center gap-2">
-                <Navigation className="h-4 w-4 shrink-0 text-pine" aria-hidden="true" />
+                <Navigation className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                 <select
                   ref={destinationRef}
                   id="trip-destination"
@@ -284,7 +284,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                 {t('search.departure')}
               </label>
               <div className="flex items-center gap-2">
-                <CalendarDays className="h-4 w-4 shrink-0 text-pine" aria-hidden="true" />
+                <CalendarDays className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                 <input
                   id="trip-departure"
                   type="date"
@@ -318,7 +318,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                 {t('search.return')}
               </label>
               <div className="flex items-center gap-2">
-                <CalendarDays className="h-4 w-4 shrink-0 text-pine" aria-hidden="true" />
+                <CalendarDays className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                 <input
                   id="trip-return"
                   type="date"
@@ -347,7 +347,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
               <span className="field-label">{t('search.travellers')}</span>
               <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2">
-                  <Users className="h-4 w-4 shrink-0 text-pine" aria-hidden="true" />
+                  <Users className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                   <span className="text-[15px] font-bold tabular-nums">{travellers}</span>
                   <span className="text-[11px] font-medium text-muted">
                     {travellers === 1 ? 'person' : 'people'}
@@ -362,7 +362,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                     }}
                     disabled={travellers <= 1}
                     aria-label="Remove one traveller"
-                    className="grid h-10 w-10 place-items-center rounded-full bg-cream text-ink ring-1 ring-line transition hover:bg-lime-soft disabled:cursor-not-allowed disabled:opacity-35"
+                    className="grid h-10 w-10 place-items-center rounded-full bg-canvas text-ink ring-1 ring-line transition hover:bg-lime-soft disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     <Minus className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -374,7 +374,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                     }}
                     disabled={travellers >= 12}
                     aria-label="Add one traveller"
-                    className="grid h-10 w-10 place-items-center rounded-full bg-cream text-ink ring-1 ring-line transition hover:bg-lime-soft disabled:cursor-not-allowed disabled:opacity-35"
+                    className="grid h-10 w-10 place-items-center rounded-full bg-canvas text-ink ring-1 ring-line transition hover:bg-lime-soft disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -399,12 +399,12 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
               transition={{ duration: reduceMotion ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-5 rounded-2xl border border-line bg-cream p-4 sm:p-5"
+              className="mt-5 rounded-2xl border border-line bg-canvas p-4 sm:p-5"
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-2xs font-bold tracking-[0.14em] text-pine uppercase ring-1 ring-line">
-                    <CheckCircle2 className="h-3 w-3 text-pine" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 text-2xs font-bold tracking-[0.14em] text-accent uppercase ring-1 ring-line">
+                    <CheckCircle2 className="h-3 w-3 text-accent" aria-hidden="true" />
                     Sample trip preview
                   </span>
                   <h3
@@ -420,7 +420,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                     {result.travellers} {result.travellers === 1 ? 'traveller' : 'travellers'}
                   </p>
                 </div>
-                <div className="shrink-0 rounded-xl bg-white px-4 py-3 ring-1 ring-line sm:text-right">
+                <div className="shrink-0 rounded-xl bg-surface px-4 py-3 ring-1 ring-line sm:text-right">
                   <span className="text-[10px] font-bold tracking-[0.13em] text-muted uppercase">
                     {t('search.estimatedTotal')}
                   </span>
@@ -441,7 +441,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                 ].map((item) => (
                   <div
                     key={item.label}
-                    className="flex items-center justify-between gap-3 rounded-xl bg-white/70 px-3.5 py-2.5 ring-1 ring-line/70"
+                    className="flex items-center justify-between gap-3 rounded-xl bg-surface/70 px-3.5 py-2.5 ring-1 ring-line/70"
                   >
                     <span className="text-[11.5px] font-medium text-muted">{item.label}</span>
                     <span className="text-[13px] font-bold tabular-nums">{taka(item.value)}</span>
@@ -454,9 +454,9 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                   type="button"
                   onClick={() => setShowItinerary((value) => !value)}
                   aria-expanded={showItinerary}
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[11.5px] font-bold text-ink ring-1 ring-line transition hover:ring-pine/30"
+                  className="inline-flex items-center gap-2 rounded-full bg-surface px-3.5 py-2 text-[11.5px] font-bold text-ink ring-1 ring-line transition hover:ring-pine/30"
                 >
-                  <ListChecks className="h-3.5 w-3.5 text-pine" aria-hidden="true" />
+                  <ListChecks className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                   {t('search.previewItinerary')}
                   <ChevronDown
                     className={`h-3.5 w-3.5 text-muted transition-transform ${
@@ -481,8 +481,8 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                   >
                     <div className="mt-3 grid gap-2 border-t border-line pt-3">
                       {result.itinerary.map((item) => (
-                        <div key={item.day} className="flex gap-3 rounded-xl bg-white/60 p-3">
-                          <span className="h-fit shrink-0 rounded-full bg-lime-soft px-2.5 py-1 text-2xs font-bold tracking-[0.1em] text-forest uppercase">
+                        <div key={item.day} className="flex gap-3 rounded-xl bg-surface/60 p-3">
+                          <span className="h-fit shrink-0 rounded-full bg-lime-soft px-2.5 py-1 text-2xs font-bold tracking-[0.1em] text-brand uppercase">
                             {item.day}
                           </span>
                           <div>

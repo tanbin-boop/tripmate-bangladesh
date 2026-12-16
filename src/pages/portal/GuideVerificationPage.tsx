@@ -77,7 +77,7 @@ export function GuideVerificationPage() {
 
   if (!profile) {
     return (
-      <div className="mx-auto max-w-2xl rounded-[1.5rem] border border-line bg-white p-6 shadow-card sm:p-8">
+      <div className="mx-auto max-w-2xl rounded-[1.5rem] border border-line bg-surface p-6 shadow-card sm:p-8">
         <h1 className="text-[24px] leading-tight font-extrabold tracking-[-0.04em]">
           Verification needs a guide profile.
         </h1>
@@ -180,9 +180,9 @@ export function GuideVerificationPage() {
     <div className="mx-auto max-w-4xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="eyebrow text-pine">Verification</span>
+          <span className="eyebrow text-accent">Verification</span>
           <h1 className="mt-3 text-[clamp(1.8rem,3.5vw,2.7rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-            Proof, kept <span className="serif-accent text-pine">private.</span>
+            Proof, kept <span className="serif-accent text-accent">private.</span>
           </h1>
           <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-muted">
             Upload a government ID for manual review. Documents are stored privately and are never
@@ -229,10 +229,10 @@ export function GuideVerificationPage() {
       <div className="mt-4 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
         <form
           onSubmit={handleUpload}
-          className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6"
+          className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6"
         >
           <div className="flex items-center gap-2">
-            <FileUp className="h-4 w-4 text-pine" aria-hidden="true" />
+            <FileUp className="h-4 w-4 text-accent" aria-hidden="true" />
             <h2 className="text-[15px] font-extrabold tracking-[-0.03em]">Upload a document</h2>
           </div>
           <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
@@ -270,7 +270,7 @@ export function GuideVerificationPage() {
                 setFile(event.target.files?.[0] ?? null)
                 event.currentTarget.value = ''
               }}
-              className="block w-full rounded-xl border border-line bg-cream/50 px-3 py-2.5 text-[12px] file:mr-3 file:rounded-full file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-[11px] file:font-bold file:text-ink"
+              className="block w-full rounded-xl border border-line bg-canvas/50 px-3 py-2.5 text-[12px] file:mr-3 file:rounded-full file:border-0 file:bg-surface file:px-3 file:py-1.5 file:text-[11px] file:font-bold file:text-ink"
             />
             {file ? <p className="mt-1 truncate text-[10.5px] text-muted">{file.name}</p> : null}
           </div>
@@ -281,7 +281,7 @@ export function GuideVerificationPage() {
             </p>
           ) : null}
           {notice ? (
-            <p role="status" className="mt-4 rounded-xl bg-lime-soft px-3.5 py-3 text-[12px] text-forest">
+            <p role="status" className="mt-4 rounded-xl bg-lime-soft px-3.5 py-3 text-[12px] text-brand">
               {notice}
             </p>
           ) : null}
@@ -302,9 +302,9 @@ export function GuideVerificationPage() {
           </button>
         </form>
 
-        <div className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+        <div className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-pine" aria-hidden="true" />
+            <ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />
             <h2 className="text-[15px] font-extrabold tracking-[-0.03em]">Uploaded documents</h2>
           </div>
 
@@ -321,7 +321,7 @@ export function GuideVerificationPage() {
               {documents.map((document) => (
                 <li
                   key={document.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-line/80 bg-cream/40 p-3.5"
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-line/80 bg-canvas/40 p-3.5"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-[12px] font-bold">
@@ -339,7 +339,7 @@ export function GuideVerificationPage() {
                   <button
                     type="button"
                     onClick={() => void openDocument(document.storage_path)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[10.5px] font-bold text-pine transition hover:bg-lime-soft"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[10.5px] font-bold text-accent transition hover:bg-lime-soft"
                   >
                     View
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />

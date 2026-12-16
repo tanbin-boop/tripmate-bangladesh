@@ -100,12 +100,12 @@ export function Modal({ open, onClose, title, description, children }: ModalProp
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.985 }}
             transition={{ duration: reduceMotion ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[1.75rem] bg-white p-6 shadow-[0_40px_100px_-30px_rgba(11,39,33,0.55)] sm:p-8"
+            className="relative z-10 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[1.75rem] bg-surface p-6 shadow-[0_40px_100px_-30px_rgba(11,39,33,0.55)] sm:p-8"
           >
             <button
               type="button"
               onClick={onClose}
-              className="absolute top-4 right-4 rounded-full p-2 text-muted transition hover:bg-cream hover:text-ink"
+              className="absolute top-4 right-4 rounded-full p-2 text-muted transition hover:bg-canvas hover:text-ink"
               aria-label="Close dialog"
             >
               <X className="h-4 w-4" aria-hidden="true" />

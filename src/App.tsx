@@ -8,6 +8,7 @@ import { AuthModalProvider } from './context/AuthModalProvider'
 import { AuthProvider } from './context/AuthProvider'
 import { SavedDestinationsProvider } from './context/SavedDestinationsProvider'
 import { LanguageProvider } from './lib/i18n'
+import { ThemeProvider } from './lib/theme'
 import { AdminLayout } from './layouts/AdminLayout'
 import { GuideLayout } from './layouts/GuideLayout'
 import { SiteLayout } from './layouts/SiteLayout'
@@ -137,6 +138,7 @@ function App() {
         <ToastProvider>
           <AuthProvider>
             <LanguageProvider>
+              <ThemeProvider>
               <SavedDestinationsProvider>
                 <AuthModalProvider>
                 <Routes>
@@ -271,6 +273,7 @@ function App() {
                 </Routes>
                 </AuthModalProvider>
               </SavedDestinationsProvider>
+              </ThemeProvider>
             </LanguageProvider>
           </AuthProvider>
         </ToastProvider>

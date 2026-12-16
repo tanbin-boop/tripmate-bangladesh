@@ -63,13 +63,13 @@ export function ResetPassword() {
         <div className="grid gap-4">
           <p
             role="status"
-            className="flex items-start gap-2 rounded-xl bg-lime-soft px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-forest"
+            className="flex items-start gap-2 rounded-xl bg-lime-soft px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-brand"
           >
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             Password updated. You can now log in with your new password.
           </p>
           <p className="text-center text-[12.5px] text-muted">
-            <Link to="/login" className="font-bold text-pine hover:underline">
+            <Link to="/login" className="font-bold text-accent hover:underline">
               Go to log in
             </Link>
           </p>
@@ -91,7 +91,7 @@ export function ResetPassword() {
           <p className="text-center text-[12.5px] text-muted">
             <Link
               to="/forgot-password"
-              className="font-bold text-pine hover:underline"
+              className="font-bold text-accent hover:underline"
             >
               Request a new reset link
             </Link>

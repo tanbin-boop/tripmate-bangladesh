@@ -6,7 +6,7 @@ export function SearchResults() {
       eyebrow="Search results"
       title={
         <>
-          Compare before you <span className="serif-accent text-pine">commit.</span>
+          Compare before you <span className="serif-accent text-accent">commit.</span>
         </>
       }
       description="A results workspace for a generated trip: transport options, stays, attractions, restaurants, itinerary, and a live budget — all in one place."

@@ -59,9 +59,9 @@ export function AdminActivityPage() {
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="eyebrow text-pine">Admin · activity</span>
+          <span className="eyebrow text-accent">Admin · activity</span>
           <h1 className="mt-3 text-[clamp(1.8rem,3.5vw,2.7rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-            Activity <span className="serif-accent text-pine">log.</span>
+            Activity <span className="serif-accent text-accent">log.</span>
           </h1>
           <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-muted">
             A read-only record of admin actions — suspensions, guide decisions, and visibility
@@ -89,11 +89,11 @@ export function AdminActivityPage() {
       {loading ? (
         <div className="mt-5 grid gap-3">
           {[0, 1, 2].map((item) => (
-            <div key={item} className="h-16 animate-pulse rounded-[1.25rem] bg-white/70" />
+            <div key={item} className="h-16 animate-pulse rounded-[1.25rem] bg-surface/70" />
           ))}
         </div>
       ) : logs.length === 0 ? (
-        <div className="mt-5 rounded-[1.5rem] border border-dashed border-line bg-white/60 p-8 text-center">
+        <div className="mt-5 rounded-[1.5rem] border border-dashed border-line bg-surface/60 p-8 text-center">
           <p className="text-[15px] font-extrabold tracking-[-0.03em]">No activity yet.</p>
           <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
             Admin actions like suspensions and guide decisions will appear here.
@@ -104,11 +104,11 @@ export function AdminActivityPage() {
           {logs.map((log) => (
             <li
               key={log.id}
-              className="flex flex-col gap-1 rounded-[1.25rem] border border-line bg-white p-4 shadow-card sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-1 rounded-[1.25rem] border border-line bg-surface p-4 shadow-card sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="min-w-0">
                 <p className="truncate text-[13px] font-bold text-ink">
-                  <span className="text-pine">{log.action}</span>
+                  <span className="text-accent">{log.action}</span>
                   <span className="font-medium text-muted">
                     {' '}
                     · {log.resource_type}

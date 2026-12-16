@@ -33,7 +33,7 @@ export function Newsletter() {
   }
 
   return (
-    <section id="newsletter" className="section-y bg-white" aria-labelledby="newsletter-title">
+    <section id="newsletter" className="section-y bg-surface" aria-labelledby="newsletter-title">
       <div className="container-x">
         <Reveal blur>
           <div className="relative isolate overflow-hidden rounded-2xl bg-forest-deep text-cream sm:rounded-[1.25rem]">
@@ -97,7 +97,7 @@ export function Newsletter() {
                 </div>
                 {submitted ? (
                   <div className="flex flex-col items-start" role="status" aria-live="polite">
-                    <span className="grid h-10 w-10 place-items-center rounded-full bg-lime text-forest">
+                    <span className="grid h-10 w-10 place-items-center rounded-full bg-lime text-on-lime">
                       <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <p className="mt-4 text-[15px] font-extrabold">{t('newsletter.successTitle')}</p>

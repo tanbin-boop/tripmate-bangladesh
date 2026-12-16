@@ -166,9 +166,9 @@ export function GuideDashboard() {
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="eyebrow text-pine">Guide workspace</span>
+          <span className="eyebrow text-accent">Guide workspace</span>
           <h1 className="mt-3 text-[clamp(1.9rem,4vw,3rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-            Welcome, <span className="serif-accent text-pine">{firstName}.</span>
+            Welcome, <span className="serif-accent text-accent">{firstName}.</span>
           </h1>
           <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-muted">
             {guideProfile
@@ -185,7 +185,7 @@ export function GuideDashboard() {
             {verificationLabel(guideProfile.verification_status)}
           </span>
         ) : (
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-lime-soft px-3.5 py-2 text-[10px] font-bold tracking-[0.12em] text-forest uppercase">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-lime-soft px-3.5 py-2 text-[10px] font-bold tracking-[0.12em] text-brand uppercase">
             <Clock className="h-3.5 w-3.5" aria-hidden="true" />
             Not started
           </span>
@@ -193,7 +193,7 @@ export function GuideDashboard() {
       </div>
 
       {isAdmin && !guideProfile ? (
-        <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-line bg-white px-4 py-3.5 text-[12px] text-muted shadow-card sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 text-[12px] text-muted shadow-card sm:flex-row sm:items-center sm:justify-between">
           <span>
             You are viewing the guide portal as an admin. This account has no guide profile yet.
           </span>
@@ -229,9 +229,9 @@ export function GuideDashboard() {
           return (
             <div
               key={stat.label}
-              className="rounded-[1.35rem] border border-line bg-white p-4 shadow-card"
+              className="rounded-[1.35rem] border border-line bg-surface p-4 shadow-card"
             >
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime-soft text-forest">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime-soft text-brand">
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
               <p className="mt-3.5 text-2xs font-bold tracking-[0.14em] text-muted uppercase">
@@ -246,7 +246,7 @@ export function GuideDashboard() {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-        <div className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+        <div className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
           <div className="flex items-end justify-between gap-3">
             <div>
               <h2 className="text-[16px] font-extrabold tracking-[-0.03em]">Your next steps</h2>
@@ -268,13 +268,13 @@ export function GuideDashboard() {
               <Link
                 key={step.title}
                 to={step.to}
-                className="group flex items-start gap-3 rounded-2xl border border-line/80 bg-cream/40 p-3.5 transition hover:border-pine/25 hover:bg-cream"
+                className="group flex items-start gap-3 rounded-2xl border border-line/80 bg-canvas/40 p-3.5 transition hover:border-pine/25 hover:bg-canvas"
               >
                 <span
                   className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-extrabold ring-1 ${
                     step.done
                       ? 'bg-forest text-lime ring-forest'
-                      : 'bg-white text-pine ring-line'
+                      : 'bg-surface text-accent ring-line'
                   }`}
                 >
                   {step.done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : index + 1}
@@ -287,8 +287,8 @@ export function GuideDashboard() {
                         step.state === 'Action needed'
                           ? 'bg-clay/10 text-clay'
                           : step.done
-                            ? 'bg-lime-soft text-forest'
-                            : 'bg-white text-muted ring-1 ring-line'
+                            ? 'bg-lime-soft text-brand'
+                            : 'bg-surface text-muted ring-1 ring-line'
                       }`}
                     >
                       {step.state}
@@ -299,7 +299,7 @@ export function GuideDashboard() {
                   </span>
                 </span>
                 <ArrowUpRight
-                  className="ml-auto h-3.5 w-3.5 shrink-0 text-muted transition group-hover:text-pine"
+                  className="ml-auto h-3.5 w-3.5 shrink-0 text-muted transition group-hover:text-accent"
                   aria-hidden="true"
                 />
               </Link>
@@ -308,9 +308,9 @@ export function GuideDashboard() {
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+          <div className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
             <div className="flex items-center gap-2">
-              <Bell className="h-4 w-4 text-pine" aria-hidden="true" />
+              <Bell className="h-4 w-4 text-accent" aria-hidden="true" />
               <h2 className="text-[15px] font-extrabold tracking-[-0.03em]">Notifications</h2>
             </div>
 
@@ -358,12 +358,12 @@ export function GuideDashboard() {
                           onClick={() => {
                             if (!notification.read_at) void markRead(notification.id)
                           }}
-                          className="block rounded-xl border border-line/70 bg-cream/40 p-3 transition hover:border-pine/20"
+                          className="block rounded-xl border border-line/70 bg-canvas/40 p-3 transition hover:border-pine/20"
                         >
                           {content}
                         </Link>
                       ) : (
-                        <div className="rounded-xl border border-line/70 bg-cream/40 p-3">
+                        <div className="rounded-xl border border-line/70 bg-canvas/40 p-3">
                           {content}
                         </div>
                       )}

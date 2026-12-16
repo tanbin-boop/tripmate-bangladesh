@@ -13,6 +13,7 @@ import {
   Printer,
   RefreshCw,
   Share2,
+  Sparkles,
   Trash2,
   Users,
   Wallet,
@@ -24,11 +25,14 @@ import { Modal } from '../components/ui/Modal'
 import { Reveal } from '../components/ui/Reveal'
 import { useToast } from '../components/ui/toast'
 import { useAuth } from '../context/auth'
+import { useLanguage } from '../context/language'
 import { origins } from '../data/destinations'
 import { useDestinations } from '../hooks/useDestinations'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { bookingStatusLabel, bookingStatusTone } from '../lib/bookings'
 import type { BookingStatus } from '../lib/bookings'
+import { requestAssistantPlan } from '../lib/assistant'
+import type { AssistantPlanItem } from '../lib/assistant'
 import { supabase } from '../lib/supabase'
 import {
   TRIP_STATUSES,
@@ -93,9 +97,19 @@ function guideName(booking: TripGuideBooking) {
   return guide?.display_name ?? 'Local guide'
 }
 
+function groupItineraryByDay(items: ItineraryItem[]) {
+  const groups: Array<{ day: number; items: ItineraryItem[] }> = []
+  for (const item of items) {
+    const last = groups[groups.length - 1]
+    if (last && last.day === item.day_number) last.items.push(item)
+    else groups.push({ day: item.day_number, items: [item] })
+  }
+  return groups
+}
+
 const statusStyles: Record<string, string> = {
-  draft: 'bg-cream text-muted ring-line',
-  planned: 'bg-lime-soft text-forest ring-lime/40',
+  draft: 'bg-canvas text-muted ring-line',
+  planned: 'bg-lime-soft text-brand ring-lime/40',
   completed: 'bg-forest text-cream ring-forest',
   cancelled: 'bg-clay/10 text-clay ring-clay/20',
 }
@@ -148,6 +162,7 @@ export function TripDetails() {
   const navigate = useNavigate()
   const { notify } = useToast()
   const { user } = useAuth()
+  const { lang } = useLanguage()
   const userId = user?.id
   const { data: destinations } = useDestinations()
   const [trip, setTrip] = useState<TripRecord | null>(null)
@@ -170,6 +185,11 @@ export function TripDetails() {
   const [addForm, setAddForm] = useState({ dayNumber: '1', title: '', startTime: '', location: '', cost: '', notes: '' })
   const [addSaving, setAddSaving] = useState(false)
   const [addError, setAddError] = useState('')
+  const [assistantOpen, setAssistantOpen] = useState(false)
+  const [assistantLoading, setAssistantLoading] = useState(false)
+  const [assistantApplying, setAssistantApplying] = useState(false)
+  const [assistantError, setAssistantError] = useState('')
+  const [assistantItems, setAssistantItems] = useState<AssistantPlanItem[]>([])
   const [editOpen, setEditOpen] = useState(false)
   const [editSaving, setEditSaving] = useState(false)
   const [editError, setEditError] = useState('')
@@ -460,9 +480,73 @@ export function TripDetails() {
     }
   }
 
+  async function handleSuggestPlan() {
+    if (!trip || assistantLoading || assistantApplying) return
+    setAssistantError('')
+    setAssistantOpen(true)
+    setAssistantLoading(true)
+    try {
+      const { data } = await supabase.auth.getSession()
+      const token = data.session?.access_token
+      if (!token) {
+        setAssistantItems([])
+        setAssistantError('Sign in again to use the assistant.')
+        return
+      }
+
+      const destination = destinationName(trip)
+      const result = await requestAssistantPlan(
+        {
+          destination: destination === 'Destination not set' ? trip.title : destination,
+          startDate: trip.start_date,
+          endDate: trip.end_date,
+          travellers: trip.travellers || 1,
+          budget: trip.budget,
+          existing: itinerary.map((item) => item.title),
+          lang,
+        },
+        token,
+      )
+
+      setAssistantItems(result.items)
+      setAssistantError(result.error ?? '')
+    } finally {
+      setAssistantLoading(false)
+    }
+  }
+
+  async function handleApplyAssistant() {
+    if (!trip || assistantApplying || assistantItems.length === 0) return
+    setAssistantError('')
+    setAssistantApplying(true)
+    try {
+      for (const item of assistantItems) {
+        const result = await createItineraryItem(trip.id, {
+          dayNumber: item.dayNumber,
+          startTime: item.startTime,
+          title: item.title,
+          location: item.location,
+          notes: item.notes,
+          cost: item.cost,
+        })
+        if (result.error) {
+          setAssistantError(result.error)
+          await refetchItinerary()
+          return
+        }
+      }
+      await refetchItinerary()
+      setAssistantItems([])
+      setAssistantOpen(false)
+      notify('Suggested activities added.')
+    } finally {
+      setAssistantApplying(false)
+    }
+  }
+
   if (loading) {
     return (
-      <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+      <section className="bg-canvas pt-32 pb-20 md:pt-36 md:pb-28">
         <div className="container-x">
           <div className="h-8 w-48 animate-pulse rounded-full bg-line/70" aria-hidden="true" />
           <div className="mt-5 h-14 w-full max-w-xl animate-pulse rounded-2xl bg-line/60" aria-hidden="true" />
@@ -470,12 +554,12 @@ export function TripDetails() {
             {Array.from({ length: 4 }, (_, index) => (
               <div
                 key={index}
-                className="h-24 animate-pulse rounded-2xl border border-line bg-white"
+                className="h-24 animate-pulse rounded-2xl border border-line bg-surface"
                 aria-hidden="true"
               />
             ))}
           </div>
-          <div className="mt-6 h-72 animate-pulse rounded-[1.75rem] border border-line bg-white" aria-hidden="true" />
+          <div className="mt-6 h-72 animate-pulse rounded-[1.75rem] border border-line bg-surface" aria-hidden="true" />
         </div>
       </section>
     )
@@ -483,7 +567,7 @@ export function TripDetails() {
 
   if (error) {
     return (
-      <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+      <section className="bg-canvas pt-32 pb-20 md:pt-36 md:pb-28">
         <div className="container-x">
           <div className="rounded-[1.5rem] border border-clay/20 bg-clay/8 p-8 text-center">
             <h1 className="text-[22px] font-extrabold tracking-[-0.03em]">This trip did not load.</h1>
@@ -510,10 +594,10 @@ export function TripDetails() {
 
   if (notFound || !trip) {
     return (
-      <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+      <section className="bg-canvas pt-32 pb-20 md:pt-36 md:pb-28">
         <div className="container-x">
-          <div className="rounded-[1.5rem] border border-dashed border-line bg-white p-8 text-center shadow-card sm:p-12">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lime-soft text-forest">
+          <div className="rounded-[1.5rem] border border-dashed border-line bg-surface p-8 text-center shadow-card sm:p-12">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lime-soft text-brand">
               <Compass className="h-6 w-6" aria-hidden="true" />
             </span>
             <h1 className="mt-5 text-[22px] font-extrabold tracking-[-0.03em]">
@@ -609,7 +693,7 @@ export function TripDetails() {
   }
 
   return (
-    <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28 print:bg-white print:pt-0 print:pb-0">
+    <section className="bg-canvas pt-32 pb-20 md:pt-36 md:pb-28 print:bg-surface print:pt-0 print:pb-0">
       <div className="container-x">
         <div className="hidden print:block">
           <p className="text-[10px] font-bold tracking-[0.18em] text-muted uppercase">
@@ -689,7 +773,7 @@ export function TripDetails() {
           <nav aria-label="Breadcrumb">
             <ol className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-muted">
               <li>
-                <Link to="/saved-trips" className="transition hover:text-forest">
+                <Link to="/saved-trips" className="transition hover:text-brand">
                   Saved trips
                 </Link>
               </li>
@@ -714,11 +798,11 @@ export function TripDetails() {
               </h1>
               <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] font-semibold text-muted">
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-pine" aria-hidden="true" />
+                  <MapPin className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                   {place}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <CalendarDays className="h-3.5 w-3.5 text-pine" aria-hidden="true" />
+                  <CalendarDays className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                   {formatRange(trip.start_date, trip.end_date)}
                 </span>
               </p>
@@ -776,7 +860,7 @@ export function TripDetails() {
           <form
             onSubmit={handleEditSave}
             noValidate
-            className="mt-6 rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6"
+            className="mt-6 rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6"
           >
             <h2 className="text-[16px] font-extrabold tracking-[-0.03em]">Edit trip</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -882,7 +966,7 @@ export function TripDetails() {
                   value={editForm.notes}
                   onChange={(e) => setEditForm((f) => ({ ...f, notes: e.target.value }))}
                   rows={3}
-                  className="w-full resize-y rounded-2xl border border-line bg-white px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8"
+                  className="w-full resize-y rounded-2xl border border-line bg-surface px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8"
                 />
               </div>
             </div>
@@ -921,8 +1005,8 @@ export function TripDetails() {
           {stats.map((stat) => {
             const Icon = stat.icon
             return (
-              <div key={stat.label} className="rounded-2xl border border-line bg-white p-4 shadow-card">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime-soft text-forest">
+              <div key={stat.label} className="rounded-2xl border border-line bg-surface p-4 shadow-card">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime-soft text-brand">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <p className="mt-3 text-2xs font-bold tracking-[0.13em] text-muted uppercase">
@@ -936,34 +1020,134 @@ export function TripDetails() {
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
           <Reveal>
-            <div className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card sm:p-8">
+            <div className="rounded-[1.75rem] border border-line bg-surface p-6 shadow-card sm:p-8">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <span className="eyebrow text-pine">Day by day</span>
+                  <span className="eyebrow text-accent">Day by day</span>
                   <h2 className="mt-2 text-[20px] font-extrabold tracking-[-0.03em]">
                     Your itinerary
                   </h2>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAddError('')
-                    if (!addOpen) {
-                      const maxDay = itinerary.reduce(
-                        (max, entry) => Math.max(max, entry.day_number),
-                        1,
-                      )
-                      setAddForm((current) => ({ ...current, dayNumber: String(maxDay) }))
-                    }
-                    setAddOpen((value) => !value)
-                  }}
-                  aria-expanded={addOpen}
-                  className="btn btn-dark btn-sm shrink-0"
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  Add activity
-                </button>
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleSuggestPlan()}
+                    disabled={assistantLoading || assistantApplying}
+                    className="btn btn-light btn-sm disabled:cursor-not-allowed disabled:opacity-70"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    {assistantLoading ? 'Thinking…' : 'Suggest a plan'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddError('')
+                      if (!addOpen) {
+                        const maxDay = itinerary.reduce(
+                          (max, entry) => Math.max(max, entry.day_number),
+                          1,
+                        )
+                        setAddForm((current) => ({ ...current, dayNumber: String(maxDay) }))
+                      }
+                      setAddOpen((value) => !value)
+                    }}
+                    aria-expanded={addOpen}
+                    className="btn btn-dark btn-sm shrink-0"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    Add activity
+                  </button>
+                </div>
               </div>
+
+              {assistantOpen ? (
+                <div className="mt-5 rounded-2xl border border-line bg-canvas/60 p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-[12.5px] font-extrabold tracking-[-0.01em]">
+                      Suggested plan
+                    </p>
+                    <button
+                      type="button"
+                      disabled={assistantApplying}
+                      onClick={() => {
+                        setAssistantOpen(false)
+                        setAssistantItems([])
+                        setAssistantError('')
+                      }}
+                      className="text-[11px] font-bold text-muted underline underline-offset-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      Discard
+                    </button>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                    AI suggestions only — check prices and opening times before relying on them.
+                  </p>
+
+                  {assistantError ? (
+                    <p
+                      role="alert"
+                      className="mt-3 flex items-start gap-2 rounded-xl bg-clay/10 px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-clay"
+                    >
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      {assistantError}
+                    </p>
+                  ) : null}
+
+                  {assistantItems.length > 0 ? (
+                    <>
+                      <ul className="mt-3 space-y-2">
+                        {assistantItems.map((item, index) => (
+                          <li
+                            key={`${item.dayNumber}-${index}-${item.title}`}
+                            className="rounded-xl border border-line/80 bg-surface px-3.5 py-2.5"
+                          >
+                            <p className="text-[12.5px] font-extrabold">
+                              <span className="mr-2 text-[10px] font-bold tracking-[0.1em] text-muted uppercase">
+                                Day {item.dayNumber}
+                              </span>
+                              {item.title}
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-muted">
+                              {[item.startTime, item.location, item.cost != null ? taka(item.cost) : null]
+                                .filter(Boolean)
+                                .join(' · ') || 'Time and cost not set'}
+                            </p>
+                            {item.notes ? (
+                              <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                                {item.notes}
+                              </p>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          disabled={assistantApplying}
+                          onClick={() => void handleApplyAssistant()}
+                          className="btn btn-dark btn-sm disabled:cursor-not-allowed disabled:opacity-70"
+                        >
+                          {assistantApplying
+                            ? 'Adding…'
+                            : `Add ${assistantItems.length} to itinerary`}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={assistantApplying}
+                          onClick={() => {
+                            setAssistantOpen(false)
+                            setAssistantItems([])
+                            setAssistantError('')
+                          }}
+                          className="btn btn-light btn-sm disabled:cursor-not-allowed disabled:opacity-70"
+                        >
+                          Discard
+                        </button>
+                      </div>
+                    </>
+                  ) : null}
+                </div>
+              ) : null}
 
               {itemError && !editingItemId ? (
                 <p
@@ -976,26 +1160,30 @@ export function TripDetails() {
               ) : null}
 
               {itinerary.length === 0 ? (
-                <p className="mt-5 rounded-2xl border border-dashed border-line bg-cream/50 px-4 py-3.5 text-[12.5px] leading-relaxed text-muted">
+                <p className="mt-5 rounded-2xl border border-dashed border-line bg-canvas/50 px-4 py-3.5 text-[12.5px] leading-relaxed text-muted">
                   No activities yet. Add your first activity to start planning day by day.
                 </p>
               ) : (
-                <ol className="mt-5 space-y-3">
-                  {itinerary.map((item) => {
-                    const siblings = itinerary.filter(
-                      (entry) => entry.day_number === item.day_number,
-                    )
-                    const siblingIndex = siblings.findIndex((entry) => entry.id === item.id)
-                    const isEditing = editingItemId === item.id
-                    const confirmingDelete = confirmingDeleteItemId === item.id
-                    return (
-                      <li
-                        key={item.id}
-                        className="flex gap-3 rounded-2xl border border-line/80 bg-cream/40 p-4"
-                      >
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-forest text-[11px] font-extrabold text-lime">
-                          D{item.day_number}
+                <div className="mt-5 space-y-5">
+                  {groupItineraryByDay(itinerary).map((group) => (
+                    <section key={group.day} aria-label={`Day ${group.day}`}>
+                      <h3 className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-muted uppercase">
+                        <span className="grid h-6 min-w-6 place-items-center rounded-full bg-forest px-1.5 text-[10px] font-extrabold text-lime">
+                          D{group.day}
                         </span>
+                        Day {group.day}
+                      </h3>
+                      <ol className="mt-2 space-y-3">
+                        {group.items.map((item) => {
+                          const siblings = group.items
+                          const siblingIndex = siblings.findIndex((entry) => entry.id === item.id)
+                          const isEditing = editingItemId === item.id
+                          const confirmingDelete = confirmingDeleteItemId === item.id
+                          return (
+                            <li
+                              key={item.id}
+                              className="flex gap-3 rounded-2xl border border-line/80 bg-canvas/40 p-4"
+                            >
                         {isEditing ? (
                           <form
                             onSubmit={(event) => void handleSaveItem(event, item)}
@@ -1021,7 +1209,7 @@ export function TripDetails() {
                               </div>
                               <div className="sm:col-span-2">
                                 <label htmlFor={`item-notes-${item.id}`} className="field-label">Notes (optional)</label>
-                                <textarea id={`item-notes-${item.id}`} value={itemForm.notes} onChange={(e) => setItemForm((f) => ({ ...f, notes: e.target.value }))} rows={2} className="w-full resize-y rounded-2xl border border-line bg-white px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8" />
+                                <textarea id={`item-notes-${item.id}`} value={itemForm.notes} onChange={(e) => setItemForm((f) => ({ ...f, notes: e.target.value }))} rows={2} className="w-full resize-y rounded-2xl border border-line bg-surface px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8" />
                               </div>
                             </div>
                             {itemError ? (
@@ -1054,7 +1242,7 @@ export function TripDetails() {
                                 </p>
                               ) : null}
                               {item.cost ? (
-                                <p className="mt-1.5 text-[11px] font-bold text-pine">
+                                <p className="mt-1.5 text-[11px] font-bold text-accent">
                                   {taka(Number(item.cost))}
                                 </p>
                               ) : null}
@@ -1065,7 +1253,7 @@ export function TripDetails() {
                                 disabled={itemBusy || siblingIndex <= 0}
                                 onClick={() => void handleMoveItem(item, 'up')}
                                 aria-label={`Move ${item.title} up`}
-                                className="grid h-8 w-8 place-items-center rounded-full bg-white text-muted ring-1 ring-line transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                                className="grid h-8 w-8 place-items-center rounded-full bg-surface text-muted ring-1 ring-line transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
                               >
                                 <ChevronUp className="h-4 w-4" aria-hidden="true" />
                               </button>
@@ -1074,7 +1262,7 @@ export function TripDetails() {
                                 disabled={itemBusy || siblingIndex >= siblings.length - 1}
                                 onClick={() => void handleMoveItem(item, 'down')}
                                 aria-label={`Move ${item.title} down`}
-                                className="grid h-8 w-8 place-items-center rounded-full bg-white text-muted ring-1 ring-line transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                                className="grid h-8 w-8 place-items-center rounded-full bg-surface text-muted ring-1 ring-line transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
                               >
                                 <ChevronDown className="h-4 w-4" aria-hidden="true" />
                               </button>
@@ -1083,7 +1271,7 @@ export function TripDetails() {
                                 disabled={itemBusy}
                                 onClick={() => startEditItem(item)}
                                 aria-label={`Edit ${item.title}`}
-                                className="grid h-8 w-8 place-items-center rounded-full bg-white text-muted ring-1 ring-line transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                                className="grid h-8 w-8 place-items-center rounded-full bg-surface text-muted ring-1 ring-line transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
                               >
                                 <Pencil className="h-4 w-4" aria-hidden="true" />
                               </button>
@@ -1102,7 +1290,7 @@ export function TripDetails() {
                                   disabled={itemBusy}
                                   onClick={() => setConfirmingDeleteItemId(item.id)}
                                   aria-label={`Remove ${item.title}`}
-                                  className="grid h-8 w-8 place-items-center rounded-full bg-white text-clay ring-1 ring-line transition hover:bg-clay/10 disabled:cursor-not-allowed disabled:opacity-40"
+                                  className="grid h-8 w-8 place-items-center rounded-full bg-surface text-clay ring-1 ring-line transition hover:bg-clay/10 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                                 </button>
@@ -1120,17 +1308,20 @@ export function TripDetails() {
                             </div>
                           </>
                         )}
-                      </li>
-                    )
-                  })}
-                </ol>
+                            </li>
+                          )
+                        })}
+                      </ol>
+                    </section>
+                  ))}
+                </div>
               )}
 
               {addOpen ? (
                 <form
                   onSubmit={handleAddItem}
                   noValidate
-                  className="mt-4 rounded-2xl border border-line bg-white p-4"
+                  className="mt-4 rounded-2xl border border-line bg-surface p-4"
                 >
                   <h3 className="text-[14px] font-extrabold tracking-[-0.02em]">New activity</h3>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -1156,7 +1347,7 @@ export function TripDetails() {
                     </div>
                     <div className="sm:col-span-2">
                       <label htmlFor="add-item-notes" className="field-label">Notes (optional)</label>
-                      <textarea id="add-item-notes" value={addForm.notes} onChange={(e) => setAddForm((f) => ({ ...f, notes: e.target.value }))} rows={2} className="w-full resize-y rounded-2xl border border-line bg-white px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8" />
+                      <textarea id="add-item-notes" value={addForm.notes} onChange={(e) => setAddForm((f) => ({ ...f, notes: e.target.value }))} rows={2} className="w-full resize-y rounded-2xl border border-line bg-surface px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8" />
                     </div>
                   </div>
                   {addError ? (
@@ -1227,10 +1418,10 @@ export function TripDetails() {
         </div>
 
         <Reveal>
-          <div className="mt-6 rounded-[1.75rem] border border-line bg-white p-6 shadow-card sm:p-8">
+          <div className="mt-6 rounded-[1.75rem] border border-line bg-surface p-6 shadow-card sm:p-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <span className="eyebrow text-pine">Local guides</span>
+                <span className="eyebrow text-accent">Local guides</span>
                 <h2 className="mt-2 text-[20px] font-extrabold tracking-[-0.03em]">
                   Guide bookings for this trip
                 </h2>
@@ -1245,7 +1436,7 @@ export function TripDetails() {
             </div>
 
             {guideBookings.length === 0 ? (
-              <p className="mt-5 rounded-2xl border border-dashed border-line bg-cream/45 px-4 py-3.5 text-[12px] leading-relaxed text-muted">
+              <p className="mt-5 rounded-2xl border border-dashed border-line bg-canvas/45 px-4 py-3.5 text-[12px] leading-relaxed text-muted">
                 No guide requests for this trip yet. Browse verified local guides and attach a
                 booking to this trip.
               </p>
@@ -1256,7 +1447,7 @@ export function TripDetails() {
                   return (
                     <article
                       key={booking.id}
-                      className="rounded-2xl border border-line/80 bg-cream/35 p-4"
+                      className="rounded-2xl border border-line/80 bg-canvas/35 p-4"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-2.5">
@@ -1267,14 +1458,14 @@ export function TripDetails() {
                               className="h-9 w-9 rounded-full object-cover ring-1 ring-line"
                             />
                           ) : (
-                            <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-[11px] font-extrabold text-pine ring-1 ring-line">
+                            <span className="grid h-9 w-9 place-items-center rounded-full bg-surface text-[11px] font-extrabold text-accent ring-1 ring-line">
                               {guideName(booking).slice(0, 1).toUpperCase()}
                             </span>
                           )}
                           <div>
                             <Link
                               to={`/guides/${booking.guide_id}`}
-                              className="text-[13px] font-extrabold tracking-[-0.02em] hover:text-pine"
+                              className="text-[13px] font-extrabold tracking-[-0.02em] hover:text-accent"
                             >
                               {guideName(booking)}
                             </Link>
@@ -1306,7 +1497,7 @@ export function TripDetails() {
         </Reveal>
 
         <Reveal>
-          <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[12px] leading-relaxed text-muted">
               This trip is saved to your account. Reopen it from Saved trips any time.
             </p>

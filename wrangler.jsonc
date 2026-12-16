@@ -2,11 +2,13 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "tripmate-bangladesh",
   "compatibility_date": "2026-11-28",
+  "main": "worker/index.ts",
   "observability": {
     "enabled": true
   },
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
   }
 }

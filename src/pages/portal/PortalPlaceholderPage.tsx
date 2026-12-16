@@ -18,7 +18,7 @@ export function PortalPlaceholderPage({
 
   return (
     <div className="mx-auto max-w-4xl">
-      <span className="eyebrow inline-flex items-center gap-2.5 text-pine">
+      <span className="eyebrow inline-flex items-center gap-2.5 text-accent">
         <span
           className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25"
           aria-hidden="true"
@@ -30,8 +30,8 @@ export function PortalPlaceholderPage({
       </h1>
       <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-muted">{description}</p>
 
-      <div className="mt-7 rounded-[1.5rem] border border-line bg-white p-6 shadow-card sm:p-8">
-        <span className="inline-flex items-center gap-2 rounded-full bg-lime-soft px-3 py-1.5 text-2xs font-bold tracking-[0.14em] text-forest uppercase">
+      <div className="mt-7 rounded-[1.5rem] border border-line bg-surface p-6 shadow-card sm:p-8">
+        <span className="inline-flex items-center gap-2 rounded-full bg-lime-soft px-3 py-1.5 text-2xs font-bold tracking-[0.14em] text-brand uppercase">
           <Construction className="h-3.5 w-3.5" aria-hidden="true" />
           {phase}
         </span>

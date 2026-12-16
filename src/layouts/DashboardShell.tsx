@@ -10,6 +10,7 @@ import type { LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/auth'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { Logo } from '../components/ui/Logo'
 import { useToast } from '../components/ui/toast'
 
@@ -110,7 +111,7 @@ export function DashboardShell({
         <div className="flex items-center gap-3">
           <span
             aria-hidden="true"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-lime text-[12px] font-extrabold text-forest"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-lime text-[12px] font-extrabold text-on-lime"
           >
             {initial}
           </span>
@@ -138,7 +139,7 @@ export function DashboardShell({
   )
 
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-screen bg-canvas">
       <a
         href="#portal-main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[110] focus:rounded-full focus:bg-forest focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-cream"
@@ -171,13 +172,13 @@ export function DashboardShell({
       ) : null}
 
       <div className="lg:pl-[17rem]">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-cream/90 px-4 backdrop-blur-xl sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-canvas/90 px-4 backdrop-blur-xl sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="Open navigation"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-ink ring-1 ring-line lg:hidden"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface text-ink ring-1 ring-line lg:hidden"
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -190,13 +191,14 @@ export function DashboardShell({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-muted ring-1 ring-line sm:inline-flex">
+            <ThemeToggle />
+            <span className="hidden items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-[11px] font-semibold text-muted ring-1 ring-line sm:inline-flex">
               <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
               {user?.email}
             </span>
             <Link
               to="/"
-              className="hidden rounded-full px-3 py-1.5 text-[12px] font-bold text-pine transition hover:bg-lime-soft sm:inline-flex"
+              className="hidden rounded-full px-3 py-1.5 text-[12px] font-bold text-accent transition hover:bg-lime-soft sm:inline-flex"
             >
               Public site
             </Link>

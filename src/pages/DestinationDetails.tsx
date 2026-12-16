@@ -56,14 +56,14 @@ export function DestinationDetails() {
 
   if (loading) {
     return (
-      <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+      <section className="bg-canvas pt-32 pb-20 md:pt-36 md:pb-28">
         <div className="container-x">
-          <div className="h-[320px] animate-pulse rounded-2xl border border-line bg-white" />
+          <div className="h-[320px] animate-pulse rounded-2xl border border-line bg-surface" />
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 4 }, (_, index) => (
               <div
                 key={index}
-                className="h-24 animate-pulse rounded-2xl border border-line bg-white"
+                className="h-24 animate-pulse rounded-2xl border border-line bg-surface"
                 aria-hidden="true"
               />
             ))}
@@ -75,7 +75,7 @@ export function DestinationDetails() {
 
   if (error) {
     return (
-      <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+      <section className="bg-canvas pt-32 pb-20 md:pt-36 md:pb-28">
         <div className="container-x">
           <div className="rounded-[1.5rem] border border-clay/20 bg-clay/8 p-8 text-center">
             <h1 className="text-[22px] font-extrabold tracking-[-0.03em]">
@@ -100,10 +100,10 @@ export function DestinationDetails() {
 
   if (!destination) {
     return (
-      <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+      <section className="bg-canvas pt-32 pb-20 md:pt-36 md:pb-28">
         <div className="container-x">
-          <div className="rounded-[1.5rem] border border-dashed border-line bg-white p-8 text-center shadow-card sm:p-12">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lime-soft text-forest">
+          <div className="rounded-[1.5rem] border border-dashed border-line bg-surface p-8 text-center shadow-card sm:p-12">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lime-soft text-brand">
               <Compass className="h-6 w-6" aria-hidden="true" />
             </span>
             <h1 className="mt-5 text-[22px] font-extrabold tracking-[-0.03em]">
@@ -214,7 +214,7 @@ export function DestinationDetails() {
         </div>
       </section>
 
-      <section className="bg-cream pb-20 md:pb-28">
+      <section className="bg-canvas pb-20 md:pb-28">
         <div className="container-x">
           <div className="relative z-10 -mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {stats.map((stat) => {
@@ -222,9 +222,9 @@ export function DestinationDetails() {
               return (
                 <div
                   key={stat.label}
-                  className="rounded-2xl border border-line bg-white p-4 shadow-card"
+                  className="rounded-2xl border border-line bg-surface p-4 shadow-card"
                 >
-                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime-soft text-forest">
+                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime-soft text-brand">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <p className="mt-3 text-2xs font-bold tracking-[0.13em] text-muted uppercase">
@@ -239,15 +239,15 @@ export function DestinationDetails() {
           </div>
 
           {pinsForSlugs([{ slug: destination.id, name: destination.name }]).length > 0 ? (
-            <div className="mt-8 rounded-[1.75rem] border border-line bg-white p-6 shadow-card sm:p-8">
-              <span className="eyebrow text-pine">Where it is</span>
+            <div className="mt-8 rounded-[1.75rem] border border-line bg-surface p-6 shadow-card sm:p-8">
+              <span className="eyebrow text-accent">Where it is</span>
               <h2 className="mt-3 text-[20px] font-extrabold tracking-[-0.03em]">
                 {destination.name} on the map
               </h2>
               <div className="mt-4">
                 <Suspense
                   fallback={
-                    <div className="h-72 animate-pulse rounded-2xl bg-cream" aria-hidden="true" />
+                    <div className="h-72 animate-pulse rounded-2xl bg-canvas" aria-hidden="true" />
                   }
                 >
                   <MapCard
@@ -261,7 +261,7 @@ export function DestinationDetails() {
 
           <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
             <Reveal>
-              <div className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card sm:p-8">
+              <div className="rounded-[1.75rem] border border-line bg-surface p-6 shadow-card sm:p-8">
                 <h2 className="text-[20px] font-extrabold tracking-[-0.03em]">
                   Why go to {destination.name}
                 </h2>
@@ -271,17 +271,17 @@ export function DestinationDetails() {
                   want to do.
                 </p>
 
-                <h3 className="mt-6 text-[11px] font-bold tracking-[0.14em] text-pine uppercase">
+                <h3 className="mt-6 text-[11px] font-bold tracking-[0.14em] text-accent uppercase">
                   Highlights
                 </h3>
                 <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
                   {destination.highlights.map((highlight) => (
                     <li
                       key={highlight}
-                      className="flex items-start gap-2 rounded-xl bg-cream/70 px-3 py-2.5 text-[12.5px] font-medium"
+                      className="flex items-start gap-2 rounded-xl bg-canvas/70 px-3 py-2.5 text-[12.5px] font-medium"
                     >
                       <CheckCircle2
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pine"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent"
                         aria-hidden="true"
                       />
                       {highlight}
@@ -337,20 +337,20 @@ export function DestinationDetails() {
               <div className="mt-12">
                 <div className="flex items-end justify-between gap-4">
                   <div>
-                    <span className="eyebrow text-pine">See and do</span>
+                    <span className="eyebrow text-accent">See and do</span>
                     <h2 className="mt-2 text-[clamp(1.5rem,2.6vw,2rem)] leading-tight font-extrabold tracking-[-0.04em]">
                       Popular attractions
                     </h2>
                   </div>
-                  <MapPin className="h-5 w-5 text-pine/40" aria-hidden="true" />
+                  <MapPin className="h-5 w-5 text-accent/40" aria-hidden="true" />
                 </div>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {extras.attractions.map((place) => (
                     <div
                       key={place.name}
-                      className="rounded-2xl border border-line bg-white p-5 shadow-card"
+                      className="rounded-2xl border border-line bg-surface p-5 shadow-card"
                     >
-                      <span className="rounded-full bg-lime-soft px-2.5 py-1 text-2xs font-bold tracking-[0.12em] text-forest uppercase">
+                      <span className="rounded-full bg-lime-soft px-2.5 py-1 text-2xs font-bold tracking-[0.12em] text-brand uppercase">
                         {place.category}
                       </span>
                       <h3 className="mt-3 text-[15px] font-extrabold tracking-[-0.02em]">
@@ -371,20 +371,20 @@ export function DestinationDetails() {
               <div className="mt-12">
                 <div className="flex items-end justify-between gap-4">
                   <div>
-                    <span className="eyebrow text-pine">Eat well</span>
+                    <span className="eyebrow text-accent">Eat well</span>
                     <h2 className="mt-2 text-[clamp(1.5rem,2.6vw,2rem)] leading-tight font-extrabold tracking-[-0.04em]">
                       Places to eat
                     </h2>
                   </div>
-                  <UtensilsCrossed className="h-5 w-5 text-pine/40" aria-hidden="true" />
+                  <UtensilsCrossed className="h-5 w-5 text-accent/40" aria-hidden="true" />
                 </div>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                   {extras.restaurants.map((place) => (
                     <div
                       key={place.name}
-                      className="flex gap-3 rounded-2xl border border-line bg-white p-5 shadow-card"
+                      className="flex gap-3 rounded-2xl border border-line bg-surface p-5 shadow-card"
                     >
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-cream text-pine ring-1 ring-line">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-canvas text-accent ring-1 ring-line">
                         <UtensilsCrossed className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <div>
@@ -392,7 +392,7 @@ export function DestinationDetails() {
                           <h3 className="text-[14px] font-extrabold tracking-[-0.02em]">
                             {place.name}
                           </h3>
-                          <span className="rounded-full bg-cream px-2 py-0.5 text-2xs font-bold tracking-[0.1em] text-muted uppercase ring-1 ring-line">
+                          <span className="rounded-full bg-canvas px-2 py-0.5 text-2xs font-bold tracking-[0.1em] text-muted uppercase ring-1 ring-line">
                             {place.category}
                           </span>
                         </div>
@@ -412,7 +412,7 @@ export function DestinationDetails() {
               <div className="mt-12">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <span className="eyebrow text-pine">Keep going</span>
+                    <span className="eyebrow text-accent">Keep going</span>
                     <h2 className="mt-2 text-[clamp(1.5rem,2.6vw,2rem)] leading-tight font-extrabold tracking-[-0.04em]">
                       Nearby ideas
                     </h2>

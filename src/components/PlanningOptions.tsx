@@ -22,7 +22,7 @@ const budgetFeatures = [
 export function PlanningOptions() {
   const { t } = useLanguage()
   return (
-    <section className="section-y bg-cream">
+    <section className="section-y bg-canvas">
       <div className="container-x">
         <Reveal blur>
           <SectionHeading
@@ -34,7 +34,7 @@ export function PlanningOptions() {
 
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
           <Reveal delay={0.04} className="h-full">
-            <article className="group flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-line bg-white p-2.5 shadow-card transition duration-500 hover:-translate-y-1 hover:shadow-lift">
+            <article className="group flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-line bg-surface p-2.5 shadow-card transition duration-500 hover:-translate-y-1 hover:shadow-lift">
               <div className="relative overflow-hidden rounded-[0.625rem] bg-pine">
                 <Photo
                   src="/images/tanguar.webp"
@@ -51,7 +51,7 @@ export function PlanningOptions() {
                   aria-hidden="true"
                   className="card-sheen pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
                 />
-                <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-2xs font-bold tracking-[0.14em] text-forest uppercase backdrop-blur-sm">
+                <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1.5 text-2xs font-bold tracking-[0.14em] text-brand uppercase backdrop-blur-sm">
                   <span className="h-1.5 w-1.5 rounded-full bg-pine" aria-hidden="true" />
                   Destination-first
                 </span>
@@ -72,7 +72,7 @@ export function PlanningOptions() {
                 <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
                   {destinationFeatures.map((feature) => (
                     <li key={feature} className="flex items-center gap-2.5">
-                      <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-lime-soft text-forest">
+                      <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-lime-soft text-brand">
                         <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
                       </span>
                       <span className="text-[12.5px] font-semibold text-ink/85">{feature}</span>
@@ -115,7 +115,7 @@ export function PlanningOptions() {
                   aria-hidden="true"
                   className="card-sheen pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
                 />
-                <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-lime px-3 py-1.5 text-2xs font-bold tracking-[0.14em] text-forest uppercase">
+                <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-lime px-3 py-1.5 text-2xs font-bold tracking-[0.14em] text-on-lime uppercase">
                   <span className="h-1.5 w-1.5 rounded-full bg-forest" aria-hidden="true" />
                   Budget-first · Most popular
                 </span>

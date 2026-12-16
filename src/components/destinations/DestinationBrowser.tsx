@@ -81,14 +81,14 @@ export function DestinationBrowser() {
           {Array.from({ length: 6 }, (_, index) => (
             <div
               key={index}
-              className="h-[340px] animate-pulse rounded-2xl border border-line bg-white"
+              className="h-[340px] animate-pulse rounded-2xl border border-line bg-surface"
               aria-hidden="true"
             />
           ))}
         </div>
       ) : error ? (
         <div className="mt-6 rounded-[1.5rem] border border-clay/20 bg-clay/8 p-6 text-center sm:p-8">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white text-clay ring-1 ring-clay/15">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-surface text-clay ring-1 ring-clay/15">
             <RefreshCw className="h-5 w-5" aria-hidden="true" />
           </span>
           <h2 className="mt-4 text-[18px] font-extrabold tracking-[-0.03em]">
@@ -101,8 +101,8 @@ export function DestinationBrowser() {
           </button>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="mt-6 rounded-[1.5rem] border border-dashed border-line bg-white p-8 text-center shadow-card sm:p-12">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lime-soft text-forest">
+        <div className="mt-6 rounded-[1.5rem] border border-dashed border-line bg-surface p-8 text-center shadow-card sm:p-12">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lime-soft text-brand">
             {query.trim() ? (
               <SearchX className="h-6 w-6" aria-hidden="true" />
             ) : (

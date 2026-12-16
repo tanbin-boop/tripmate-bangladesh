@@ -147,14 +147,14 @@ export function AdminGuideReviewPage() {
   if (loading) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-pine" aria-hidden="true" />
+        <Loader2 className="h-6 w-6 animate-spin text-accent" aria-hidden="true" />
       </div>
     )
   }
 
   if (error || !application) {
     return (
-      <div className="mx-auto max-w-2xl rounded-[1.5rem] border border-line bg-white p-6 shadow-card">
+      <div className="mx-auto max-w-2xl rounded-[1.5rem] border border-line bg-surface p-6 shadow-card">
         <AlertCircle className="h-6 w-6 text-clay" aria-hidden="true" />
         <h1 className="mt-3 text-[22px] font-extrabold tracking-[-0.04em]">
           Could not open this application.
@@ -195,12 +195,12 @@ export function AdminGuideReviewPage() {
               className="h-16 w-16 rounded-lg object-cover"
             />
           ) : (
-            <span className="grid h-16 w-16 place-items-center rounded-lg bg-lime-soft text-[22px] font-extrabold text-forest">
+            <span className="grid h-16 w-16 place-items-center rounded-lg bg-lime-soft text-[22px] font-extrabold text-brand">
               {application.display_name.slice(0, 1).toUpperCase()}
             </span>
           )}
           <div>
-            <span className="eyebrow text-pine">Guide review</span>
+            <span className="eyebrow text-accent">Guide review</span>
             <h1 className="mt-1.5 text-[clamp(1.7rem,3.2vw,2.5rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
               {application.display_name}
             </h1>
@@ -224,7 +224,7 @@ export function AdminGuideReviewPage() {
             />
           ) : null}
 
-          <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+          <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
             <h2 className="text-[15px] font-extrabold tracking-[-0.03em]">Profile details</h2>
             <dl className="mt-4 grid gap-3 sm:grid-cols-2">
               <Detail label="Full legal name" value={application.full_name} />
@@ -262,9 +262,9 @@ export function AdminGuideReviewPage() {
             ) : null}
           </section>
 
-          <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+          <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
             <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-pine" aria-hidden="true" />
+              <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
               <h2 className="text-[15px] font-extrabold tracking-[-0.03em]">Service areas</h2>
             </div>
             {serviceAreas.length === 0 ? (
@@ -274,7 +274,7 @@ export function AdminGuideReviewPage() {
                 {serviceAreas.map((slug) => (
                   <span
                     key={slug}
-                    className="rounded-full bg-cream px-3 py-1.5 text-[10.5px] font-bold text-ink"
+                    className="rounded-full bg-canvas px-3 py-1.5 text-[10.5px] font-bold text-ink"
                   >
                     {destinationNames.get(slug) ?? slug}
                   </span>
@@ -283,9 +283,9 @@ export function AdminGuideReviewPage() {
             )}
           </section>
 
-          <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+          <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-pine" aria-hidden="true" />
+              <ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />
               <h2 className="text-[15px] font-extrabold tracking-[-0.03em]">
                 Identity documents
               </h2>
@@ -297,10 +297,10 @@ export function AdminGuideReviewPage() {
                 {documents.map((document) => (
                   <li
                     key={document.id}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-line/80 bg-cream/40 p-3.5"
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-line/80 bg-canvas/40 p-3.5"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-pine">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface text-accent">
                         <FileText className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <div className="min-w-0">
@@ -320,7 +320,7 @@ export function AdminGuideReviewPage() {
                     <button
                       type="button"
                       onClick={() => void openDocument(document.storage_path)}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[10.5px] font-bold text-pine transition hover:bg-lime-soft"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[10.5px] font-bold text-accent transition hover:bg-lime-soft"
                     >
                       View
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -332,7 +332,7 @@ export function AdminGuideReviewPage() {
           </section>
         </div>
 
-        <aside className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card lg:sticky lg:top-24 sm:p-6">
+        <aside className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card lg:sticky lg:top-24 sm:p-6">
           <h2 className="text-[15px] font-extrabold tracking-[-0.03em]">Decision</h2>
           <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
             Approval adds the guide role and unlocks the public guide profile. Rejections require a

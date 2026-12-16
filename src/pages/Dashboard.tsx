@@ -151,12 +151,12 @@ export function Dashboard() {
   ]
 
   return (
-    <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+    <section className="bg-canvas pt-32 pb-20 md:pt-36 md:pb-28">
       <div className="container-x">
         <Reveal>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <span className="eyebrow inline-flex items-center gap-2.5 text-pine">
+              <span className="eyebrow inline-flex items-center gap-2.5 text-accent">
                 <span
                   className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25"
                   aria-hidden="true"
@@ -164,7 +164,7 @@ export function Dashboard() {
                 Dashboard
               </span>
               <h1 className="mt-4 text-[clamp(2rem,4vw,3.1rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-                Welcome back, <span className="serif-accent text-pine">{firstName}.</span>
+                Welcome back, <span className="serif-accent text-accent">{firstName}.</span>
               </h1>
               <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-muted">
                 Your trips, guide bookings, saved places, and planning tools in one place.
@@ -184,9 +184,9 @@ export function Dashboard() {
               <Link
                 key={stat.label}
                 to={stat.to}
-                className="group rounded-[1.5rem] border border-line bg-white p-5 shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift"
+                className="group rounded-[1.5rem] border border-line bg-surface p-5 shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift"
               >
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-lime-soft text-forest">
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-lime-soft text-brand">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <p className="mt-4 text-[10px] font-bold tracking-[0.14em] text-muted uppercase">
@@ -204,7 +204,7 @@ export function Dashboard() {
         </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card sm:p-8">
+          <div className="rounded-[1.75rem] border border-line bg-surface p-6 shadow-card sm:p-8">
             <h2 className="text-[18px] font-extrabold tracking-[-0.03em]">Quick actions</h2>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {actions.map((action) => {
@@ -213,16 +213,16 @@ export function Dashboard() {
                   <Link
                     key={action.label}
                     to={action.to}
-                    className="group flex items-start gap-3 rounded-2xl border border-line/80 bg-cream/40 p-4 transition hover:border-pine/25 hover:bg-cream"
+                    className="group flex items-start gap-3 rounded-2xl border border-line/80 bg-canvas/40 p-4 transition hover:border-pine/25 hover:bg-canvas"
                   >
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-pine ring-1 ring-line">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface text-accent ring-1 ring-line">
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span>
                       <span className="flex items-center gap-1 text-[13px] font-bold">
                         {action.label}
                         <ArrowUpRight
-                          className="h-3 w-3 text-muted transition group-hover:text-pine"
+                          className="h-3 w-3 text-muted transition group-hover:text-accent"
                           aria-hidden="true"
                         />
                       </span>

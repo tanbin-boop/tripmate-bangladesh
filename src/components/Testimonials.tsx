@@ -23,7 +23,7 @@ function Stars({ className = '' }: { className?: string }) {
 export function Testimonials() {
   const { t } = useLanguage()
   return (
-    <section className="section-y border-b border-line bg-white">
+    <section className="section-y border-b border-line bg-surface">
       <div className="container-x">
         <Reveal blur>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -32,7 +32,7 @@ export function Testimonials() {
               title={t('home.storiesTitle')}
               description="A few sample stories that show the kind of trip planning TripMate is being built for."
             />
-            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-cream px-3 py-1.5 text-2xs font-bold tracking-[0.12em] text-muted uppercase ring-1 ring-line">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-canvas px-3 py-1.5 text-2xs font-bold tracking-[0.12em] text-muted uppercase ring-1 ring-line">
               <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden="true" />
               Sample stories
             </span>
@@ -52,7 +52,7 @@ export function Testimonials() {
                 </blockquote>
               </div>
               <figcaption className="mt-8 flex items-center gap-3 border-t border-white/15 pt-5">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-lime text-[11px] font-extrabold tracking-[0.04em] text-forest">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-lime text-[11px] font-extrabold tracking-[0.04em] text-on-lime">
                   {featured.initials}
                 </span>
                 <div>
@@ -68,7 +68,7 @@ export function Testimonials() {
           <div className="grid gap-4">
             {rest.map((testimonial, index) => (
               <Reveal key={testimonial.id} delay={0.06 + index * 0.05} className="h-full">
-                <figure className="flex h-full flex-col rounded-2xl border border-line bg-cream/60 p-5 sm:p-6">
+                <figure className="flex h-full flex-col rounded-2xl border border-line bg-canvas/60 p-5 sm:p-6">
                   <div className="flex items-center justify-between gap-3">
                     <Stars className="text-gold" />
                     <span className="text-2xs font-semibold tracking-[0.08em] text-muted uppercase">

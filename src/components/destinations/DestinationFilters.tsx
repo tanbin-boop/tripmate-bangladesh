@@ -25,10 +25,10 @@ export function DestinationFilters({
   const filtered = Boolean(query.trim()) || category !== 'All'
 
   return (
-    <div className="mt-8 rounded-[1.5rem] border border-line bg-white p-4 shadow-card sm:p-5">
+    <div className="mt-8 rounded-[1.5rem] border border-line bg-surface p-4 shadow-card sm:p-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="field-shell flex w-full items-center gap-2.5 lg:max-w-sm">
-          <Search className="h-4 w-4 shrink-0 text-pine" aria-hidden="true" />
+          <Search className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
           <label htmlFor="destination-search" className="sr-only">
             Search destinations
           </label>
@@ -45,7 +45,7 @@ export function DestinationFilters({
               type="button"
               onClick={() => onQueryChange('')}
               aria-label="Clear search"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-cream hover:text-ink"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-canvas hover:text-ink"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -77,7 +77,7 @@ export function DestinationFilters({
               className={`inline-flex min-h-9 shrink-0 items-center rounded-full px-4 py-2 text-[12px] font-bold tracking-[-0.01em] transition ${
                 active
                   ? 'bg-forest text-cream shadow-[0_8px_20px_-14px_rgba(18,59,50,0.8)]'
-                  : 'bg-cream text-muted ring-1 ring-line hover:bg-lime-soft hover:text-forest'
+                  : 'bg-canvas text-muted ring-1 ring-line hover:bg-lime-soft hover:text-brand'
               }`}
             >
               {option}

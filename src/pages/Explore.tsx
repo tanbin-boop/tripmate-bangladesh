@@ -68,11 +68,11 @@ export function Explore() {
 
   return (
     <>
-      <section className="bg-cream pt-32 pb-16 md:pt-36 md:pb-20">
+      <section className="bg-canvas pt-32 pb-16 md:pt-36 md:pb-20">
         <div className="container-x">
           <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
             <Reveal>
-              <span className="eyebrow inline-flex items-center gap-2.5 text-pine">
+              <span className="eyebrow inline-flex items-center gap-2.5 text-accent">
                 <span
                   className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25"
                   aria-hidden="true"
@@ -80,7 +80,7 @@ export function Explore() {
                 Explore
               </span>
               <h1 className="mt-4 max-w-2xl text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1.02] font-extrabold tracking-[-0.05em]">
-                Find your next <span className="serif-accent text-pine">place.</span>
+                Find your next <span className="serif-accent text-accent">place.</span>
               </h1>
               <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-muted">
                 Start with a travel style or search the full directory. Pick a destination, then
@@ -89,7 +89,7 @@ export function Explore() {
 
               <form onSubmit={handleSearch} className="mt-7 flex max-w-xl flex-col gap-2.5 sm:flex-row">
                 <div className="field-shell flex flex-1 items-center gap-2.5">
-                  <Search className="h-4 w-4 shrink-0 text-pine" aria-hidden="true" />
+                  <Search className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                   <label htmlFor="explore-search" className="sr-only">
                     Search destinations
                   </label>
@@ -114,7 +114,7 @@ export function Explore() {
                   <Link
                     key={name}
                     to={`/destinations?category=${encodeURIComponent(name)}`}
-                    className="rounded-full bg-white px-2.5 py-1 ring-1 ring-line transition hover:bg-lime-soft hover:text-forest"
+                    className="rounded-full bg-surface px-2.5 py-1 ring-1 ring-line transition hover:bg-lime-soft hover:text-brand"
                   >
                     {name}
                   </Link>
@@ -123,7 +123,7 @@ export function Explore() {
             </Reveal>
 
             <Reveal delay={0.1}>
-              <div className="relative overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-soft">
+              <div className="relative overflow-hidden rounded-2xl border border-line bg-surface p-2 shadow-soft">
                 <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-pine">
                   <Photo
                     src="/images/sajek-valley-2026.webp"
@@ -162,14 +162,14 @@ export function Explore() {
         </div>
       </section>
 
-      <section className="section-y border-y border-line bg-white">
+      <section className="section-y border-y border-line bg-surface">
         <div className="container-x">
           <Reveal>
             <SectionHeading
               eyebrow="Travel styles"
               title={
                 <>
-                  Pick a <span className="serif-accent text-pine">mood.</span>
+                  Pick a <span className="serif-accent text-accent">mood.</span>
                 </>
               }
               description="Seven ways to start. Each one opens the directory already filtered."
@@ -184,14 +184,14 @@ export function Explore() {
                 <Reveal key={style.name} delay={(index % 4) * 0.04} className="h-full">
                   <Link
                     to={`/destinations?category=${encodeURIComponent(style.name)}`}
-                    className="group flex h-full flex-col rounded-2xl border border-line bg-cream/50 p-4 transition duration-300 hover:-translate-y-0.5 hover:border-pine/25 hover:bg-cream hover:shadow-card"
+                    className="group flex h-full flex-col rounded-2xl border border-line bg-canvas/50 p-4 transition duration-300 hover:-translate-y-0.5 hover:border-pine/25 hover:bg-canvas hover:shadow-card"
                   >
                     <span className="flex items-start justify-between gap-3">
-                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-white text-pine ring-1 ring-line transition group-hover:bg-forest group-hover:text-lime">
+                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-surface text-accent ring-1 ring-line transition group-hover:bg-forest group-hover:text-lime">
                         <Icon className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <ArrowUpRight
-                        className="h-4 w-4 text-muted transition group-hover:text-pine"
+                        className="h-4 w-4 text-muted transition group-hover:text-accent"
                         aria-hidden="true"
                       />
                     </span>
@@ -201,7 +201,7 @@ export function Explore() {
                     <span className="mt-0.5 text-[11.5px] leading-relaxed text-muted">
                       {style.blurb}
                     </span>
-                    <span className="mt-3 text-[10px] font-bold tracking-[0.12em] text-pine uppercase">
+                    <span className="mt-3 text-[10px] font-bold tracking-[0.12em] text-accent uppercase">
                       {loading ? 'Loading' : `${count} ${count === 1 ? 'place' : 'places'}`}
                     </span>
                   </Link>
@@ -212,7 +212,7 @@ export function Explore() {
         </div>
       </section>
 
-      <section className="section-y bg-cream">
+      <section className="section-y bg-canvas">
         <div className="container-x">
           <Reveal>
             <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
@@ -220,7 +220,7 @@ export function Explore() {
                 eyebrow="Featured"
                 title={
                   <>
-                    Start with a <span className="serif-accent text-pine">favourite.</span>
+                    Start with a <span className="serif-accent text-accent">favourite.</span>
                   </>
                 }
                 description="The destinations travellers reach for first."
@@ -246,7 +246,7 @@ export function Explore() {
                 ? Array.from({ length: 3 }, (_, index) => (
                     <div
                       key={index}
-                      className="h-[340px] animate-pulse rounded-2xl border border-line bg-white"
+                      className="h-[340px] animate-pulse rounded-2xl border border-line bg-surface"
                       aria-hidden="true"
                     />
                   ))
@@ -258,7 +258,7 @@ export function Explore() {
         </div>
       </section>
 
-      <section className="bg-cream pb-20 md:pb-28">
+      <section className="bg-canvas pb-20 md:pb-28">
         <div className="container-x">
           <Reveal>
             <div className="relative overflow-hidden rounded-[1.75rem] bg-forest p-7 text-cream shadow-soft sm:p-10">

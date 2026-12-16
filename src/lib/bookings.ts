@@ -87,12 +87,12 @@ export function bookingStatusLabel(status: BookingStatus) {
 
 export function bookingStatusTone(status: BookingStatus) {
   if (status === 'pending') {
-    return 'bg-[#fff3d6] text-[#8a5a00]'
+    return 'bg-warning-soft text-warning'
   }
   if (status === 'rejected' || status === 'cancelled') {
     return 'bg-clay/10 text-clay'
   }
-  return 'bg-lime-soft text-forest'
+  return 'bg-lime-soft text-brand'
 }
 
 export function bookingTotal(

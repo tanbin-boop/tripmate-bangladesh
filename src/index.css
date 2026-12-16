@@ -2,6 +2,8 @@
 @import "@fontsource-variable/fraunces/full-italic.css";
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
@@ -13,6 +15,11 @@
   --color-lime-bright: #d8f79b;
   --color-lime-soft: #e9f7ce;
   --color-cream: #f8f8f3;
+  --color-canvas: #f8f8f3;
+  --color-surface: #ffffff;
+  --color-brand: #123b32;
+  --color-accent: #1e6652;
+  --color-on-lime: #123b32;
   --color-cream-warm: #f4efe4;
   --color-ink: #17231f;
   --color-muted: #5f6b64;
@@ -48,9 +55,27 @@
   }
 
   body {
-    @apply bg-cream font-sans text-ink antialiased;
+    @apply bg-canvas font-sans text-ink antialiased;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --color-canvas: #0b1411;
+    --color-surface: #14211c;
+    --color-ink: #edf4ef;
+    --color-muted: #9fb0a6;
+    --color-line: #26352f;
+    --color-sand: #3a3428;
+    --color-brand: #cfe9dc;
+    --color-accent: #7fd3b0;
+    --color-pine: #2f8a70;
+    --color-lime-soft: #1d3a2f;
+    --color-clay: #f0a58c;
+    --color-gold: #e6bc6a;
+    --color-warning: #f0c674;
+    --color-warning-soft: #3a2f15;
   }
 
   ::selection {
@@ -127,7 +152,7 @@
   }
 
   .btn-lime {
-    @apply bg-lime text-forest shadow-[0_10px_28px_-14px_rgba(185,231,105,0.9)] hover:bg-[#c9f07f] hover:shadow-[0_14px_34px_-14px_rgba(185,231,105,0.85)];
+    @apply bg-lime text-on-lime shadow-[0_10px_28px_-14px_rgba(185,231,105,0.9)] hover:bg-[#c9f07f] hover:shadow-[0_14px_34px_-14px_rgba(185,231,105,0.85)];
   }
 
   .btn-dark {
@@ -135,7 +160,7 @@
   }
 
   .btn-light {
-    @apply bg-white text-ink ring-1 ring-line hover:bg-cream hover:ring-forest/20;
+    @apply bg-surface text-ink ring-1 ring-line hover:bg-canvas hover:ring-forest/20;
   }
 
   .btn-ghost-light {
@@ -147,7 +172,7 @@
   }
 
   .field-shell {
-    @apply rounded-2xl border border-line bg-white px-3.5 py-2.5 transition duration-200 hover:border-pine/35 focus-within:border-pine focus-within:ring-4 focus-within:ring-pine/8;
+    @apply rounded-2xl border border-line bg-surface px-3.5 py-2.5 transition duration-200 hover:border-pine/35 focus-within:border-pine focus-within:ring-4 focus-within:ring-pine/8;
   }
 
   .field-label {

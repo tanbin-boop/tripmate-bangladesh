@@ -28,8 +28,8 @@ function destinationName(trip: TripRow) {
 }
 
 const statusStyles: Record<string, string> = {
-  draft: 'bg-cream text-muted ring-line',
-  planned: 'bg-lime-soft text-forest ring-lime/40',
+  draft: 'bg-canvas text-muted ring-line',
+  planned: 'bg-lime-soft text-brand ring-lime/40',
   completed: 'bg-forest text-cream ring-forest',
   cancelled: 'bg-clay/10 text-clay ring-clay/20',
 }
@@ -84,12 +84,12 @@ export function SavedTrips() {
   }, [user])
 
   return (
-    <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+    <section className="bg-canvas pt-32 pb-20 md:pt-36 md:pb-28">
       <div className="container-x">
         <Reveal>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <span className="eyebrow inline-flex items-center gap-2.5 text-pine">
+              <span className="eyebrow inline-flex items-center gap-2.5 text-accent">
                 <span
                   className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25"
                   aria-hidden="true"
@@ -97,7 +97,7 @@ export function SavedTrips() {
                 Saved trips
               </span>
               <h1 className="mt-4 text-[clamp(2rem,4vw,3.1rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-                Come back to it <span className="serif-accent text-pine">later.</span>
+                Come back to it <span className="serif-accent text-accent">later.</span>
               </h1>
               <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-muted">
                 Every plan you save lives here. Reopen, edit, or continue where you left off.
@@ -123,8 +123,8 @@ export function SavedTrips() {
             {error}
           </div>
         ) : trips.length === 0 ? (
-          <div className="mt-10 rounded-[1.75rem] border border-dashed border-line bg-white p-8 text-center shadow-card sm:p-12">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lime-soft text-forest">
+          <div className="mt-10 rounded-[1.75rem] border border-dashed border-line bg-surface p-8 text-center shadow-card sm:p-12">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lime-soft text-brand">
               <Bookmark className="h-6 w-6" aria-hidden="true" />
             </span>
             <h2 className="mt-5 text-[20px] font-extrabold tracking-[-0.03em]">
@@ -151,7 +151,7 @@ export function SavedTrips() {
               <Link
                 key={trip.id}
                 to={`/trip/${trip.id}`}
-                className="group rounded-[1.5rem] border border-line bg-white p-5 shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift"
+                className="group rounded-[1.5rem] border border-line bg-surface p-5 shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift"
               >
                 <div className="flex items-start justify-between gap-3">
                   <span
@@ -162,7 +162,7 @@ export function SavedTrips() {
                     {trip.status}
                   </span>
                   <ArrowUpRight
-                    className="h-4 w-4 text-muted transition group-hover:text-pine"
+                    className="h-4 w-4 text-muted transition group-hover:text-accent"
                     aria-hidden="true"
                   />
                 </div>
@@ -197,7 +197,7 @@ export function SavedTrips() {
             <Reveal>
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <span className="eyebrow inline-flex items-center gap-2.5 text-pine">
+                  <span className="eyebrow inline-flex items-center gap-2.5 text-accent">
                     <span
                       className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25"
                       aria-hidden="true"
@@ -220,7 +220,7 @@ export function SavedTrips() {
                 {Array.from({ length: 3 }, (_, index) => (
                   <div
                     key={index}
-                    className="h-[340px] animate-pulse rounded-[1.5rem] border border-line bg-white"
+                    className="h-[340px] animate-pulse rounded-[1.5rem] border border-line bg-surface"
                     aria-hidden="true"
                   />
                 ))}
@@ -232,7 +232,7 @@ export function SavedTrips() {
                 ))}
               </div>
             ) : (
-              <p className="mt-5 rounded-2xl border border-line bg-white px-4 py-3.5 text-[12.5px] leading-relaxed text-muted">
+              <p className="mt-5 rounded-2xl border border-line bg-surface px-4 py-3.5 text-[12.5px] leading-relaxed text-muted">
                 Your saved places could not be matched to the destination directory. Try
                 refreshing the page.
               </p>

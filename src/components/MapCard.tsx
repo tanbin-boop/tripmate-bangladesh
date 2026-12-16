@@ -64,7 +64,7 @@ export function MapCard({ pins, label }: { pins: MapPin[]; label?: string }) {
       <div
         role="img"
         aria-label={label ?? 'Map'}
-        className="grid h-72 w-full place-items-center rounded-2xl bg-cream text-[13px] text-muted"
+        className="grid h-72 w-full place-items-center rounded-2xl bg-canvas text-[13px] text-muted"
       >
         Map unavailable right now.
       </div>

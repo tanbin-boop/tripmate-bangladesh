@@ -23,7 +23,7 @@ export function PopularDestinations({ onSelect }: PopularDestinationsProps) {
   const extra = destinations.filter((destination) => !featuredIds.has(destination.id))
 
   return (
-    <section id="destinations" className="section-y border-y border-line bg-white">
+    <section id="destinations" className="section-y border-y border-line bg-surface">
       <div className="container-x">
         <Reveal blur>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -61,7 +61,7 @@ export function PopularDestinations({ onSelect }: PopularDestinationsProps) {
             ? [0, 1, 2].map((item) => (
                 <div
                   key={item}
-                  className="h-72 animate-pulse rounded-2xl bg-cream"
+                  className="h-72 animate-pulse rounded-2xl bg-canvas"
                   aria-hidden="true"
                 />
               ))

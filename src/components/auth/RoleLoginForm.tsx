@@ -154,7 +154,7 @@ export function RoleLoginForm({ role, onSuccess }: RoleLoginFormProps) {
 
       <p className="text-center text-[12.5px] text-muted">
         Traveller instead?{' '}
-        <Link to="/login" className="font-bold text-pine hover:underline">
+        <Link to="/login" className="font-bold text-accent hover:underline">
           Use the traveller login
         </Link>
       </p>

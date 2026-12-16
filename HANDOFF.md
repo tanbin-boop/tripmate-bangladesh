@@ -1,9 +1,9 @@
 # TripMate Bangladesh — Handoff
 
-Written: 2026-12-15 (evening, Asia/Dhaka). Every claim below was true at write time;
+Written: 2026-12-16 (Asia/Dhaka). Every claim below was true at write time;
 branches, deploys, and schemas move — re-check git/DB state before acting. Live site:
 https://tripmate-bangladesh.tanbin47-mcpsc.workers.dev · Repo:
-github.com/tanbin-boop/tripmate-bangladesh (branch `main`, HEAD `3e502fb`).
+github.com/tanbin-boop/tripmate-bangladesh (branch `main`).
 
 ## Suggested skills for the next agent
 
@@ -29,9 +29,10 @@ Call these via the Skill tool before corresponding work:
    headless Chrome + dev server before handover, whenever the page is reachable
    logged-out. Never ask for credentials/passwords.
 
-## Current state (verified 2026-12-15)
+## Current state (verified 2026-12-16)
 
-- `main` clean and synced with origin. `npm test` 92/92, lint clean, build clean.
+- `main` working tree holds Phase 19 (commit/push pending at handoff write). `npm test`
+  109/109, lint clean, build clean.
 - Host: Cloudflare Workers (Git integration; one transient deploy error 10013 seen,
   retry fixed it). Backend: Supabase Free (Postgres/Auth/Storage, RLS everywhere).
 - Single source of truth: `DEVELOPMENT_STATUS.md` (phases, known issues, deploy steps).
@@ -90,11 +91,17 @@ Known admin limits to keep repeating honestly:
 8. **Fixes along the way:** guide header stacking/contrast redesign, cover-photo
    validation (HEIC guidance) + 16/9 crop parity, destinations write-grant,
    homepage reads DB images (admin uploads now appear on landing page cards).
+9. **19** Site-wide dark mode (navbar/portal toggles, OS default + persisted, anti-flash
+   script, token sweep across every page) and AI itinerary assistant on saved trips
+   (“Suggest a plan” → Groq via `worker/index.ts` `/api/assistant` → preview → add).
+   Worker verifies Supabase session and enforces 20/day via `supabase/assistant.sql`;
+   Groq key stays server-side. Itinerary list is day-grouped.
 
 ## Deferred / next (in order)
 
-1. **Phase 19 — Itinerary editor polish + AI assistant** (last planned phase): explain
-   first per agreement; AI provider undecided (free tier only — owner constraint).
+1. **Phase 19 owner setup + verification:** run `supabase/assistant.sql`, set Worker
+   secrets/vars (`GROQ_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, optional
+   `GROQ_MODEL`), redeploy, then test dark-mode persistence and one assistant suggestion.
 2. **Analytics switch-on reminder** at launch/promotion (see above).
 3. **i18n inner-page sweep** + native-speaker proofread of Bengali.
 4. **Full suspension gating** (SQL change to respond/cancel/review RPCs) if abuse appears.
@@ -107,7 +114,10 @@ Known admin limits to keep repeating honestly:
 
 ## Owner-only pending items
 
-- None outstanding. (Destinations grant SQL already run by owner; verified in DB.)
+- Run `supabase/assistant.sql` in the Supabase SQL Editor (creates the AI quota table/function).
+- Create a free Groq API key, then set Cloudflare Worker secrets `GROQ_API_KEY` and
+  `SUPABASE_ANON_KEY` plus variable `SUPABASE_URL`, and redeploy.
+- (Already done previously: destinations grant SQL.)
 
 ## Environment notes for the next agent
 
@@ -118,5 +128,7 @@ Known admin limits to keep repeating honestly:
   `Emulation.setDeviceMetricsOverride`). Plain `--screenshot` fires too early on
   lazy pages; `--virtual-time-budget` hangs on this SPA — avoid both.
 - Dev `.env.local` anon key works for REST reads; production Cloudflare vars may differ.
+- `wrangler` is not installed locally (`npx wrangler` hangs); the assistant Worker is
+  typechecked + unit-tested with a mocked fetch and deploys via Cloudflare Git integration.
 - Screenshot helpers may still exist in `$TMPDIR` (`shot.mjs`, `eval.mjs`) — recreate
   if gone; don't commit them.

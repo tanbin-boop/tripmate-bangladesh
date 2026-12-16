@@ -55,8 +55,8 @@ export function GuideProfilePage() {
 
   if (!profile) {
     return (
-      <div className="mx-auto max-w-2xl rounded-[1.5rem] border border-line bg-white p-6 shadow-card sm:p-8">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lime-soft text-forest">
+      <div className="mx-auto max-w-2xl rounded-[1.5rem] border border-line bg-surface p-6 shadow-card sm:p-8">
+        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lime-soft text-brand">
           <BadgeCheck className="h-5 w-5" aria-hidden="true" />
         </span>
         <h1 className="mt-4 text-[24px] leading-tight font-extrabold tracking-[-0.04em]">
@@ -91,9 +91,9 @@ export function GuideProfilePage() {
     <div className="mx-auto max-w-4xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="eyebrow text-pine">Guide profile</span>
+          <span className="eyebrow text-accent">Guide profile</span>
           <h1 className="mt-3 text-[clamp(1.8rem,3.5vw,2.7rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-            Your public <span className="serif-accent text-pine">story.</span>
+            Your public <span className="serif-accent text-accent">story.</span>
           </h1>
           <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-muted">
             Keep your details accurate. Changes to an approved profile do not require re-approval,

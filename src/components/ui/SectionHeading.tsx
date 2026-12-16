@@ -30,7 +30,7 @@ export function SectionHeading({
           aria-hidden="true"
           className={`h-px w-6 ${invert ? 'bg-lime/50' : 'bg-pine/40'}`}
         />
-        <span className={`eyebrow ${invert ? 'text-lime' : 'text-pine'}`}>{eyebrow}</span>
+        <span className={`eyebrow ${invert ? 'text-lime' : 'text-accent'}`}>{eyebrow}</span>
       </div>
       <h2
         id={headingId}

@@ -93,8 +93,8 @@ export function GuideAvailabilityPage() {
 
   if (!profile) {
     return (
-      <div className="mx-auto max-w-2xl rounded-[1.5rem] border border-line bg-white p-6 shadow-card sm:p-8">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lime-soft text-forest">
+      <div className="mx-auto max-w-2xl rounded-[1.5rem] border border-line bg-surface p-6 shadow-card sm:p-8">
+        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lime-soft text-brand">
           <CalendarDays className="h-5 w-5" aria-hidden="true" />
         </span>
         <h1 className="mt-4 text-[24px] leading-tight font-extrabold tracking-[-0.04em]">
@@ -180,9 +180,9 @@ export function GuideAvailabilityPage() {
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="eyebrow text-pine">Availability</span>
+          <span className="eyebrow text-accent">Availability</span>
           <h1 className="mt-3 text-[clamp(1.8rem,3.5vw,2.7rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-            Open the <span className="serif-accent text-pine">right days.</span>
+            Open the <span className="serif-accent text-accent">right days.</span>
           </h1>
           <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-muted">
             Mark dates you can guide. Travellers only see future availability, and you can change
@@ -204,7 +204,7 @@ export function GuideAvailabilityPage() {
       </div>
 
       {!approved ? (
-        <div className="mt-5 flex flex-col gap-2 rounded-2xl border border-line bg-white px-4 py-3.5 text-[12px] leading-relaxed text-muted shadow-card sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-5 flex flex-col gap-2 rounded-2xl border border-line bg-surface px-4 py-3.5 text-[12px] leading-relaxed text-muted shadow-card sm:flex-row sm:items-center sm:justify-between">
           <span>
             Availability is saved now, but it only becomes public after your guide profile is
             approved.
@@ -241,7 +241,7 @@ export function GuideAvailabilityPage() {
       ) : null}
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[1.25fr_0.75fr] lg:items-start">
-        <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+        <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="text-[16px] font-extrabold tracking-[-0.03em]">
@@ -256,7 +256,7 @@ export function GuideAvailabilityPage() {
                 type="button"
                 onClick={() => goMonth(-1)}
                 aria-label="Previous month"
-                className="grid h-9 w-9 place-items-center rounded-xl border border-line bg-white text-muted transition hover:border-pine/25 hover:text-ink"
+                className="grid h-9 w-9 place-items-center rounded-xl border border-line bg-surface text-muted transition hover:border-pine/25 hover:text-ink"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -264,7 +264,7 @@ export function GuideAvailabilityPage() {
                 type="button"
                 onClick={() => goMonth(1)}
                 aria-label="Next month"
-                className="grid h-9 w-9 place-items-center rounded-xl border border-line bg-white text-muted transition hover:border-pine/25 hover:text-ink"
+                className="grid h-9 w-9 place-items-center rounded-xl border border-line bg-surface text-muted transition hover:border-pine/25 hover:text-ink"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -299,12 +299,12 @@ export function GuideAvailabilityPage() {
                   }`}
                   className={`relative grid aspect-square place-items-center rounded-xl border text-[11px] font-bold transition ${
                     past
-                      ? 'cursor-not-allowed border-line/50 bg-cream/30 text-muted/40'
+                      ? 'cursor-not-allowed border-line/50 bg-canvas/30 text-muted/40'
                       : status === 'available'
-                        ? 'border-pine/25 bg-lime-soft text-forest hover:border-pine/45'
+                        ? 'border-pine/25 bg-lime-soft text-brand hover:border-pine/45'
                         : status === 'unavailable'
                           ? 'border-clay/20 bg-clay/10 text-clay hover:border-clay/40'
-                          : 'border-line bg-white text-ink hover:border-pine/25 hover:bg-cream/50'
+                          : 'border-line bg-surface text-ink hover:border-pine/25 hover:bg-canvas/50'
                   } ${isSelected ? 'ring-2 ring-pine/35 ring-offset-1' : ''}`}
                 >
                   {cell.day}
@@ -326,17 +326,17 @@ export function GuideAvailabilityPage() {
               Unavailable
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-white ring-1 ring-line" />
+              <span className="h-2.5 w-2.5 rounded-full bg-surface ring-1 ring-line" />
               Not set
             </span>
           </div>
         </section>
 
         <aside className="space-y-4 lg:sticky lg:top-24">
-          <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+          <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
             {selectedKey ? (
               <>
-                <span className="eyebrow text-pine">Selected date</span>
+                <span className="eyebrow text-accent">Selected date</span>
                 <h2 className="mt-2 text-[20px] leading-tight font-extrabold tracking-[-0.04em]">
                   {formatDateKey(selectedKey)}
                 </h2>
@@ -401,7 +401,7 @@ export function GuideAvailabilityPage() {
               </>
             ) : (
               <>
-                <span className="grid h-10 w-10 place-items-center rounded-2xl bg-lime-soft text-forest">
+                <span className="grid h-10 w-10 place-items-center rounded-2xl bg-lime-soft text-brand">
                   <CalendarDays className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <h2 className="mt-3 text-[17px] font-extrabold tracking-[-0.035em]">
@@ -441,7 +441,7 @@ function SummaryStat({
     tone === 'lime' ? 'bg-lime' : tone === 'clay' ? 'bg-clay' : 'bg-muted/40'
 
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-line bg-white p-4 shadow-card">
+    <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
       <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
       <div>
         <p className="text-2xs font-bold tracking-[0.12em] text-muted uppercase">{label}</p>

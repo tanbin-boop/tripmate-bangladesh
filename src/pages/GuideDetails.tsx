@@ -145,10 +145,10 @@ export function GuideDetails() {
 
   if (loading || (guideId !== undefined && loadedGuideId !== guideId)) {
     return (
-      <section className="bg-cream pt-28 pb-16 md:pt-32 md:pb-24">
+      <section className="bg-canvas pt-28 pb-16 md:pt-32 md:pb-24">
         <div className="container-x max-w-5xl">
-          <div className="h-[46vh] animate-pulse rounded-[2rem] bg-white/70" />
-          <div className="mt-6 h-40 animate-pulse rounded-[1.5rem] bg-white/60" />
+          <div className="h-[46vh] animate-pulse rounded-[2rem] bg-surface/70" />
+          <div className="mt-6 h-40 animate-pulse rounded-[1.5rem] bg-surface/60" />
         </div>
       </section>
     )
@@ -156,9 +156,9 @@ export function GuideDetails() {
 
   if (error) {
     return (
-      <section className="bg-cream pt-28 pb-20 md:pt-32">
+      <section className="bg-canvas pt-28 pb-20 md:pt-32">
         <div className="container-x max-w-2xl">
-          <div className="rounded-[1.5rem] border border-line bg-white p-6 shadow-card sm:p-8">
+          <div className="rounded-[1.5rem] border border-line bg-surface p-6 shadow-card sm:p-8">
             <AlertCircle className="h-6 w-6 text-clay" aria-hidden="true" />
             <h1 className="mt-3 text-[24px] font-extrabold tracking-[-0.04em]">
               Could not load this guide.
@@ -187,10 +187,10 @@ export function GuideDetails() {
 
   if (!guide) {
     return (
-      <section className="bg-cream pt-28 pb-20 md:pt-32">
+      <section className="bg-canvas pt-28 pb-20 md:pt-32">
         <div className="container-x max-w-2xl">
-          <div className="rounded-[1.5rem] border border-line bg-white p-6 shadow-card sm:p-8">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lime-soft text-forest">
+          <div className="rounded-[1.5rem] border border-line bg-surface p-6 shadow-card sm:p-8">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lime-soft text-brand">
               <Sparkles className="h-5 w-5" aria-hidden="true" />
             </span>
             <h1 className="mt-4 text-[26px] font-extrabold tracking-[-0.04em]">
@@ -222,7 +222,7 @@ export function GuideDetails() {
   const guidePins = pinsForSlugs(areaNames)
 
   return (
-    <section className="bg-cream pt-28 pb-16 md:pt-32 md:pb-24">
+    <section className="bg-canvas pt-28 pb-16 md:pt-32 md:pb-24">
       <div className="container-x max-w-5xl">
         <Link
           to="/guides"
@@ -232,7 +232,7 @@ export function GuideDetails() {
           All local guides
         </Link>
 
-        <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+        <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
           <div
             className={`relative overflow-hidden bg-forest ${
               guide.cover_photo_url ? 'aspect-[16/9] max-h-96' : 'h-32 sm:h-40'
@@ -273,7 +273,7 @@ export function GuideDetails() {
                     className="h-28 w-28 shrink-0 rounded-2xl border-4 border-white object-cover shadow-card sm:h-36 sm:w-36"
                   />
                 ) : (
-                  <span className="grid h-28 w-28 shrink-0 place-items-center rounded-2xl border-4 border-white bg-lime-soft text-[40px] font-extrabold text-forest shadow-card sm:h-36 sm:w-36">
+                  <span className="grid h-28 w-28 shrink-0 place-items-center rounded-2xl border-4 border-white bg-lime-soft text-[40px] font-extrabold text-brand shadow-card sm:h-36 sm:w-36">
                     {guide.display_name.slice(0, 1).toUpperCase()}
                   </span>
                 )}
@@ -281,7 +281,7 @@ export function GuideDetails() {
 
             <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-soft px-2.5 py-1 text-2xs font-bold tracking-[0.1em] text-forest uppercase">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-soft px-2.5 py-1 text-2xs font-bold tracking-[0.1em] text-brand uppercase">
                     <BadgeCheck className="h-3 w-3" aria-hidden="true" />
                     Approved guide
                   </span>
@@ -296,7 +296,7 @@ export function GuideDetails() {
 
               <div className="flex shrink-0 flex-col gap-2 sm:items-end">
                 {guide.starting_price_bdt !== null ? (
-                  <p className="text-[11px] font-bold text-pine">
+                  <p className="text-[11px] font-bold text-accent">
                     From {formatBdt(guide.starting_price_bdt)}
                   </p>
                 ) : null}
@@ -347,7 +347,7 @@ export function GuideDetails() {
 
         {reportOpen ? (
           <section
-            className="mt-5 rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6"
+            className="mt-5 rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6"
             aria-label="Report this guide"
           >
             <h2 className="text-[16px] font-extrabold tracking-[-0.03em]">Report this guide</h2>
@@ -383,7 +383,7 @@ export function GuideDetails() {
                   onChange={(event) => setReportDetails(event.target.value)}
                   rows={4}
                   placeholder="What happened? Dates, places, or anything else that helps us review."
-                  className="w-full resize-y rounded-2xl border border-line bg-white px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8"
+                  className="w-full resize-y rounded-2xl border border-line bg-surface px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8"
                 />
               </div>
               {reportError ? (
@@ -418,8 +418,8 @@ export function GuideDetails() {
 
         <div className="mt-5 grid gap-5 lg:grid-cols-[1.3fr_0.7fr] lg:items-start">
           <div className="space-y-4">
-            <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
-              <span className="eyebrow text-pine">About</span>
+            <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
+              <span className="eyebrow text-accent">About</span>
               <p className="mt-3 text-[13.5px] leading-relaxed whitespace-pre-line text-ink/80">
                 {guide.bio ||
                   `${guide.display_name} is a local guide based in ${
@@ -434,7 +434,7 @@ export function GuideDetails() {
                     {guide.specialties.map((item) => (
                       <span
                         key={item}
-                        className="rounded-full bg-lime-soft px-3 py-1.5 text-[10.5px] font-bold text-forest"
+                        className="rounded-full bg-lime-soft px-3 py-1.5 text-[10.5px] font-bold text-brand"
                       >
                         {item}
                       </span>
@@ -444,16 +444,16 @@ export function GuideDetails() {
               ) : null}
             </section>
 
-            <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+            <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <span className="eyebrow text-pine">Services and pricing</span>
+                  <span className="eyebrow text-accent">Services and pricing</span>
                   <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
                     Prices are set in BDT by the guide.
                   </p>
                 </div>
                 {guide.starting_price_bdt !== null ? (
-                  <span className="rounded-full bg-lime-soft px-3 py-1.5 text-[10px] font-bold text-forest">
+                  <span className="rounded-full bg-lime-soft px-3 py-1.5 text-[10px] font-bold text-brand">
                     From {formatBdt(guide.starting_price_bdt)}
                   </span>
                 ) : null}
@@ -468,7 +468,7 @@ export function GuideDetails() {
                   {services.map((service) => (
                     <article
                       key={service.id}
-                      className="rounded-2xl border border-line/80 bg-cream/35 p-4"
+                      className="rounded-2xl border border-line/80 bg-canvas/35 p-4"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -530,8 +530,8 @@ export function GuideDetails() {
               </p>
             </section>
 
-            <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
-              <span className="eyebrow text-pine">Where they guide</span>
+            <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
+              <span className="eyebrow text-accent">Where they guide</span>
               {areaNames.length === 0 ? (
                 <p className="mt-3 text-[12px] text-muted">Service areas are not listed yet.</p>
               ) : (
@@ -540,14 +540,14 @@ export function GuideDetails() {
                     <Link
                       key={area.slug}
                       to={`/destinations/${area.slug}`}
-                      className="group flex items-center justify-between gap-3 rounded-2xl border border-line/80 bg-cream/40 px-3.5 py-3 transition hover:border-pine/25 hover:bg-cream"
+                      className="group flex items-center justify-between gap-3 rounded-2xl border border-line/80 bg-canvas/40 px-3.5 py-3 transition hover:border-pine/25 hover:bg-canvas"
                     >
                       <span className="inline-flex items-center gap-2 text-[12px] font-bold">
-                        <MapPin className="h-3.5 w-3.5 text-pine" aria-hidden="true" />
+                        <MapPin className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                         {area.name}
                       </span>
                       <ArrowRight
-                        className="h-3.5 w-3.5 text-muted transition group-hover:translate-x-0.5 group-hover:text-pine"
+                        className="h-3.5 w-3.5 text-muted transition group-hover:translate-x-0.5 group-hover:text-accent"
                         aria-hidden="true"
                       />
                     </Link>
@@ -558,7 +558,7 @@ export function GuideDetails() {
                 <div className="mt-4">
                   <Suspense
                     fallback={
-                      <div className="h-72 animate-pulse rounded-2xl bg-cream" aria-hidden="true" />
+                      <div className="h-72 animate-pulse rounded-2xl bg-canvas" aria-hidden="true" />
                     }
                   >
                     <MapCard pins={guidePins} label="Map of guiding areas" />
@@ -567,10 +567,10 @@ export function GuideDetails() {
               ) : null}
             </section>
 
-            <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+            <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <span className="eyebrow text-pine">Reviews</span>
+                  <span className="eyebrow text-accent">Reviews</span>
                   <p className="mt-1.5 text-[11.5px] text-muted">
                     {reviewSummary.count === 0
                       ? 'Written only after a completed trip.'
@@ -578,7 +578,7 @@ export function GuideDetails() {
                   </p>
                 </div>
                 {reviewSummary.count > 0 ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-soft px-3 py-1.5 text-[11px] font-bold text-forest">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-soft px-3 py-1.5 text-[11px] font-bold text-brand">
                     <Star className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true" />
                     {reviewSummary.average.toFixed(1)}
                   </span>
@@ -586,7 +586,7 @@ export function GuideDetails() {
               </div>
 
               {reviews.length === 0 ? (
-                <p className="mt-4 rounded-2xl border border-dashed border-line bg-cream/45 px-4 py-3.5 text-[12px] leading-relaxed text-muted">
+                <p className="mt-4 rounded-2xl border border-dashed border-line bg-canvas/45 px-4 py-3.5 text-[12px] leading-relaxed text-muted">
                   This guide has not been reviewed yet. Reviews open after a completed booking.
                 </p>
               ) : (
@@ -594,11 +594,11 @@ export function GuideDetails() {
                   {reviews.map((review) => (
                     <article
                       key={review.id}
-                      className="rounded-2xl border border-line/80 bg-cream/35 p-4"
+                      className="rounded-2xl border border-line/80 bg-canvas/35 p-4"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
     <div className="flex min-w-0 flex-col items-start gap-1.5 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-2.5">
-                          <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-[11px] font-extrabold text-pine ring-1 ring-line">
+                          <span className="grid h-8 w-8 place-items-center rounded-full bg-surface text-[11px] font-extrabold text-accent ring-1 ring-line">
                             {(review.reviewer_name ?? 'Traveller').slice(0, 1).toUpperCase()}
                           </span>
                           <div>
@@ -625,7 +625,7 @@ export function GuideDetails() {
           </div>
 
           <aside className="space-y-4 lg:sticky lg:top-24">
-            <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+            <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
               <h2 className="text-[15px] font-extrabold tracking-[-0.03em]">At a glance</h2>
               <dl className="mt-4 grid gap-3">
                 <Detail label="Base" value={guide.base_location || 'Bangladesh'} />
@@ -693,7 +693,7 @@ export function GuideDetails() {
           </aside>
         </div>
 
-        <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-[1.75rem] border border-line bg-white p-5 shadow-card sm:flex-row sm:items-center sm:p-6">
+        <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-[1.75rem] border border-line bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:p-6">
           <div>
             <p className="text-[14px] font-extrabold tracking-[-0.03em]">
               Want to guide travellers yourself?
@@ -740,7 +740,7 @@ function ServiceList({
             <li key={item} className="flex items-start gap-1.5 text-[10.5px] leading-relaxed">
               <Icon
                 className={`mt-0.5 h-3 w-3 shrink-0 ${
-                  tone === 'lime' ? 'text-pine' : 'text-clay'
+                  tone === 'lime' ? 'text-accent' : 'text-clay'
                 }`}
                 aria-hidden="true"
               />
@@ -764,7 +764,7 @@ function Stat({
 }) {
   return (
     <div className="flex min-w-0 flex-col items-start gap-1.5 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-2.5">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-cream text-pine">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-canvas text-accent">
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
       <div className="min-w-0">

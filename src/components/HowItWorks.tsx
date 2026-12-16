@@ -15,7 +15,7 @@ export function HowItWorks() {
   ]
 
   return (
-    <section id="how-it-works" className="section-y bg-cream">
+    <section id="how-it-works" className="section-y bg-canvas">
       <div className="container-x">
         <Reveal blur>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -44,19 +44,19 @@ export function HowItWorks() {
             return (
               <li key={step.title} className="relative">
                 <Reveal delay={index * 0.08} className="h-full">
-                  <div className="group relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-line bg-white p-6 shadow-card transition duration-500 hover:-translate-y-1 hover:border-pine/20 hover:shadow-lift sm:p-7">
+                  <div className="group relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-line bg-surface p-6 shadow-card transition duration-500 hover:-translate-y-1 hover:border-pine/20 hover:shadow-lift sm:p-7">
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute -top-6 -right-2 text-[6rem] leading-none font-extrabold tracking-[-0.06em] text-pine/[0.06] transition-colors duration-500 group-hover:text-pine/[0.09]"
+                      className="pointer-events-none absolute -top-6 -right-2 text-[6rem] leading-none font-extrabold tracking-[-0.06em] text-accent/[0.06] transition-colors duration-500 group-hover:text-accent/[0.09]"
                     >
                       {String(index + 1).padStart(2, '0')}
                     </span>
 
-                    <span className="relative grid h-12 w-12 place-items-center rounded-full bg-lime-soft text-forest ring-1 ring-lime/40 transition duration-500 group-hover:bg-lime">
+                    <span className="relative grid h-12 w-12 place-items-center rounded-full bg-lime-soft text-brand ring-1 ring-lime/40 transition duration-500 group-hover:bg-lime group-hover:text-on-lime">
                       <Icon className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
                     </span>
 
-                    <span className="mt-5 text-2xs font-bold tracking-[0.2em] text-pine uppercase">
+                    <span className="mt-5 text-2xs font-bold tracking-[0.2em] text-accent uppercase">
                       {t('steps.label')} {String(index + 1).padStart(2, '0')}
                     </span>
                     <h3 className="mt-2 text-[21px] leading-tight font-extrabold tracking-[-0.03em]">
@@ -66,7 +66,7 @@ export function HowItWorks() {
                       {step.description}
                     </p>
 
-                    <span className="mt-auto flex items-center gap-1 pt-5 text-[11px] font-bold tracking-[0.04em] text-pine/0 transition duration-500 group-hover:text-pine">
+                    <span className="mt-auto flex items-center gap-1 pt-5 text-[11px] font-bold tracking-[0.04em] text-accent/0 transition duration-500 group-hover:text-accent">
                       {index < steps.length - 1 ? 'Next step' : 'Save & go'}
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>

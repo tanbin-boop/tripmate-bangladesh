@@ -13,7 +13,7 @@ export function LanguageToggle() {
     <div
       role="group"
       aria-label="Language"
-      className="inline-flex items-center rounded-full border border-line bg-white/70 p-0.5"
+      className="inline-flex items-center rounded-full border border-line bg-surface/70 p-0.5"
     >
       {options.map((option) => {
         const active = lang === option.value

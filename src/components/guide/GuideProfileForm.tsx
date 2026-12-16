@@ -177,7 +177,7 @@ export function GuideProfileForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
-      <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+      <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
         <h2 className="text-[16px] font-extrabold tracking-[-0.03em]">Public profile</h2>
         <p className="mt-1 text-[12px] text-muted">
           This is what travellers will see once your application is approved.
@@ -366,7 +366,7 @@ export function GuideProfileForm({
         </div>
       </section>
 
-      <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+      <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
         <h2 className="text-[16px] font-extrabold tracking-[-0.03em]">Photos</h2>
         <p className="mt-1 text-[12px] text-muted">
           Use a clear face photo and a landscape cover photo. JPG, PNG, or WebP up to 5 MB.
@@ -395,7 +395,7 @@ export function GuideProfileForm({
         </div>
       </section>
 
-      <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+      <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
         <h2 className="text-[16px] font-extrabold tracking-[-0.03em]">Where do you guide?</h2>
         <p className="mt-1 text-[12px] text-muted">
           Choose the destinations you can guide in. At least one is required.
@@ -413,7 +413,7 @@ export function GuideProfileForm({
                   className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition ${
                     checked
                       ? 'border-pine/35 bg-lime-soft/45'
-                      : 'border-line bg-cream/40 hover:border-pine/20'
+                      : 'border-line bg-canvas/40 hover:border-pine/20'
                   }`}
                 >
                   <input
@@ -489,7 +489,7 @@ function PhotoField({
     <div>
       <span className="field-label">{label}</span>
       <div
-        className={`relative overflow-hidden rounded-lg border border-line bg-cream ${
+        className={`relative overflow-hidden rounded-lg border border-line bg-canvas ${
           aspect === 'portrait' ? 'aspect-[4/3]' : 'aspect-[16/9]'
         }`}
       >

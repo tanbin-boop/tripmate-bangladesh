@@ -11,10 +11,10 @@ export function Destinations() {
   })
 
   return (
-    <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+    <section className="bg-canvas pt-32 pb-20 md:pt-36 md:pb-28">
       <div className="container-x">
         <Reveal>
-          <span className="eyebrow inline-flex items-center gap-2.5 text-pine">
+          <span className="eyebrow inline-flex items-center gap-2.5 text-accent">
             <span
               className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25"
               aria-hidden="true"
@@ -22,7 +22,7 @@ export function Destinations() {
             All destinations
           </span>
           <h1 className="mt-4 max-w-3xl text-[clamp(2rem,4vw,3.1rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-            Every corner, <span className="serif-accent text-pine">indexed.</span>
+            Every corner, <span className="serif-accent text-accent">indexed.</span>
           </h1>
           <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-muted">
             Search the full directory by name, region, or travel style. Every destination links to

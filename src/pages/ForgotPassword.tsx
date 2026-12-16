@@ -60,13 +60,13 @@ export function ForgotPassword() {
         <div className="grid gap-4">
           <p
             role="status"
-            className="flex items-start gap-2 rounded-xl bg-lime-soft px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-forest"
+            className="flex items-start gap-2 rounded-xl bg-lime-soft px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-brand"
           >
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             If an account exists for that email, we’ve sent a reset link. Check your inbox.
           </p>
           <p className="text-center text-[12.5px] text-muted">
-            <Link to="/login" className="font-bold text-pine hover:underline">
+            <Link to="/login" className="font-bold text-accent hover:underline">
               Back to log in
             </Link>
           </p>
@@ -124,7 +124,7 @@ export function ForgotPassword() {
 
           <p className="text-center text-[12.5px] text-muted">
             Remembered it?{' '}
-            <Link to="/login" className="font-bold text-pine hover:underline">
+            <Link to="/login" className="font-bold text-accent hover:underline">
               Log in
             </Link>
           </p>

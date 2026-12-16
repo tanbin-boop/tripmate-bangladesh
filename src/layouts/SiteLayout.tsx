@@ -31,7 +31,7 @@ export function SiteLayout() {
   const { openAuth } = useAuthModal()
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-cream">
+    <div className="min-h-screen overflow-x-clip bg-canvas">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[110] focus:rounded-full focus:bg-forest focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-cream"
@@ -43,7 +43,7 @@ export function SiteLayout() {
       <main id="main-content" tabIndex={-1}>
         <Suspense
           fallback={
-            <div className="flex min-h-[60vh] items-center justify-center bg-cream pt-20">
+            <div className="flex min-h-[60vh] items-center justify-center bg-canvas pt-20">
               <span className="inline-flex items-center gap-3 text-[10px] font-bold tracking-[0.18em] text-muted uppercase">
                 <span
                   className="h-4 w-4 animate-spin rounded-full border-2 border-line border-t-pine"

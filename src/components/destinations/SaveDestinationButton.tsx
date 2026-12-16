@@ -68,7 +68,7 @@ export function SaveDestinationButton({
         className={`grid h-10 w-10 place-items-center rounded-full shadow-sm ring-1 backdrop-blur-sm transition duration-200 disabled:cursor-wait disabled:opacity-70 ${
           saved
             ? 'bg-forest text-lime ring-forest/20'
-            : 'bg-white/92 text-ink ring-line/70 hover:bg-white hover:text-pine'
+            : 'bg-surface/92 text-ink ring-line/70 hover:bg-surface hover:text-accent'
         } ${className}`}
       >
         <Heart className={`h-4 w-4 ${saved ? 'fill-current' : ''}`} aria-hidden="true" />
@@ -80,7 +80,7 @@ export function SaveDestinationButton({
   const tone =
     appearance === 'dark'
       ? 'btn-ghost-light'
-      : 'bg-white text-ink ring-1 ring-line hover:bg-cream hover:ring-forest/20'
+      : 'bg-surface text-ink ring-1 ring-line hover:bg-canvas hover:ring-forest/20'
 
   return (
     <button

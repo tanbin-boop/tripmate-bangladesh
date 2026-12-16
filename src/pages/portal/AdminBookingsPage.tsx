@@ -15,8 +15,8 @@ const filters = [
 ]
 
 function statusTone(status: string) {
-  if (status === 'pending') return 'bg-[#FFF3D6] text-[#8A5A00]'
-  if (status === 'accepted' || status === 'confirmed') return 'bg-lime-soft text-forest'
+  if (status === 'pending') return 'bg-warning-soft text-warning'
+  if (status === 'accepted' || status === 'confirmed') return 'bg-lime-soft text-brand'
   if (status === 'completed') return 'bg-forest text-lime'
   if (status === 'rejected' || status === 'cancelled') return 'bg-clay/10 text-clay'
   return 'bg-line text-muted'
@@ -65,9 +65,9 @@ export function AdminBookingsPage() {
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="eyebrow text-pine">Admin · bookings</span>
+          <span className="eyebrow text-accent">Admin · bookings</span>
           <h1 className="mt-3 text-[clamp(1.8rem,3.5vw,2.7rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-            Guide booking <span className="serif-accent text-pine">oversight.</span>
+            Guide booking <span className="serif-accent text-accent">oversight.</span>
           </h1>
           <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-muted">
             Every booking request across the marketplace. Guides and travellers manage their
@@ -90,7 +90,7 @@ export function AdminBookingsPage() {
             className={`rounded-full px-3.5 py-2 text-[11px] font-bold transition ${
               filter === item.value
                 ? 'bg-forest text-cream'
-                : 'border border-line bg-white text-muted hover:border-pine/25 hover:text-ink'
+                : 'border border-line bg-surface text-muted hover:border-pine/25 hover:text-ink'
             }`}
           >
             {item.label}
@@ -113,11 +113,11 @@ export function AdminBookingsPage() {
       {loading ? (
         <div className="mt-5 grid gap-3">
           {[0, 1, 2].map((item) => (
-            <div key={item} className="h-28 animate-pulse rounded-[1.25rem] bg-white/70" />
+            <div key={item} className="h-28 animate-pulse rounded-[1.25rem] bg-surface/70" />
           ))}
         </div>
       ) : visible.length === 0 ? (
-        <div className="mt-5 rounded-[1.5rem] border border-dashed border-line bg-white/60 p-8 text-center">
+        <div className="mt-5 rounded-[1.5rem] border border-dashed border-line bg-surface/60 p-8 text-center">
           <p className="text-[15px] font-extrabold tracking-[-0.03em]">No bookings here.</p>
           <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
             {filter === 'all' ? 'Booking requests will appear here.' : 'No bookings match this status yet.'}
@@ -128,7 +128,7 @@ export function AdminBookingsPage() {
           {visible.map((booking) => (
             <li
               key={booking.id}
-              className="flex flex-col gap-3 rounded-[1.25rem] border border-line bg-white p-4 shadow-card sm:flex-row sm:items-center sm:gap-4"
+              className="flex flex-col gap-3 rounded-[1.25rem] border border-line bg-surface p-4 shadow-card sm:flex-row sm:items-center sm:gap-4"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">

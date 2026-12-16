@@ -200,7 +200,7 @@ export function AuthForm({ mode, onSuccess, compact = false }: AuthFormProps) {
         {isLogin && !compact ? (
           <Link
             to="/forgot-password"
-            className="mt-1 inline-block text-[12px] font-semibold text-pine hover:underline"
+            className="mt-1 inline-block text-[12px] font-semibold text-accent hover:underline"
           >
             {t('auth.forgotPassword')}
           </Link>
@@ -243,7 +243,7 @@ export function AuthForm({ mode, onSuccess, compact = false }: AuthFormProps) {
       {notice ? (
         <p
           role="status"
-          className="flex items-start gap-2 rounded-xl bg-lime-soft px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-forest"
+          className="flex items-start gap-2 rounded-xl bg-lime-soft px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-brand"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           {notice}
@@ -273,7 +273,7 @@ export function AuthForm({ mode, onSuccess, compact = false }: AuthFormProps) {
           <button
             type="button"
             onClick={() => openAuth(isLogin ? 'signup' : 'login')}
-            className="font-bold text-pine hover:underline"
+            className="font-bold text-accent hover:underline"
           >
             {isLogin ? t('auth.createAccount') : t('auth.login')}
           </button>
@@ -281,7 +281,7 @@ export function AuthForm({ mode, onSuccess, compact = false }: AuthFormProps) {
           <Link
             to={isLogin ? '/register' : '/login'}
             state={location.state}
-            className="font-bold text-pine hover:underline"
+            className="font-bold text-accent hover:underline"
           >
             {isLogin ? t('auth.createAccount') : t('auth.login')}
           </Link>

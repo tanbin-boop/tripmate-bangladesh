@@ -178,10 +178,10 @@ export function GuideBookingRequestPage() {
 
   if (loading) {
     return (
-      <section className="bg-cream pt-28 pb-20 md:pt-32">
+      <section className="bg-canvas pt-28 pb-20 md:pt-32">
         <div className="container-x max-w-4xl">
-          <div className="h-10 w-48 animate-pulse rounded-full bg-white/70" />
-          <div className="mt-5 h-80 animate-pulse rounded-[1.75rem] bg-white/70" />
+          <div className="h-10 w-48 animate-pulse rounded-full bg-surface/70" />
+          <div className="mt-5 h-80 animate-pulse rounded-[1.75rem] bg-surface/70" />
         </div>
       </section>
     )
@@ -189,9 +189,9 @@ export function GuideBookingRequestPage() {
 
   if (error) {
     return (
-      <section className="bg-cream pt-28 pb-20 md:pt-32">
+      <section className="bg-canvas pt-28 pb-20 md:pt-32">
         <div className="container-x max-w-2xl">
-          <div className="rounded-[1.5rem] border border-line bg-white p-6 shadow-card sm:p-8">
+          <div className="rounded-[1.5rem] border border-line bg-surface p-6 shadow-card sm:p-8">
             <AlertCircle className="h-6 w-6 text-clay" aria-hidden="true" />
             <h1 className="mt-3 text-[24px] font-extrabold tracking-[-0.04em]">
               Could not load this guide.
@@ -208,10 +208,10 @@ export function GuideBookingRequestPage() {
 
   if (!guide) {
     return (
-      <section className="bg-cream pt-28 pb-20 md:pt-32">
+      <section className="bg-canvas pt-28 pb-20 md:pt-32">
         <div className="container-x max-w-2xl">
-          <div className="rounded-[1.5rem] border border-line bg-white p-6 shadow-card sm:p-8">
-            <BadgeCheck className="h-6 w-6 text-pine" aria-hidden="true" />
+          <div className="rounded-[1.5rem] border border-line bg-surface p-6 shadow-card sm:p-8">
+            <BadgeCheck className="h-6 w-6 text-accent" aria-hidden="true" />
             <h1 className="mt-3 text-[24px] font-extrabold tracking-[-0.04em]">
               This guide is not available.
             </h1>
@@ -229,7 +229,7 @@ export function GuideBookingRequestPage() {
 
   if (services.length === 0) {
     return (
-      <section className="bg-cream pt-28 pb-20 md:pt-32">
+      <section className="bg-canvas pt-28 pb-20 md:pt-32">
         <div className="container-x max-w-2xl">
           <Link
             to={`/guides/${guide.id}`}
@@ -238,8 +238,8 @@ export function GuideBookingRequestPage() {
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Back to profile
           </Link>
-          <div className="mt-5 rounded-[1.5rem] border border-line bg-white p-6 shadow-card sm:p-8">
-            <CalendarDays className="h-6 w-6 text-pine" aria-hidden="true" />
+          <div className="mt-5 rounded-[1.5rem] border border-line bg-surface p-6 shadow-card sm:p-8">
+            <CalendarDays className="h-6 w-6 text-accent" aria-hidden="true" />
             <h1 className="mt-3 text-[24px] font-extrabold tracking-[-0.04em]">
               No services listed yet.
             </h1>
@@ -262,7 +262,7 @@ export function GuideBookingRequestPage() {
   }
 
   return (
-    <section className="bg-cream pt-28 pb-20 md:pt-32 md:pb-28">
+    <section className="bg-canvas pt-28 pb-20 md:pt-32 md:pb-28">
       <div className="container-x max-w-4xl">
         <Link
           to={`/guides/${guide.id}`}
@@ -274,16 +274,16 @@ export function GuideBookingRequestPage() {
 
         <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="eyebrow text-pine">Booking request</span>
+            <span className="eyebrow text-accent">Booking request</span>
             <h1 className="mt-3 text-[clamp(2rem,4vw,3rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-              Plan a day with <span className="serif-accent text-pine">{guide.display_name}.</span>
+              Plan a day with <span className="serif-accent text-accent">{guide.display_name}.</span>
             </h1>
             <p className="mt-3 max-w-xl text-[13.5px] leading-relaxed text-muted">
               Share your dates and group size. The guide accepts or declines before anything is
               confirmed.
             </p>
           </div>
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-lime-soft px-3.5 py-2 text-[10px] font-bold tracking-[0.12em] text-forest uppercase">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-lime-soft px-3.5 py-2 text-[10px] font-bold tracking-[0.12em] text-brand uppercase">
             <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
             Verified guide
           </span>
@@ -292,7 +292,7 @@ export function GuideBookingRequestPage() {
         <div className="mt-6 grid gap-5 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
           <form
             onSubmit={handleSubmit}
-            className="rounded-[1.75rem] border border-line bg-white p-5 shadow-card sm:p-7"
+            className="rounded-[1.75rem] border border-line bg-surface p-5 shadow-card sm:p-7"
           >
             <div className="grid gap-4">
               <label className="block">
@@ -314,7 +314,7 @@ export function GuideBookingRequestPage() {
               </label>
 
               {selectedService?.description ? (
-                <p className="rounded-2xl bg-cream/60 px-4 py-3 text-[11.5px] leading-relaxed text-ink/75">
+                <p className="rounded-2xl bg-canvas/60 px-4 py-3 text-[11.5px] leading-relaxed text-ink/75">
                   {selectedService.description}
                 </p>
               ) : null}
@@ -437,7 +437,7 @@ export function GuideBookingRequestPage() {
           </form>
 
           <aside className="space-y-4 lg:sticky lg:top-24">
-            <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
+            <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
               <div className="flex items-center gap-3">
                 {guide.profile_photo_url ? (
                   <img
@@ -446,7 +446,7 @@ export function GuideBookingRequestPage() {
                     className="h-12 w-12 rounded-lg object-cover"
                   />
                 ) : (
-                  <span className="grid h-12 w-12 place-items-center rounded-xl bg-lime-soft text-[16px] font-extrabold text-forest">
+                  <span className="grid h-12 w-12 place-items-center rounded-xl bg-lime-soft text-[16px] font-extrabold text-brand">
                     {guide.display_name.slice(0, 1).toUpperCase()}
                   </span>
                 )}
@@ -534,7 +534,7 @@ export function GuideBookingRequestPage() {
                         className="flex items-start gap-1.5 text-[10.5px] leading-relaxed"
                       >
                         <CheckCircle2
-                          className="mt-0.5 h-3 w-3 shrink-0 text-pine"
+                          className="mt-0.5 h-3 w-3 shrink-0 text-accent"
                           aria-hidden="true"
                         />
                         {item}
@@ -545,8 +545,8 @@ export function GuideBookingRequestPage() {
               ) : null}
             </section>
 
-            <section className="rounded-[1.5rem] border border-line bg-white p-5 shadow-card">
-              <p className="inline-flex items-center gap-2 text-[11px] font-bold text-pine">
+            <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card">
+              <p className="inline-flex items-center gap-2 text-[11px] font-bold text-accent">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 What happens next
               </p>
@@ -555,7 +555,7 @@ export function GuideBookingRequestPage() {
                 an in-app notification when the status changes.
               </p>
               {startDate ? (
-                <p className="mt-3 text-[10px] font-semibold text-forest">
+                <p className="mt-3 text-[10px] font-semibold text-brand">
                   Departing {formatDateKey(startDate)}
                 </p>
               ) : null}

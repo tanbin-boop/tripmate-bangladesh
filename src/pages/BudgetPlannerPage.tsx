@@ -133,7 +133,7 @@ function ChoiceGroup<T extends string>({
               className={`flex-1 rounded-xl px-2.5 py-2 text-[11.5px] font-bold transition ${
                 active
                   ? 'bg-forest text-cream shadow-[0_8px_20px_-14px_rgba(18,59,50,0.8)]'
-                  : 'bg-cream text-muted ring-1 ring-line hover:bg-lime-soft hover:text-forest'
+                  : 'bg-canvas text-muted ring-1 ring-line hover:bg-lime-soft hover:text-brand'
               }`}
             >
               {option.label}
@@ -167,7 +167,7 @@ function Stepper({
       <span className="field-label">{label}</span>
       <div className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-2">
-          <Icon className="h-4 w-4 text-pine" aria-hidden="true" />
+          <Icon className="h-4 w-4 text-accent" aria-hidden="true" />
           <span className="text-[15px] font-extrabold tabular-nums">{value}</span>
           <span className="text-[10.5px] font-medium text-muted">{suffix}</span>
         </span>
@@ -177,7 +177,7 @@ function Stepper({
             onClick={() => onChange(Math.max(min, value - 1))}
             disabled={value <= min}
             aria-label={`Decrease ${label}`}
-            className="grid h-7 w-7 place-items-center rounded-lg bg-cream text-muted ring-1 ring-line transition hover:bg-lime-soft hover:text-forest disabled:cursor-not-allowed disabled:opacity-40"
+            className="grid h-7 w-7 place-items-center rounded-lg bg-canvas text-muted ring-1 ring-line transition hover:bg-lime-soft hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Minus className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -278,12 +278,12 @@ export function BudgetPlannerPage() {
   }
 
   return (
-    <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+    <section className="bg-canvas pt-32 pb-20 md:pt-36 md:pb-28">
       <div className="container-x">
         <Reveal>
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <span className="eyebrow inline-flex items-center gap-2.5 text-pine">
+              <span className="eyebrow inline-flex items-center gap-2.5 text-accent">
                 <span
                   className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25"
                   aria-hidden="true"
@@ -292,7 +292,7 @@ export function BudgetPlannerPage() {
               </span>
               <h1 className="mt-4 max-w-3xl text-[clamp(2rem,4vw,3.1rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
                 Big adventures,{' '}
-                <span className="serif-accent text-pine">smarter budgets.</span>
+                <span className="serif-accent text-accent">smarter budgets.</span>
               </h1>
               <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-muted">
                 Set what you can spend, then adjust transport, stays, food, and activities.
@@ -313,10 +313,10 @@ export function BudgetPlannerPage() {
 
         <div className="mt-10 grid gap-5 lg:grid-cols-[1.08fr_0.92fr] lg:items-start">
           <Reveal>
-            <div className="rounded-[1.9rem] border border-line bg-white p-5 shadow-card sm:p-6">
+            <div className="rounded-[1.9rem] border border-line bg-surface p-5 shadow-card sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="eyebrow text-pine">Your inputs</span>
+                  <span className="eyebrow text-accent">Your inputs</span>
                   <h2 className="mt-2 text-[1.45rem] font-extrabold tracking-[-0.03em]">
                     Build your estimate.
                   </h2>
@@ -324,7 +324,7 @@ export function BudgetPlannerPage() {
                 <button
                   type="button"
                   onClick={reset}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-cream px-2.5 py-1.5 text-2xs font-bold text-muted ring-1 ring-line transition hover:text-ink"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1.5 text-2xs font-bold text-muted ring-1 ring-line transition hover:text-ink"
                 >
                   <RotateCcw className="h-3 w-3" aria-hidden="true" />
                   Reset
@@ -395,7 +395,7 @@ export function BudgetPlannerPage() {
               <div className="mt-4">
                 <div className="flex items-center justify-between gap-3">
                   <span className="field-label mb-0">Travel style</span>
-                  <span className="rounded-full bg-cream px-2 py-0.5 text-2xs font-bold tracking-[0.12em] text-muted uppercase ring-1 ring-line">
+                  <span className="rounded-full bg-canvas px-2 py-0.5 text-2xs font-bold tracking-[0.12em] text-muted uppercase ring-1 ring-line">
                     {style === 'custom' ? 'Custom mix' : `${travelStyleLabels[style]} preset`}
                   </span>
                 </div>
@@ -411,7 +411,7 @@ export function BudgetPlannerPage() {
                         className={`rounded-xl px-3 py-2 text-[11.5px] font-bold transition ${
                           active
                             ? 'bg-forest text-cream shadow-[0_8px_20px_-14px_rgba(18,59,50,0.8)]'
-                            : 'bg-cream text-muted ring-1 ring-line hover:bg-lime-soft hover:text-forest'
+                            : 'bg-canvas text-muted ring-1 ring-line hover:bg-lime-soft hover:text-brand'
                         }`}
                       >
                         {travelStyleLabels[styleKey]}
@@ -438,7 +438,7 @@ export function BudgetPlannerPage() {
                 />
               </div>
 
-              <div className="mt-4 rounded-2xl bg-cream p-4">
+              <div className="mt-4 rounded-2xl bg-canvas p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <span className="field-label mb-0 flex items-center gap-1.5">
@@ -456,7 +456,7 @@ export function BudgetPlannerPage() {
                   </div>
                   <span
                     className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-2xs font-extrabold ${
-                      withinBudget ? 'bg-lime-soft text-forest' : 'bg-clay/10 text-clay'
+                      withinBudget ? 'bg-lime-soft text-brand' : 'bg-clay/10 text-clay'
                     }`}
                   >
                     {withinBudget ? <Check className="h-3 w-3" aria-hidden="true" /> : null}
@@ -486,7 +486,7 @@ export function BudgetPlannerPage() {
 
           <Reveal delay={0.06}>
             <div className="lg:sticky lg:top-28">
-              <div className="rounded-[1.9rem] border border-line bg-white p-5 shadow-card sm:p-6">
+              <div className="rounded-[1.9rem] border border-line bg-surface p-5 shadow-card sm:p-6">
                 <div className="flex items-start gap-3">
                   <Photo
                     src={destination.image}
@@ -510,7 +510,7 @@ export function BudgetPlannerPage() {
                   </div>
                 </div>
 
-                <div className="mt-5 rounded-2xl bg-cream p-4">
+                <div className="mt-5 rounded-2xl bg-canvas p-4">
                   <span className="field-label">Estimated total</span>
                   <div className="flex items-baseline gap-2">
                     <span className="text-[2rem] leading-none font-extrabold tracking-[-0.05em] tabular-nums">
@@ -522,7 +522,7 @@ export function BudgetPlannerPage() {
                   </div>
 
                   <div className="mt-3 grid grid-cols-2 gap-2">
-                    <div className="rounded-xl bg-white p-2.5 ring-1 ring-line">
+                    <div className="rounded-xl bg-surface p-2.5 ring-1 ring-line">
                       <span className="block text-2xs font-bold tracking-[0.12em] text-muted uppercase">
                         Per person
                       </span>
@@ -530,7 +530,7 @@ export function BudgetPlannerPage() {
                         {taka(estimate.perPerson)}
                       </span>
                     </div>
-                    <div className="rounded-xl bg-white p-2.5 ring-1 ring-line">
+                    <div className="rounded-xl bg-surface p-2.5 ring-1 ring-line">
                       <span className="block text-2xs font-bold tracking-[0.12em] text-muted uppercase">
                         Per day
                       </span>
@@ -543,7 +543,7 @@ export function BudgetPlannerPage() {
 
                 <div className="mt-4">
                   <div className="flex items-center justify-between gap-3 text-[10.5px] font-semibold">
-                    <span className={withinBudget ? 'text-pine' : 'text-clay'}>
+                    <span className={withinBudget ? 'text-accent' : 'text-clay'}>
                       {difference === 0
                         ? 'Right on target'
                         : withinBudget
@@ -570,7 +570,7 @@ export function BudgetPlannerPage() {
                       <div key={category.id}>
                         <div className="flex items-center justify-between gap-3">
                           <span className="flex min-w-0 items-center gap-2.5 text-[11.5px] font-medium text-muted">
-                            <Icon className="h-3.5 w-3.5 shrink-0 text-pine" aria-hidden="true" />
+                            <Icon className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
                             <span className="truncate">{category.label}</span>
                           </span>
                           <span className="shrink-0 text-[12px] font-bold tabular-nums">
@@ -613,15 +613,15 @@ export function BudgetPlannerPage() {
 
         <Reveal delay={0.1}>
           <div className="mt-5 grid gap-5 lg:grid-cols-[1.08fr_0.92fr]">
-            <div className="rounded-[1.9rem] border border-line bg-white p-5 shadow-card sm:p-6">
+            <div className="rounded-[1.9rem] border border-line bg-surface p-5 shadow-card sm:p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <span className="eyebrow text-pine">Ways to save</span>
+                  <span className="eyebrow text-accent">Ways to save</span>
                   <h2 className="mt-2 text-[1.35rem] font-extrabold tracking-[-0.03em]">
                     Small changes, real savings.
                   </h2>
                 </div>
-                <Sparkles className="h-5 w-5 shrink-0 text-pine" aria-hidden="true" />
+                <Sparkles className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
               </div>
 
               {suggestions.length > 0 ? (
@@ -629,11 +629,11 @@ export function BudgetPlannerPage() {
                   {suggestions.map((suggestion) => (
                     <div
                       key={suggestion.id}
-                      className="rounded-2xl border border-line bg-cream p-3.5"
+                      className="rounded-2xl border border-line bg-canvas p-3.5"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-[12px] leading-snug font-bold">{suggestion.title}</p>
-                        <span className="shrink-0 rounded-full bg-lime-soft px-2 py-0.5 text-2xs font-extrabold text-forest tabular-nums">
+                        <span className="shrink-0 rounded-full bg-lime-soft px-2 py-0.5 text-2xs font-extrabold text-brand tabular-nums">
                           Save {taka(suggestion.saving)}
                         </span>
                       </div>
@@ -643,7 +643,7 @@ export function BudgetPlannerPage() {
                       <button
                         type="button"
                         onClick={() => applySuggestion(suggestion)}
-                        className="mt-2 inline-flex items-center gap-1 text-[10.5px] font-bold text-pine transition hover:text-forest"
+                        className="mt-2 inline-flex items-center gap-1 text-[10.5px] font-bold text-accent transition hover:text-brand"
                       >
                         Apply this
                         <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -652,15 +652,15 @@ export function BudgetPlannerPage() {
                   ))}
                 </div>
               ) : (
-                <p className="mt-4 rounded-2xl bg-cream p-4 text-[12px] leading-relaxed text-muted">
+                <p className="mt-4 rounded-2xl bg-canvas p-4 text-[12px] leading-relaxed text-muted">
                   You’re already on the leanest setup in this estimate. Try another destination
                   or add a night to see more options.
                 </p>
               )}
             </div>
 
-            <div className="rounded-[1.9rem] border border-line bg-white p-5 shadow-card sm:p-6">
-              <span className="eyebrow text-pine">Compare styles</span>
+            <div className="rounded-[1.9rem] border border-line bg-surface p-5 shadow-card sm:p-6">
+              <span className="eyebrow text-accent">Compare styles</span>
               <h2 className="mt-2 text-[1.35rem] font-extrabold tracking-[-0.03em]">
                 Budget, comfort, or premium?
               </h2>
@@ -682,7 +682,7 @@ export function BudgetPlannerPage() {
                       className={`flex items-center justify-between gap-3 rounded-2xl border p-3 text-left transition ${
                         active
                           ? 'border-pine bg-forest text-cream'
-                          : 'border-line bg-cream hover:border-pine/40'
+                          : 'border-line bg-canvas hover:border-pine/40'
                       }`}
                     >
                       <span>

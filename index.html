@@ -32,6 +32,17 @@
     <meta name="robots" content="index, follow" />
     <link rel="preload" as="image" href="/images/hero-coxs.webp" fetchpriority="high" />
     <title>TripMate Bangladesh — Your destination. Your budget. Your perfect trip.</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('tripmate-theme')
+          var dark =
+            stored === 'dark' ||
+            (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          if (dark) document.documentElement.classList.add('dark')
+        } catch (e) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

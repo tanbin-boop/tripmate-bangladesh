@@ -42,15 +42,15 @@ export function Profile() {
   }
 
   return (
-    <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+    <section className="bg-canvas pt-32 pb-20 md:pt-36 md:pb-28">
       <div className="container-x">
         <div className="max-w-2xl">
-          <span className="eyebrow inline-flex items-center gap-2.5 text-pine">
+          <span className="eyebrow inline-flex items-center gap-2.5 text-accent">
             <span className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25" aria-hidden="true" />
             Your account
           </span>
           <h1 className="mt-4 text-[clamp(2rem,4vw,3.1rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-            Profile &amp; <span className="serif-accent text-pine">security.</span>
+            Profile &amp; <span className="serif-accent text-accent">security.</span>
           </h1>
           <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-muted">
             Manage how your account appears and keep your login secure.
@@ -69,7 +69,7 @@ export function Profile() {
         ) : null}
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[0.82fr_1.18fr]">
-          <aside className="h-fit rounded-[1.75rem] border border-line bg-white p-6 shadow-card sm:p-8">
+          <aside className="h-fit rounded-[1.75rem] border border-line bg-surface p-6 shadow-card sm:p-8">
             <div className="flex items-center gap-4">
               {profile?.avatar_url ? (
                 <img
@@ -253,7 +253,7 @@ function ProfileDetailsForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card sm:p-8"
+      className="rounded-[1.75rem] border border-line bg-surface p-6 shadow-card sm:p-8"
     >
       <h2 className="text-[18px] font-extrabold tracking-[-0.03em]">Personal details</h2>
       <p className="mt-1 text-[12.5px] text-muted">
@@ -398,7 +398,7 @@ function ProfileDetailsForm({
           }}
           rows={3}
           placeholder="A line about how you like to travel."
-          className="w-full resize-y rounded-2xl border border-line bg-white px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8"
+          className="w-full resize-y rounded-2xl border border-line bg-surface px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8"
         />
       </div>
 
@@ -415,7 +415,7 @@ function ProfileDetailsForm({
       {notice ? (
         <p
           role="status"
-          className="mt-4 flex items-start gap-2 rounded-xl bg-lime-soft px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-forest"
+          className="mt-4 flex items-start gap-2 rounded-xl bg-lime-soft px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-brand"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           {notice}
@@ -488,7 +488,7 @@ function PasswordForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card sm:p-8"
+      className="rounded-[1.75rem] border border-line bg-surface p-6 shadow-card sm:p-8"
     >
       <h2 className="text-[18px] font-extrabold tracking-[-0.03em]">Change password</h2>
       <p className="mt-1 text-[12.5px] text-muted">
@@ -551,7 +551,7 @@ function PasswordForm({
       {notice ? (
         <p
           role="status"
-          className="mt-4 flex items-start gap-2 rounded-xl bg-lime-soft px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-forest"
+          className="mt-4 flex items-start gap-2 rounded-xl bg-lime-soft px-3.5 py-3 text-[12.5px] leading-relaxed font-medium text-brand"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           {notice}

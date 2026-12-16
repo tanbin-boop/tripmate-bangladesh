@@ -27,9 +27,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     }
 
     return (
-      <main className="grid min-h-screen place-items-center bg-cream px-4 py-16">
-        <div className="w-full max-w-lg rounded-[1.75rem] border border-line bg-white p-8 text-center shadow-card sm:p-10">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lime-soft text-forest">
+      <main className="grid min-h-screen place-items-center bg-canvas px-4 py-16">
+        <div className="w-full max-w-lg rounded-[1.75rem] border border-line bg-surface p-8 text-center shadow-card sm:p-10">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lime-soft text-brand">
             <Compass className="h-6 w-6" aria-hidden="true" />
           </span>
           <h1 className="mt-5 text-[24px] font-extrabold tracking-[-0.04em]">

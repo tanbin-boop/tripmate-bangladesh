@@ -157,7 +157,7 @@ export function Footer() {
                   type="button"
                   onClick={() => placeholder(social.label)}
                   aria-label={`${social.label} — not live in this preview`}
-                  className="grid h-9 w-9 place-items-center rounded-full border border-white/12 bg-white/5 text-2xs font-bold tracking-[0.06em] text-cream/70 transition hover:border-lime/40 hover:bg-lime hover:text-forest"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-white/12 bg-white/5 text-2xs font-bold tracking-[0.06em] text-cream/70 transition hover:border-lime/40 hover:bg-lime hover:text-on-lime"
                 >
                   {social.short}
                 </button>
@@ -333,7 +333,7 @@ export function Footer() {
                       href={credit.licenseHref}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-semibold text-pine underline decoration-pine/30 underline-offset-2 hover:text-forest"
+                      className="font-semibold text-accent underline decoration-pine/30 underline-offset-2 hover:text-brand"
                     >
                       {credit.license}
                     </a>
@@ -344,7 +344,7 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={`View source for ${credit.title}`}
-                  className="mt-0.5 shrink-0 text-muted transition hover:text-forest"
+                  className="mt-0.5 shrink-0 text-muted transition hover:text-brand"
                 >
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
@@ -352,7 +352,7 @@ export function Footer() {
             </li>
           ))}
         </ul>
-        <p className="mt-4 rounded-xl bg-cream p-3 text-[10px] leading-relaxed text-muted">
+        <p className="mt-4 rounded-xl bg-canvas p-3 text-[10px] leading-relaxed text-muted">
           CC BY-SA images require attribution and share-alike terms. This preview uses cropped
           versions; the source pages contain the original files and full license details.
         </p>

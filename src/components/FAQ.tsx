@@ -14,7 +14,7 @@ export function FAQ() {
   const { notify } = useToast()
 
   return (
-    <section id="faq" className="section-y bg-cream">
+    <section id="faq" className="section-y bg-canvas">
       <div className="container-x grid gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:gap-16">
         <Reveal blur className="h-full">
           <div className="lg:sticky lg:top-28">
@@ -24,8 +24,8 @@ export function FAQ() {
               description="No live bookings yet, no hidden fine print. Here is exactly where the product stands today."
             />
 
-            <div className="mt-8 rounded-2xl border border-line bg-white p-5 shadow-card transition duration-500 hover:-translate-y-1 hover:shadow-lift">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-lime-soft text-forest">
+            <div className="mt-8 rounded-2xl border border-line bg-surface p-5 shadow-card transition duration-500 hover:-translate-y-1 hover:shadow-lift">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-lime-soft text-brand">
                 <MessageCircleQuestion className="h-5 w-5" aria-hidden="true" />
               </span>
               <p className="mt-4 text-[14px] font-extrabold tracking-[-0.02em]">
@@ -40,7 +40,7 @@ export function FAQ() {
                 onClick={() =>
                   notify('Support is not live in this preview yet. No message was sent.')
                 }
-                className="mt-4 inline-flex items-center gap-1.5 text-[11.5px] font-bold text-pine transition hover:text-forest"
+                className="mt-4 inline-flex items-center gap-1.5 text-[11.5px] font-bold text-accent transition hover:text-brand"
               >
                 Ask us anything
                 <span aria-hidden="true">→</span>
@@ -50,7 +50,7 @@ export function FAQ() {
         </Reveal>
 
         <Reveal delay={0.08}>
-          <div className="overflow-hidden rounded-2xl border border-line bg-white">
+          <div className="overflow-hidden rounded-2xl border border-line bg-surface">
             {faqs.map((faq, index) => {
               const isOpen = openIndex === index
               const panelId = `faq-panel-${index}`
@@ -65,14 +65,14 @@ export function FAQ() {
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => setOpenIndex(isOpen ? null : index)}
-                      className="flex w-full items-start justify-between gap-5 px-5 py-5 text-left transition hover:bg-cream/60 sm:px-6"
+                      className="flex w-full items-start justify-between gap-5 px-5 py-5 text-left transition hover:bg-canvas/60 sm:px-6"
                     >
                       <span className="text-[13.5px] leading-snug font-bold tracking-[-0.01em] sm:text-[14px]">
                         {faq.question}
                       </span>
                       <span
                         className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full transition duration-300 ${
-                          isOpen ? 'rotate-45 bg-forest text-lime' : 'bg-cream text-pine'
+                          isOpen ? 'rotate-45 bg-forest text-lime' : 'bg-canvas text-accent'
                         }`}
                         aria-hidden="true"
                       >

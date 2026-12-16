@@ -20,7 +20,7 @@ export function AuthPageShell({
   footnote = 'Free to use. No card required.',
 }: AuthPageShellProps) {
   return (
-    <section className="bg-cream pt-32 pb-20 md:pt-36 md:pb-28">
+    <section className="bg-canvas pt-32 pb-20 md:pt-36 md:pb-28">
       <div className="container-x">
         <div className="grid gap-6 lg:grid-cols-[1.02fr_0.98fr] lg:items-stretch">
           <div className="relative overflow-hidden rounded-[2rem] bg-forest p-7 text-cream shadow-soft sm:p-10">
@@ -71,8 +71,8 @@ export function AuthPageShell({
             </div>
           </div>
 
-          <div className="rounded-[2rem] border border-line bg-white p-6 shadow-card sm:p-8 lg:p-10">
-            <span className="eyebrow text-pine">{eyebrow}</span>
+          <div className="rounded-[2rem] border border-line bg-surface p-6 shadow-card sm:p-8 lg:p-10">
+            <span className="eyebrow text-accent">{eyebrow}</span>
             <div className="mt-5">{children}</div>
           </div>
         </div>

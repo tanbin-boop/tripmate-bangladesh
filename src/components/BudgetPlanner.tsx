@@ -49,7 +49,7 @@ export function BudgetPlanner() {
   const sliderPercent = ((budget - 3000) / (30000 - 3000)) * 100
 
   return (
-    <section id="budget" className="section-y border-y border-line bg-white">
+    <section id="budget" className="section-y border-y border-line bg-surface">
       <div className="container-x grid items-center gap-12 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16">
         <Reveal blur>
           <SectionHeading
@@ -61,7 +61,7 @@ export function BudgetPlanner() {
           <ul className="mt-7 grid gap-3 sm:grid-cols-2">
             {featurePoints.map((point) => (
               <li key={point} className="flex items-start gap-2.5">
-                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-lime-soft text-forest">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-lime-soft text-brand">
                   <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
                 </span>
                 <span className="text-[13px] leading-snug font-semibold text-ink/85">{point}</span>
@@ -73,7 +73,7 @@ export function BudgetPlanner() {
             <Link to="/budget-planner" className="btn btn-dark group">
               Try Budget Planner
               <span
-                className="grid h-5 w-5 place-items-center rounded-full bg-lime text-forest transition-transform duration-300 group-hover:translate-x-0.5"
+                className="grid h-5 w-5 place-items-center rounded-full bg-lime text-on-lime transition-transform duration-300 group-hover:translate-x-0.5"
                 aria-hidden="true"
               >
                 <Check className="h-3 w-3" strokeWidth={3} />
@@ -91,7 +91,7 @@ export function BudgetPlanner() {
               aria-hidden="true"
               className="absolute -inset-5 rounded-[2.6rem] bg-lime/20 blur-2xl"
             />
-            <div className="relative overflow-hidden rounded-[1.9rem] border border-line bg-white p-4 shadow-soft sm:p-6">
+            <div className="relative overflow-hidden rounded-[1.9rem] border border-line bg-surface p-4 shadow-soft sm:p-6">
               <div
                 aria-hidden="true"
                 className="absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-lime to-transparent"
@@ -113,13 +113,13 @@ export function BudgetPlanner() {
                     </p>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-cream px-2.5 py-1 text-2xs font-bold tracking-[0.11em] text-muted uppercase ring-1 ring-line">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1 text-2xs font-bold tracking-[0.11em] text-muted uppercase ring-1 ring-line">
                   <Info className="h-2.5 w-2.5" aria-hidden="true" />
                   Illustrative budget preview
                 </span>
               </div>
 
-              <div className="mt-5 rounded-2xl bg-cream p-4">
+              <div className="mt-5 rounded-2xl bg-canvas p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <span className="text-[10px] font-bold tracking-[0.13em] text-muted uppercase">
@@ -136,7 +136,7 @@ export function BudgetPlanner() {
                     <button
                       type="button"
                       onClick={() => setBudget(10000)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1.5 text-2xs font-bold text-muted ring-1 ring-line transition hover:text-ink"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1.5 text-2xs font-bold text-muted ring-1 ring-line transition hover:text-ink"
                     >
                       <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
                       Reset
@@ -170,7 +170,7 @@ export function BudgetPlanner() {
                     <div key={row.label}>
                       <div className="flex items-center justify-between gap-3">
                         <span className="flex min-w-0 items-center gap-2.5 text-[11.5px] font-medium text-muted">
-                          <Icon className="h-3.5 w-3.5 shrink-0 text-pine" aria-hidden="true" />
+                          <Icon className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
                           <span className="truncate">{row.label}</span>
                         </span>
                         <span className="shrink-0 text-[12px] font-bold tabular-nums">
@@ -203,7 +203,7 @@ export function BudgetPlanner() {
                   <span className="text-2xs font-bold tracking-[0.13em] text-muted uppercase">
                     Remaining budget
                   </span>
-                  <div className="mt-1 inline-flex rounded-full bg-lime-soft px-3 py-1 text-[12.5px] font-extrabold text-forest tabular-nums">
+                  <div className="mt-1 inline-flex rounded-full bg-lime-soft px-3 py-1 text-[12.5px] font-extrabold text-brand tabular-nums">
                     {taka(remaining)}
                   </div>
                 </div>
