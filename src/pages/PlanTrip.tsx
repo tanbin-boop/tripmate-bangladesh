@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { TripSearch } from '../components/TripSearch'
 import { useToast } from '../components/ui/toast'
 import { useAuth } from '../context/auth'
+import { useLanguage } from '../context/language'
 import { useAuthModal } from '../context/auth-modal'
 import { destinationNames } from '../data/destinations'
 import { usePageMeta } from '../hooks/usePageMeta'
@@ -11,8 +12,9 @@ import { createTrip } from '../lib/trips'
 import type { TripDraft } from '../lib/trips'
 
 export function PlanTrip() {
+  const { t } = useLanguage()
   usePageMeta({
-    title: 'Plan a trip',
+    title: t('nav.planTrip'),
     description:
       'Choose a destination, dates, and travellers to get an estimated trip cost and a simple day-by-day outline.',
     path: '/plan-trip',
@@ -39,7 +41,7 @@ export function PlanTrip() {
 
   async function handleSavePlan(draft: TripDraft) {
     if (!user) {
-      notify('Create an account to save this trip.')
+      notify(t('plan.createAccount'))
       openAuth('signup')
       return
     }
@@ -47,17 +49,17 @@ export function PlanTrip() {
     const result = await createTrip(user.id, draft)
 
     if (result.error || !result.tripId) {
-      notify(result.error ?? 'Could not save this trip. Please try again.')
+      notify(result.error ?? t('plan.saveError'))
       return
     }
 
     if (result.duplicate) {
-      notify('You already saved this exact trip. Opening it now.')
+      notify(t('plan.duplicate'))
       navigate(`/trip/${result.tripId}`)
       return
     }
 
-    notify('Trip saved. Opening it now.')
+    notify(t('plan.savedToast'))
     navigate(`/trip/${result.tripId}`)
   }
 
@@ -71,29 +73,28 @@ export function PlanTrip() {
                 className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25"
                 aria-hidden="true"
               />
-              Plan a trip
+              {t('nav.planTrip')}
             </span>
             <h1 className="mt-3 max-w-2xl text-[clamp(2rem,4vw,3.1rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-              Where, when, and how <span className="serif-accent text-accent">many.</span>
+              {t('plan.titleStart')} <span className="serif-accent text-accent">{t('plan.titleAccent')}</span>
             </h1>
             <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-muted">
-              Pick a destination and dates. You’ll get an estimated total, a per-person split,
-              and a short day-by-day outline. Change anything before you save it.
+              {t('plan.intro')}
             </p>
           </div>
 
           <div className="border-t border-line pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
             <p className="text-[10px] font-bold tracking-[0.14em] text-muted uppercase">
-              Working from a budget?
+              {t('plan.budgetQ')}
             </p>
             <p className="mt-2 text-[12px] leading-relaxed text-muted">
-              Set your ceiling first, then see which transport and stays fit.
+              {t('plan.budgetNote')}
             </p>
             <Link
               to="/budget-planner"
               className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-bold text-accent transition hover:text-brand"
             >
-              Open the budget planner
+              {t('plan.openBudget')}
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
@@ -111,8 +112,7 @@ export function PlanTrip() {
       <div className="container-x mt-4">
         <p className="flex max-w-3xl items-start gap-1.5 text-[11px] leading-relaxed text-muted">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          Estimates cover transport, stay, food, and local movement. They’re a starting
-          point, not a live quote or booking.
+          {t('plan.estimatesNote')}
         </p>
       </div>
     </section>

@@ -25,7 +25,8 @@ import { Modal } from '../components/ui/Modal'
 import { Reveal } from '../components/ui/Reveal'
 import { useToast } from '../components/ui/toast'
 import { useAuth } from '../context/auth'
-import { useLanguage } from '../context/language'
+import { resolve, statusText, useLanguage } from '../context/language'
+import type { Lang } from '../context/language'
 import { origins } from '../data/destinations'
 import { useDestinations } from '../hooks/useDestinations'
 import { usePageMeta } from '../hooks/usePageMeta'
@@ -92,9 +93,9 @@ type TripGuideBooking = {
     | null
 }
 
-function guideName(booking: TripGuideBooking) {
+function guideName(booking: TripGuideBooking, lang: Lang) {
   const guide = Array.isArray(booking.guide) ? booking.guide[0] : booking.guide
-  return guide?.display_name ?? 'Local guide'
+  return guide?.display_name ?? resolve('trip.localGuide', lang)
 }
 
 function groupItineraryByDay(items: ItineraryItem[]) {
@@ -114,15 +115,15 @@ const statusStyles: Record<string, string> = {
   cancelled: 'bg-clay/10 text-clay ring-clay/20',
 }
 
-function destinationName(trip: TripRecord) {
+function destinationName(trip: TripRecord, lang: Lang) {
   if (Array.isArray(trip.destinations)) {
-    return trip.destinations[0]?.name ?? 'Destination not set'
+    return trip.destinations[0]?.name ?? resolve('trip.destinationNotSet', lang)
   }
-  return trip.destinations?.name ?? 'Destination not set'
+  return trip.destinations?.name ?? resolve('trip.destinationNotSet', lang)
 }
 
-function formatDate(iso: string | null) {
-  if (!iso) return 'Not set'
+function formatDate(iso: string | null, lang: Lang) {
+  if (!iso) return resolve('trip.notSet', lang)
   return new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',
@@ -130,10 +131,10 @@ function formatDate(iso: string | null) {
   })
 }
 
-function formatRange(start: string | null, end: string | null) {
-  if (!start && !end) return 'Dates not set'
-  if (start && end) return `${formatDate(start)} – ${formatDate(end)}`
-  return formatDate(start ?? end)
+function formatRange(start: string | null, end: string | null, lang: Lang) {
+  if (!start && !end) return resolve('trip.datesNotSet', lang)
+  if (start && end) return `${formatDate(start, lang)} – ${formatDate(end, lang)}`
+  return formatDate(start ?? end, lang)
 }
 
 function taka(value: number) {
@@ -162,7 +163,7 @@ export function TripDetails() {
   const navigate = useNavigate()
   const { notify } = useToast()
   const { user } = useAuth()
-  const { lang } = useLanguage()
+  const { lang, t } = useLanguage()
   const userId = user?.id
   const { data: destinations } = useDestinations()
   const [trip, setTrip] = useState<TripRecord | null>(null)
@@ -248,16 +249,18 @@ export function TripDetails() {
       }
       setEditOpen(false)
       setReloadKey((key) => key + 1)
-      notify('Trip updated.')
+      notify(t('trip.tripUpdated'))
     } finally {
       setEditSaving(false)
     }
   }
 
   usePageMeta({
-    title: trip?.title ?? 'Trip details',
+    title: trip?.title ?? t('trip.metaTitle'),
     description: trip
-      ? `Your TripMate plan for ${destinationName(trip)}: dates, itinerary, and a budget estimate.`
+      ? lang === 'bn'
+        ? `${destinationName(trip, lang)} ${t('trip.metaPlanFor')} ${t('trip.metaPlanTail')}`
+        : `${t('trip.metaPlanFor')} ${destinationName(trip, lang)}: ${t('trip.metaPlanTail')}`
       : undefined,
     path: `/trip/${id ?? ''}`,
     noindex: true,
@@ -284,7 +287,7 @@ export function TripDetails() {
       if (!active) return
 
       if (tripError) {
-        setError('Could not load this trip. Check your connection and try again.')
+        setError(t('trip.loadError'))
         setLoading(false)
         return
       }
@@ -331,7 +334,7 @@ export function TripDetails() {
     return () => {
       active = false
     }
-  }, [id, userId, reloadKey])
+  }, [id, userId, reloadKey, t])
 
   async function handleDelete() {
     if (!userId || !trip) return
@@ -345,7 +348,7 @@ export function TripDetails() {
       return
     }
 
-    notify('Trip deleted.')
+    notify(t('trip.tripDeleted'))
     navigate('/saved-trips', { replace: true })
   }
 
@@ -358,7 +361,7 @@ export function TripDetails() {
       .order('day_number', { ascending: true })
       .order('sort_order', { ascending: true })
     if (error) {
-      setItemError('Could not refresh the itinerary order. Please reload the page.')
+      setItemError(t('trip.refreshOrderError'))
       return
     }
     if (data) setItinerary(data as ItineraryItem[])
@@ -409,7 +412,7 @@ export function TripDetails() {
         ),
       )
       setEditingItemId(null)
-      notify('Activity updated.')
+      notify(t('trip.activityUpdated'))
     } finally {
       setItemBusy(false)
     }
@@ -427,7 +430,7 @@ export function TripDetails() {
       }
       setItinerary((current) => current.filter((entry) => entry.id !== item.id))
       setConfirmingDeleteItemId(null)
-      notify('Activity removed.')
+      notify(t('trip.activityRemoved'))
     } finally {
       setItemBusy(false)
     }
@@ -464,7 +467,7 @@ export function TripDetails() {
         cost: addForm.cost.trim() === '' ? null : Number(addForm.cost),
       })
       if (result.error || !result.data) {
-        setAddError(result.error ?? 'Could not add this activity.')
+        setAddError(result.error ?? t('trip.activityAddError'))
         return
       }
       const created = result.data as ItineraryItem
@@ -475,7 +478,7 @@ export function TripDetails() {
       )
       setAddForm({ dayNumber: String(created.day_number), title: '', startTime: '', location: '', cost: '', notes: '' })
       setAddOpen(false)
-      notify('Activity added.')
+      notify(t('trip.activityAdded'))
     } finally {
       setAddSaving(false)
     }
@@ -492,14 +495,14 @@ export function TripDetails() {
       if (!token) {
         setAssistantItems([])
         setAssistantSelected([])
-        setAssistantError('Sign in again to use the assistant.')
+        setAssistantError(t('trip.signInAgain'))
         return
       }
 
-      const destination = destinationName(trip)
+      const destination = destinationName(trip, lang)
       const result = await requestAssistantPlan(
         {
-          destination: destination === 'Destination not set' ? trip.title : destination,
+          destination: destination === resolve('trip.destinationNotSet', lang) ? trip.title : destination,
           startDate: trip.start_date,
           endDate: trip.end_date,
           travellers: trip.travellers || 1,
@@ -543,7 +546,7 @@ export function TripDetails() {
       setAssistantItems([])
       setAssistantSelected([])
       setAssistantOpen(false)
-      notify('Suggested activities added.')
+      notify(t('trip.suggestedAdded'))
     } finally {
       setAssistantApplying(false)
     }
@@ -575,7 +578,7 @@ export function TripDetails() {
       <section className="bg-canvas pt-32 pb-20 md:pt-36 md:pb-28">
         <div className="container-x">
           <div className="rounded-[1.5rem] border border-clay/20 bg-clay/8 p-8 text-center">
-            <h1 className="text-[22px] font-extrabold tracking-[-0.03em]">This trip did not load.</h1>
+            <h1 className="text-[22px] font-extrabold tracking-[-0.03em]">{t('trip.notLoadedTitle')}</h1>
             <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-muted">{error}</p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <button
@@ -584,10 +587,10 @@ export function TripDetails() {
                 className="btn btn-dark btn-sm"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                Try again
+                {t('trip.tryAgain')}
               </button>
               <Link to="/saved-trips" className="btn btn-light btn-sm">
-                Back to saved trips
+                {t('trip.backToSaved')}
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
@@ -606,13 +609,13 @@ export function TripDetails() {
               <Compass className="h-6 w-6" aria-hidden="true" />
             </span>
             <h1 className="mt-5 text-[22px] font-extrabold tracking-[-0.03em]">
-              That trip is not in your account.
+              {t('trip.notInAccount')}
             </h1>
             <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-muted">
-              It may have been removed, or the link belongs to another account.
+              {t('trip.notInAccountBody')}
             </p>
             <Link to="/saved-trips" className="btn btn-dark btn-sm mt-6">
-              Back to saved trips
+              {t('trip.backToSaved')}
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
@@ -624,17 +627,17 @@ export function TripDetails() {
   const budgetTotal = budgetItems.reduce((sum, item) => sum + Number(item.amount), 0)
   const estimatedTotal = Number(trip.budget ?? budgetTotal)
   const perPerson = trip.travellers > 0 ? estimatedTotal / trip.travellers : estimatedTotal
-  const place = destinationName(trip)
+  const place = destinationName(trip, lang)
 
   const stats = [
-    { label: 'Destination', value: place, icon: MapPin },
-    { label: 'Dates', value: formatRange(trip.start_date, trip.end_date), icon: CalendarDays },
+    { label: t('trip.destination'), value: place, icon: MapPin },
+    { label: t('trip.dates'), value: formatRange(trip.start_date, trip.end_date, lang), icon: CalendarDays },
     {
-      label: 'Travellers',
-      value: `${trip.travellers} ${trip.travellers === 1 ? 'person' : 'people'}`,
+      label: t('trip.travellers'),
+      value: `${trip.travellers} ${t(trip.travellers === 1 ? 'trip.person' : 'trip.people')}`,
       icon: Users,
     },
-    { label: 'Estimated total', value: taka(estimatedTotal), icon: Wallet },
+    { label: t('trip.estimatedTotal'), value: taka(estimatedTotal), icon: Wallet },
   ]
 
   const buildSummary = () => {
@@ -642,41 +645,41 @@ export function TripDetails() {
       'TRIPMATE BANGLADESH',
       trip.title,
       '',
-      `Destination: ${place}`,
-      `Dates: ${formatRange(trip.start_date, trip.end_date)}`,
-      `Travellers: ${trip.travellers}`,
-      `Estimated total: ${taka(estimatedTotal)} (${taka(perPerson)} per person)`,
+      `${t('trip.destination')}: ${place}`,
+      `${t('trip.dates')}: ${formatRange(trip.start_date, trip.end_date, lang)}`,
+      `${t('trip.travellers')}: ${trip.travellers}`,
+      `${t('trip.estimatedTotal')}: ${taka(estimatedTotal)} (${taka(perPerson)} ${t('trip.perPerson')})`,
     ]
 
-    if (trip.notes) lines.push(`Notes: ${trip.notes}`)
+    if (trip.notes) lines.push(`${t('trip.notes')}: ${trip.notes}`)
 
     if (itinerary.length > 0) {
-      lines.push('', 'ITINERARY')
+      lines.push('', t('trip.itineraryShare'))
       for (const item of itinerary) {
         const location = item.location ? ` — ${item.location}` : ''
         const cost = item.cost ? ` (${taka(Number(item.cost))})` : ''
-        lines.push(`Day ${item.day_number}: ${item.title}${location}${cost}`)
+        lines.push(`${t('trip.dayWord')} ${item.day_number}: ${item.title}${location}${cost}`)
       }
     }
 
     if (guideBookings.length > 0) {
-      lines.push('', 'LOCAL GUIDES')
+      lines.push('', t('trip.localGuidesShare'))
       for (const booking of guideBookings) {
         lines.push(
-          `${guideName(booking)} — ${booking.service_title ?? 'Guide service'} (${bookingStatusLabel(booking.status)}): ${taka(Number(booking.agreed_price_bdt))}`,
+          `${guideName(booking, lang)} — ${booking.service_title ?? t('trip.guideService')} (${bookingStatusLabel(booking.status)}): ${taka(Number(booking.agreed_price_bdt))}`,
         )
       }
     }
 
     if (budgetItems.length > 0) {
-      lines.push('', 'BUDGET')
+      lines.push('', t('trip.budgetShare'))
       for (const item of budgetItems) {
         lines.push(`${item.label ?? item.category}: ${taka(Number(item.amount))}`)
       }
-      lines.push(`Total: ${taka(estimatedTotal)}`)
+      lines.push(`${t('trip.total')}: ${taka(estimatedTotal)}`)
     }
 
-    lines.push('', 'Sample estimate — no live availability checked.')
+    lines.push('', t('trip.sampleNote'))
     return lines.join('\n')
   }
 
@@ -690,10 +693,10 @@ export function TripDetails() {
       }
 
       await copyText(summary)
-      notify('Trip summary copied to your clipboard.')
+      notify(t('trip.copied'))
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return
-      notify('Could not share this trip. Try Print instead.')
+      notify(t('trip.shareFailed'))
     }
   }
 
@@ -708,30 +711,30 @@ export function TripDetails() {
             {trip.title}
           </h1>
           <p className="mt-2 text-[12px] text-muted">
-            {place} · {formatRange(trip.start_date, trip.end_date)} · {trip.travellers}{' '}
-            {trip.travellers === 1 ? 'traveller' : 'travellers'}
+            {place} · {formatRange(trip.start_date, trip.end_date, lang)} · {trip.travellers}{' '}
+            {t(trip.travellers === 1 ? 'trip.person' : 'trip.people')}
           </p>
           {trip.notes ? <p className="mt-3 text-[12px] text-muted">{trip.notes}</p> : null}
 
           <table className="mt-6 w-full border-collapse text-left text-[12px]">
             <thead>
               <tr>
-                <th className="border-b border-line pb-2 font-bold">Day</th>
-                <th className="border-b border-line pb-2 font-bold">Plan</th>
-                <th className="border-b border-line pb-2 text-right font-bold">Cost</th>
+                <th className="border-b border-line pb-2 font-bold">{t('trip.dayWord')}</th>
+                <th className="border-b border-line pb-2 font-bold">{t('trip.plan')}</th>
+                <th className="border-b border-line pb-2 text-right font-bold">{t('trip.cost')}</th>
               </tr>
             </thead>
             <tbody>
               {itinerary.length === 0 ? (
                 <tr>
                   <td colSpan={3} className="py-3 text-muted">
-                    No itinerary items saved.
+                    {t('trip.noItineraryItems')}
                   </td>
                 </tr>
               ) : (
                 itinerary.map((item) => (
                   <tr key={item.id}>
-                    <td className="border-b border-line/70 py-2 align-top">Day {item.day_number}</td>
+                    <td className="border-b border-line/70 py-2 align-top">{t('trip.dayWord')} {item.day_number}</td>
                     <td className="border-b border-line/70 py-2 align-top">
                       {item.title}
                       {item.location ? (
@@ -748,7 +751,7 @@ export function TripDetails() {
           </table>
 
           <div className="mt-6">
-            <h2 className="text-[13px] font-extrabold">Budget</h2>
+            <h2 className="text-[13px] font-extrabold">{t('trip.budget')}</h2>
             <table className="mt-2 w-full border-collapse text-left text-[12px]">
               <tbody>
                 {budgetItems.map((item) => (
@@ -762,13 +765,13 @@ export function TripDetails() {
                   </tr>
                 ))}
                 <tr>
-                  <td className="pt-2 font-extrabold">Estimated total</td>
+                  <td className="pt-2 font-extrabold">{t('trip.estimatedTotal')}</td>
                   <td className="pt-2 text-right font-extrabold">{taka(estimatedTotal)}</td>
                 </tr>
               </tbody>
             </table>
             <p className="mt-2 text-[10.5px] text-muted">
-              About {taka(perPerson)} per traveller. Sample estimate — no live availability checked.
+              {t('trip.about')} {taka(perPerson)} {t('trip.perTraveller')}. {t('trip.sampleNote')}
             </p>
           </div>
         </div>
@@ -779,7 +782,7 @@ export function TripDetails() {
             <ol className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-muted">
               <li>
                 <Link to="/saved-trips" className="transition hover:text-brand">
-                  Saved trips
+                  {t('nav.savedTrips')}
                 </Link>
               </li>
               <ChevronRight className="h-3 w-3" aria-hidden="true" />
@@ -796,7 +799,7 @@ export function TripDetails() {
                   statusStyles[trip.status] ?? statusStyles.draft
                 }`}
               >
-                {trip.status}
+                {statusText(trip.status, lang)}
               </span>
               <h1 className="mt-4 text-[clamp(2rem,4vw,3.1rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
                 {trip.title}
@@ -808,7 +811,7 @@ export function TripDetails() {
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CalendarDays className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                  {formatRange(trip.start_date, trip.end_date)}
+                  {formatRange(trip.start_date, trip.end_date, lang)}
                 </span>
               </p>
               {trip.notes ? (
@@ -824,19 +827,19 @@ export function TripDetails() {
                 className="btn btn-light btn-sm"
               >
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                Edit trip
+                {t('trip.editTrip')}
               </button>
               <Link to="/saved-trips" className="btn btn-light btn-sm">
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                Saved trips
+                {t('nav.savedTrips')}
               </Link>
               <Link to="/plan-trip" className="btn btn-dark btn-sm">
-                Plan another trip
+                {t('trip.planAnother')}
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <button type="button" onClick={handleShare} className="btn btn-light btn-sm">
                 <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Share
+                {t('trip.share')}
               </button>
               <button
                 type="button"
@@ -844,7 +847,7 @@ export function TripDetails() {
                 className="btn btn-light btn-sm"
               >
                 <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                Print
+                {t('trip.print')}
               </button>
               <button
                 type="button"
@@ -855,7 +858,7 @@ export function TripDetails() {
                 className="btn btn-light btn-sm hover:text-clay"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Delete
+                {t('trip.delete')}
               </button>
             </div>
           </div>
@@ -867,10 +870,10 @@ export function TripDetails() {
             noValidate
             className="mt-6 rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6"
           >
-            <h2 className="text-[16px] font-extrabold tracking-[-0.03em]">Edit trip</h2>
+            <h2 className="text-[16px] font-extrabold tracking-[-0.03em]">{t('trip.editTrip')}</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="edit-title" className="field-label">Title</label>
+                <label htmlFor="edit-title" className="field-label">{t('trip.titleLabel')}</label>
                 <input
                   id="edit-title"
                   type="text"
@@ -880,14 +883,14 @@ export function TripDetails() {
                 />
               </div>
               <div>
-                <label htmlFor="edit-destination" className="field-label">Destination</label>
+                <label htmlFor="edit-destination" className="field-label">{t('trip.destination')}</label>
                 <select
                   id="edit-destination"
                   value={editForm.destinationId}
                   onChange={(e) => setEditForm((f) => ({ ...f, destinationId: e.target.value }))}
                   className="field-control"
                 >
-                  <option value="">No destination</option>
+                  <option value="">{t('trip.noDestination')}</option>
                   {destinations.map((d) => (
                     <option key={d.dbId} value={d.dbId}>
                       {d.name}
@@ -895,11 +898,11 @@ export function TripDetails() {
                   ))}
                 </select>
                 <p className="mt-1 text-[11px] text-muted">
-                  Changing destination keeps your current itinerary items — edit them below.
+                  {t('trip.destHint')}
                 </p>
               </div>
               <div>
-                <label htmlFor="edit-origin" className="field-label">Starting from</label>
+                <label htmlFor="edit-origin" className="field-label">{t('search.origin')}</label>
                 <select
                   id="edit-origin"
                   value={editForm.origin}
@@ -917,7 +920,7 @@ export function TripDetails() {
                 </select>
               </div>
               <div>
-                <label htmlFor="edit-status" className="field-label">Status</label>
+                <label htmlFor="edit-status" className="field-label">{t('trip.statusLabel')}</label>
                 <select
                   id="edit-status"
                   value={editForm.status}
@@ -928,13 +931,13 @@ export function TripDetails() {
                 >
                   {TRIP_STATUSES.map((status) => (
                     <option key={status} value={status}>
-                      {status.charAt(0).toUpperCase() + status.slice(1)}
+                      {statusText(status, lang)}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label htmlFor="edit-start" className="field-label">Start date</label>
+                <label htmlFor="edit-start" className="field-label">{t('trip.startDate')}</label>
                 <input
                   id="edit-start"
                   type="date"
@@ -944,7 +947,7 @@ export function TripDetails() {
                 />
               </div>
               <div>
-                <label htmlFor="edit-end" className="field-label">End date</label>
+                <label htmlFor="edit-end" className="field-label">{t('trip.endDate')}</label>
                 <input
                   id="edit-end"
                   type="date"
@@ -954,7 +957,7 @@ export function TripDetails() {
                 />
               </div>
               <div>
-                <label htmlFor="edit-travellers" className="field-label">Travellers</label>
+                <label htmlFor="edit-travellers" className="field-label">{t('trip.travellers')}</label>
                 <input
                   id="edit-travellers"
                   type="number"
@@ -965,7 +968,7 @@ export function TripDetails() {
                 />
               </div>
               <div className="sm:col-span-2">
-                <label htmlFor="edit-notes" className="field-label">Notes</label>
+                <label htmlFor="edit-notes" className="field-label">{t('trip.notes')}</label>
                 <textarea
                   id="edit-notes"
                   value={editForm.notes}
@@ -992,7 +995,7 @@ export function TripDetails() {
                 disabled={editSaving}
                 className="btn btn-dark btn-sm disabled:cursor-not-allowed disabled:opacity-70"
               >
-                {editSaving ? 'Saving…' : 'Save changes'}
+                {editSaving ? t('trip.saving') : t('trip.saveChanges')}
               </button>
               <button
                 type="button"
@@ -1000,7 +1003,7 @@ export function TripDetails() {
                 onClick={() => setEditOpen(false)}
                 className="btn btn-light btn-sm disabled:cursor-not-allowed disabled:opacity-70"
               >
-                Cancel
+                {t('trip.cancel')}
               </button>
             </div>
           </form>
@@ -1028,9 +1031,9 @@ export function TripDetails() {
             <div className="rounded-[1.75rem] border border-line bg-surface p-6 shadow-card sm:p-8">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <span className="eyebrow text-accent">Day by day</span>
+                  <span className="eyebrow text-accent">{t('trip.dayByDay')}</span>
                   <h2 className="mt-2 text-[20px] font-extrabold tracking-[-0.03em]">
-                    Your itinerary
+                    {t('trip.yourItinerary')}
                   </h2>
                 </div>
                 <div className="flex flex-wrap items-center justify-end gap-2">
@@ -1041,7 +1044,7 @@ export function TripDetails() {
                     className="btn btn-light btn-sm disabled:cursor-not-allowed disabled:opacity-70"
                   >
                     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                    {assistantLoading ? 'Thinking…' : 'Suggest a plan'}
+                    {assistantLoading ? t('trip.thinking') : t('trip.suggestPlan')}
                   </button>
                   <button
                     type="button"
@@ -1060,7 +1063,7 @@ export function TripDetails() {
                     className="btn btn-dark btn-sm shrink-0"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                    Add activity
+                    {t('trip.addActivity')}
                   </button>
                 </div>
               </div>
@@ -1069,7 +1072,7 @@ export function TripDetails() {
                 <div className="mt-5 rounded-2xl border border-line bg-canvas/60 p-4">
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-[12.5px] font-extrabold tracking-[-0.01em]">
-                      Suggested plan
+                      {t('trip.suggestedPlan')}
                     </p>
                     <button
                       type="button"
@@ -1081,12 +1084,11 @@ export function TripDetails() {
                       }}
                       className="text-[11px] font-bold text-muted underline underline-offset-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      Discard
+                      {t('trip.discard')}
                     </button>
                   </div>
                   <p className="mt-1 text-[11px] leading-relaxed text-muted">
-                    AI suggestions only — check prices and opening times before relying on them.
-                    Untick anything you don't want to add.
+                    {t('trip.suggestedNote')}
                   </p>
 
                   {assistantError ? (
@@ -1121,20 +1123,20 @@ export function TripDetails() {
                                       : prev.filter((i) => i !== index),
                                   )
                                 }
-                                aria-label={`Add ${item.title} to itinerary`}
+                                aria-label={`${t('trip.addWord')} ${item.title} ${t('trip.toItinerary')}`}
                                 className="accent-accent mt-0.5 h-4 w-4 shrink-0 cursor-pointer disabled:cursor-not-allowed"
                               />
                               <span>
                                 <span className="block text-[12.5px] font-extrabold">
                                   <span className="mr-2 text-[10px] font-bold tracking-[0.1em] text-muted uppercase">
-                                    Day {item.dayNumber}
+                                    {t('trip.dayWord')} {item.dayNumber}
                                   </span>
                                   {item.title}
                                 </span>
                                 <span className="mt-0.5 block text-[11px] text-muted">
                                   {[item.startTime, item.location, item.cost != null ? taka(item.cost) : null]
                                     .filter(Boolean)
-                                    .join(' · ') || 'Time and cost not set'}
+                                    .join(' · ') || t('trip.timeCostNotSet')}
                                 </span>
                                 {item.notes ? (
                                   <span className="mt-1 block text-[11px] leading-relaxed text-muted">
@@ -1154,8 +1156,8 @@ export function TripDetails() {
                           className="btn btn-dark btn-sm disabled:cursor-not-allowed disabled:opacity-70"
                         >
                           {assistantApplying
-                            ? 'Adding…'
-                            : `Add ${assistantSelected.length} to itinerary`}
+                            ? t('trip.adding')
+                            : `${t('trip.addWord')} ${assistantSelected.length} ${t('trip.toItinerary')}`}
                         </button>
                         <button
                           type="button"
@@ -1167,7 +1169,7 @@ export function TripDetails() {
                           }}
                           className="btn btn-light btn-sm disabled:cursor-not-allowed disabled:opacity-70"
                         >
-                          Discard
+                          {t('trip.discard')}
                         </button>
                       </div>
                     </>
@@ -1187,17 +1189,17 @@ export function TripDetails() {
 
               {itinerary.length === 0 ? (
                 <p className="mt-5 rounded-2xl border border-dashed border-line bg-canvas/50 px-4 py-3.5 text-[12.5px] leading-relaxed text-muted">
-                  No activities yet. Add your first activity to start planning day by day.
+                  {t('trip.noActivities')}
                 </p>
               ) : (
                 <div className="mt-5 space-y-5">
                   {groupItineraryByDay(itinerary).map((group) => (
-                    <section key={group.day} aria-label={`Day ${group.day}`}>
+                    <section key={group.day} aria-label={`${t('trip.dayWord')} ${group.day}`}>
                       <h3 className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-muted uppercase">
                         <span className="grid h-6 min-w-6 place-items-center rounded-full bg-forest px-1.5 text-[10px] font-extrabold text-lime">
                           D{group.day}
                         </span>
-                        Day {group.day}
+                        {t('trip.dayWord')} {group.day}
                       </h3>
                       <ol className="mt-2 space-y-3">
                         {group.items.map((item) => {
@@ -1218,23 +1220,23 @@ export function TripDetails() {
                           >
                             <div className="grid gap-3 sm:grid-cols-2">
                               <div className="sm:col-span-2">
-                                <label htmlFor={`item-title-${item.id}`} className="field-label">Title</label>
+                                <label htmlFor={`item-title-${item.id}`} className="field-label">{t('trip.titleLabel')}</label>
                                 <input id={`item-title-${item.id}`} type="text" value={itemForm.title} onChange={(e) => setItemForm((f) => ({ ...f, title: e.target.value }))} className="field-control" />
                               </div>
                               <div>
-                                <label htmlFor={`item-time-${item.id}`} className="field-label">Time (optional)</label>
+                                <label htmlFor={`item-time-${item.id}`} className="field-label">{t('trip.timeOptional')}</label>
                                 <input id={`item-time-${item.id}`} type="time" value={itemForm.startTime} onChange={(e) => setItemForm((f) => ({ ...f, startTime: e.target.value }))} className="field-control" />
                               </div>
                               <div>
-                                <label htmlFor={`item-cost-${item.id}`} className="field-label">Cost (৳, optional)</label>
+                                <label htmlFor={`item-cost-${item.id}`} className="field-label">{t('trip.costOptional')}</label>
                                 <input id={`item-cost-${item.id}`} type="number" min="0" value={itemForm.cost} onChange={(e) => setItemForm((f) => ({ ...f, cost: e.target.value }))} className="field-control" />
                               </div>
                               <div className="sm:col-span-2">
-                                <label htmlFor={`item-location-${item.id}`} className="field-label">Location (optional)</label>
+                                <label htmlFor={`item-location-${item.id}`} className="field-label">{t('trip.locationOptional')}</label>
                                 <input id={`item-location-${item.id}`} type="text" value={itemForm.location} onChange={(e) => setItemForm((f) => ({ ...f, location: e.target.value }))} className="field-control" />
                               </div>
                               <div className="sm:col-span-2">
-                                <label htmlFor={`item-notes-${item.id}`} className="field-label">Notes (optional)</label>
+                                <label htmlFor={`item-notes-${item.id}`} className="field-label">{t('trip.notesOptional')}</label>
                                 <textarea id={`item-notes-${item.id}`} value={itemForm.notes} onChange={(e) => setItemForm((f) => ({ ...f, notes: e.target.value }))} rows={2} className="w-full resize-y rounded-2xl border border-line bg-surface px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8" />
                               </div>
                             </div>
@@ -1246,10 +1248,10 @@ export function TripDetails() {
                             ) : null}
                             <div className="mt-3 flex flex-wrap gap-2">
                               <button type="submit" disabled={itemBusy} className="btn btn-dark btn-sm disabled:cursor-not-allowed disabled:opacity-70">
-                                {itemBusy ? 'Saving…' : 'Save activity'}
+                                {itemBusy ? t('trip.saving') : t('trip.saveActivity')}
                               </button>
                               <button type="button" disabled={itemBusy} onClick={() => { setEditingItemId(null); setItemError('') }} className="btn btn-light btn-sm disabled:cursor-not-allowed disabled:opacity-70">
-                                Cancel
+                                {t('trip.cancel')}
                               </button>
                             </div>
                           </form>
@@ -1278,7 +1280,7 @@ export function TripDetails() {
                                 type="button"
                                 disabled={itemBusy || siblingIndex <= 0}
                                 onClick={() => void handleMoveItem(item, 'up')}
-                                aria-label={`Move ${item.title} up`}
+                                aria-label={`${t('trip.moveWord')} ${item.title} ${t('trip.upWord')}`}
                                 className="grid h-8 w-8 place-items-center rounded-full bg-surface text-muted ring-1 ring-line transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
                               >
                                 <ChevronUp className="h-4 w-4" aria-hidden="true" />
@@ -1287,7 +1289,7 @@ export function TripDetails() {
                                 type="button"
                                 disabled={itemBusy || siblingIndex >= siblings.length - 1}
                                 onClick={() => void handleMoveItem(item, 'down')}
-                                aria-label={`Move ${item.title} down`}
+                                aria-label={`${t('trip.moveWord')} ${item.title} ${t('trip.downWord')}`}
                                 className="grid h-8 w-8 place-items-center rounded-full bg-surface text-muted ring-1 ring-line transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
                               >
                                 <ChevronDown className="h-4 w-4" aria-hidden="true" />
@@ -1296,7 +1298,7 @@ export function TripDetails() {
                                 type="button"
                                 disabled={itemBusy}
                                 onClick={() => startEditItem(item)}
-                                aria-label={`Edit ${item.title}`}
+                                aria-label={`${t('trip.editWord')} ${item.title}`}
                                 className="grid h-8 w-8 place-items-center rounded-full bg-surface text-muted ring-1 ring-line transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
                               >
                                 <Pencil className="h-4 w-4" aria-hidden="true" />
@@ -1308,14 +1310,14 @@ export function TripDetails() {
                                   onClick={() => void handleDeleteItem(item)}
                                   className="rounded-full bg-clay px-2.5 py-1 text-[10px] font-bold whitespace-nowrap text-white disabled:cursor-not-allowed disabled:opacity-60"
                                 >
-                                  Confirm remove
+                                  {t('trip.confirmRemove')}
                                 </button>
                               ) : (
                                 <button
                                   type="button"
                                   disabled={itemBusy}
                                   onClick={() => setConfirmingDeleteItemId(item.id)}
-                                  aria-label={`Remove ${item.title}`}
+                                  aria-label={`${t('trip.removeWord')} ${item.title}`}
                                   className="grid h-8 w-8 place-items-center rounded-full bg-surface text-clay ring-1 ring-line transition hover:bg-clay/10 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                   <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -1328,7 +1330,7 @@ export function TripDetails() {
                                   onClick={() => setConfirmingDeleteItemId(null)}
                                   className="text-[10px] font-bold text-muted underline underline-offset-2"
                                 >
-                                  Keep it
+                                  {t('trip.keepIt')}
                                 </button>
                               ) : null}
                             </div>
@@ -1349,30 +1351,30 @@ export function TripDetails() {
                   noValidate
                   className="mt-4 rounded-2xl border border-line bg-surface p-4"
                 >
-                  <h3 className="text-[14px] font-extrabold tracking-[-0.02em]">New activity</h3>
+                  <h3 className="text-[14px] font-extrabold tracking-[-0.02em]">{t('trip.newActivity')}</h3>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     <div className="sm:col-span-2">
-                      <label htmlFor="add-item-title" className="field-label">Title</label>
-                      <input id="add-item-title" type="text" value={addForm.title} onChange={(e) => setAddForm((f) => ({ ...f, title: e.target.value }))} placeholder="Sunrise hike" className="field-control" />
+                      <label htmlFor="add-item-title" className="field-label">{t('trip.titleLabel')}</label>
+                      <input id="add-item-title" type="text" value={addForm.title} onChange={(e) => setAddForm((f) => ({ ...f, title: e.target.value }))} placeholder={t('trip.placeholderHike')} className="field-control" />
                     </div>
                     <div>
-                      <label htmlFor="add-item-day" className="field-label">Day</label>
+                      <label htmlFor="add-item-day" className="field-label">{t('trip.dayWord')}</label>
                       <input id="add-item-day" type="number" min="1" value={addForm.dayNumber} onChange={(e) => setAddForm((f) => ({ ...f, dayNumber: e.target.value }))} className="field-control" />
                     </div>
                     <div>
-                      <label htmlFor="add-item-time" className="field-label">Time (optional)</label>
+                      <label htmlFor="add-item-time" className="field-label">{t('trip.timeOptional')}</label>
                       <input id="add-item-time" type="time" value={addForm.startTime} onChange={(e) => setAddForm((f) => ({ ...f, startTime: e.target.value }))} className="field-control" />
                     </div>
                     <div>
-                      <label htmlFor="add-item-location" className="field-label">Location (optional)</label>
+                      <label htmlFor="add-item-location" className="field-label">{t('trip.locationOptional')}</label>
                       <input id="add-item-location" type="text" value={addForm.location} onChange={(e) => setAddForm((f) => ({ ...f, location: e.target.value }))} className="field-control" />
                     </div>
                     <div>
-                      <label htmlFor="add-item-cost" className="field-label">Cost (৳, optional)</label>
+                      <label htmlFor="add-item-cost" className="field-label">{t('trip.costOptional')}</label>
                       <input id="add-item-cost" type="number" min="0" value={addForm.cost} onChange={(e) => setAddForm((f) => ({ ...f, cost: e.target.value }))} className="field-control" />
                     </div>
                     <div className="sm:col-span-2">
-                      <label htmlFor="add-item-notes" className="field-label">Notes (optional)</label>
+                      <label htmlFor="add-item-notes" className="field-label">{t('trip.notesOptional')}</label>
                       <textarea id="add-item-notes" value={addForm.notes} onChange={(e) => setAddForm((f) => ({ ...f, notes: e.target.value }))} rows={2} className="w-full resize-y rounded-2xl border border-line bg-surface px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8" />
                     </div>
                   </div>
@@ -1384,10 +1386,10 @@ export function TripDetails() {
                   ) : null}
                   <div className="mt-4 flex flex-wrap gap-2">
                     <button type="submit" disabled={addSaving} className="btn btn-dark btn-sm disabled:cursor-not-allowed disabled:opacity-70">
-                      {addSaving ? 'Adding…' : 'Add activity'}
+                      {addSaving ? t('trip.adding') : t('trip.addActivity')}
                     </button>
                     <button type="button" disabled={addSaving} onClick={() => setAddOpen(false)} className="btn btn-light btn-sm disabled:cursor-not-allowed disabled:opacity-70">
-                      Cancel
+                      {t('trip.cancel')}
                     </button>
                   </div>
                 </form>
@@ -1397,14 +1399,14 @@ export function TripDetails() {
 
           <Reveal delay={0.08}>
             <div className="flex h-full flex-col rounded-[1.75rem] bg-forest p-6 text-cream shadow-soft sm:p-8">
-              <span className="eyebrow text-lime">Budget</span>
+              <span className="eyebrow text-lime">{t('trip.budget')}</span>
               <h2 className="mt-2 text-[20px] font-extrabold tracking-[-0.03em]">
-                Estimated breakdown
+                {t('trip.estimatedBreakdown')}
               </h2>
 
               {budgetItems.length === 0 ? (
                 <p className="mt-5 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-[12px] leading-relaxed text-cream/60">
-                  No budget items were saved with this trip.
+                  {t('trip.noBudgetItems')}
                 </p>
               ) : (
                 <ul className="mt-5">
@@ -1424,19 +1426,18 @@ export function TripDetails() {
 
               <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/15 pt-4">
                 <span className="text-[10px] font-bold tracking-[0.12em] text-cream/75 uppercase">
-                  Estimated total
+                  {t('trip.estimatedTotal')}
                 </span>
                 <span className="text-[20px] font-extrabold tabular-nums">
                   {taka(estimatedTotal)}
                 </span>
               </div>
               <p className="mt-2 text-[10.5px] leading-relaxed text-cream/70">
-                About {taka(perPerson)} per traveller. Sample estimate — no live availability
-                checked.
+                {t('trip.about')} {taka(perPerson)} {t('trip.perTraveller')}. {t('trip.sampleNote')}
               </p>
 
               <Link to="/plan-trip" className="btn btn-lime btn-sm mt-5 w-full">
-                Adjust and plan again
+                {t('trip.adjustPlanAgain')}
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
@@ -1447,24 +1448,23 @@ export function TripDetails() {
           <div className="mt-6 rounded-[1.75rem] border border-line bg-surface p-6 shadow-card sm:p-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <span className="eyebrow text-accent">Local guides</span>
+                <span className="eyebrow text-accent">{t('trip.localGuides')}</span>
                 <h2 className="mt-2 text-[20px] font-extrabold tracking-[-0.03em]">
-                  Guide bookings for this trip
+                  {t('trip.guideBookingsTitle')}
                 </h2>
                 <p className="mt-1.5 max-w-xl text-[12px] leading-relaxed text-muted">
-                  Accepted guide fees are added to this trip&apos;s budget automatically.
+                  {t('trip.guideBookingsNote')}
                 </p>
               </div>
               <Link to="/guides" className="btn btn-dark btn-sm w-fit">
-                Find a guide
+                {t('trip.findGuide')}
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
 
             {guideBookings.length === 0 ? (
               <p className="mt-5 rounded-2xl border border-dashed border-line bg-canvas/45 px-4 py-3.5 text-[12px] leading-relaxed text-muted">
-                No guide requests for this trip yet. Browse verified local guides and attach a
-                booking to this trip.
+                {t('trip.noGuideRequests')}
               </p>
             ) : (
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -1485,7 +1485,7 @@ export function TripDetails() {
                             />
                           ) : (
                             <span className="grid h-9 w-9 place-items-center rounded-full bg-surface text-[11px] font-extrabold text-accent ring-1 ring-line">
-                              {guideName(booking).slice(0, 1).toUpperCase()}
+                              {guideName(booking, lang).slice(0, 1).toUpperCase()}
                             </span>
                           )}
                           <div>
@@ -1493,10 +1493,10 @@ export function TripDetails() {
                               to={`/guides/${booking.guide_id}`}
                               className="text-[13px] font-extrabold tracking-[-0.02em] hover:text-accent"
                             >
-                              {guideName(booking)}
+                              {guideName(booking, lang)}
                             </Link>
                             <p className="text-[10px] text-muted">
-                              {booking.service_title ?? 'Guide service'}
+                              {booking.service_title ?? t('trip.guideService')}
                             </p>
                           </div>
                         </div>
@@ -1508,7 +1508,7 @@ export function TripDetails() {
                       </div>
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line/70 pt-3">
                         <p className="text-[10.5px] text-muted">
-                          {formatRange(booking.start_date, booking.end_date)}
+                          {formatRange(booking.start_date, booking.end_date, lang)}
                         </p>
                         <p className="text-[12px] font-extrabold tabular-nums">
                           {taka(Number(booking.agreed_price_bdt))}
@@ -1525,10 +1525,10 @@ export function TripDetails() {
         <Reveal>
           <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[12px] leading-relaxed text-muted">
-              This trip is saved to your account. Reopen it from Saved trips any time.
+              {t('trip.savedNote')}
             </p>
             <Link to="/destinations" className="btn btn-light btn-sm w-fit">
-              Browse destinations
+              {t('hero.browseDestinations')}
               <Compass className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
@@ -1539,8 +1539,8 @@ export function TripDetails() {
           onClose={() => {
             if (!deleting) setDeleteOpen(false)
           }}
-          title="Delete this trip?"
-          description="This removes the trip, its itinerary, and its budget breakdown from your account. This cannot be undone."
+          title={t('trip.deleteTitle')}
+          description={t('trip.deleteDesc')}
         >
           {deleteError ? (
             <p className="mb-4 rounded-xl bg-clay/10 px-3 py-2 text-[12px] leading-relaxed text-clay">
@@ -1554,7 +1554,7 @@ export function TripDetails() {
               disabled={deleting}
               className="btn btn-light btn-sm"
             >
-              Keep trip
+              {t('trip.keepTrip')}
             </button>
             <button
               type="button"
@@ -1563,7 +1563,7 @@ export function TripDetails() {
               className="btn btn-dark btn-sm disabled:opacity-60"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              {deleting ? 'Deleting…' : 'Delete trip'}
+              {deleting ? t('trip.deleting') : t('trip.deleteTrip')}
             </button>
           </div>
         </Modal>

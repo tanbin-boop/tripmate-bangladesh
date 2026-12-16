@@ -18,6 +18,18 @@ export function resolve(key: TranslationKey, lang: Lang): string {
   return en[key]
 }
 
+const STATUS_KEYS: Record<string, TranslationKey> = {
+  draft: 'status.draft',
+  planned: 'status.planned',
+  completed: 'status.completed',
+  cancelled: 'status.cancelled',
+}
+
+export function statusText(status: string, lang: Lang): string {
+  const key = STATUS_KEYS[status]
+  return key ? resolve(key, lang) : status
+}
+
 export type LanguageContextValue = {
   lang: Lang
   setLang: (lang: Lang) => void

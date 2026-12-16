@@ -99,19 +99,19 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
     const nextErrors: FormErrors = {}
 
     if (!destination) {
-      nextErrors.destination = 'Choose a destination to get started.'
+      nextErrors.destination = t('search.errDestination')
     } else if (destination === origin) {
-      nextErrors.destination = 'Pick a destination different from your starting point.'
+      nextErrors.destination = t('search.errSameDestination')
     }
 
     if (!departure) {
-      nextErrors.departure = 'Choose a departure date.'
+      nextErrors.departure = t('search.errDeparture')
     }
 
     if (!returnDate) {
-      nextErrors.returnDate = 'Choose a return date.'
+      nextErrors.returnDate = t('search.errReturn')
     } else if (departure && returnDate < departure) {
-      nextErrors.returnDate = 'Return date can’t be earlier than departure.'
+      nextErrors.returnDate = t('search.errReturnEarly')
     }
 
     setErrors(nextErrors)
@@ -258,7 +258,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                   aria-describedby={errors.destination ? 'destination-error' : undefined}
                   className="field-control cursor-pointer pr-5"
                 >
-                  <option value="">Choose a destination</option>
+                  <option value="">{t('search.chooseDestination')}</option>
                   {destinationNames.map((name) => (
                     <option key={name} value={name}>
                       {name}
@@ -350,7 +350,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                   <Users className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                   <span className="text-[15px] font-bold tabular-nums">{travellers}</span>
                   <span className="text-[11px] font-medium text-muted">
-                    {travellers === 1 ? 'person' : 'people'}
+                    {t(travellers === 1 ? 'trip.person' : 'trip.people')}
                   </span>
                 </span>
                 <span className="flex items-center gap-2">

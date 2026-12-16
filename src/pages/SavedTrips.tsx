@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom'
 import { DestinationTile } from '../components/destinations/DestinationTile'
 import { Reveal } from '../components/ui/Reveal'
 import { useAuth } from '../context/auth'
+import { resolve, statusText, useLanguage } from '../context/language'
+import type { Lang } from '../context/language'
 import { useSavedDestinations } from '../context/saved-destinations'
 import { useDestinations } from '../hooks/useDestinations'
 import { usePageMeta } from '../hooks/usePageMeta'
@@ -20,11 +22,11 @@ type TripRow = {
   destinations: { name: string; slug: string } | { name: string; slug: string }[] | null
 }
 
-function destinationName(trip: TripRow) {
+function destinationName(trip: TripRow, lang: Lang) {
   if (Array.isArray(trip.destinations)) {
-    return trip.destinations[0]?.name ?? 'Destination not set'
+    return trip.destinations[0]?.name ?? resolve('trip.destinationNotSet', lang)
   }
-  return trip.destinations?.name ?? 'Destination not set'
+  return trip.destinations?.name ?? resolve('trip.destinationNotSet', lang)
 }
 
 const statusStyles: Record<string, string> = {
@@ -35,7 +37,8 @@ const statusStyles: Record<string, string> = {
 }
 
 export function SavedTrips() {
-  usePageMeta({ title: 'Saved trips', noindex: true })
+  const { lang, t } = useLanguage()
+  usePageMeta({ title: t('nav.savedTrips'), noindex: true })
 
   const { user } = useAuth()
   const { savedIds } = useSavedDestinations()
@@ -65,9 +68,7 @@ export function SavedTrips() {
       if (!active) return
 
       if (loadError) {
-        setError(
-          'Could not load your saved trips. If this is a fresh project, run supabase/setup.sql in the Supabase SQL Editor first.',
-        )
+        setError(t('saved.loadError'))
         setLoading(false)
         return
       }
@@ -81,7 +82,7 @@ export function SavedTrips() {
     return () => {
       active = false
     }
-  }, [user])
+  }, [user, t])
 
   return (
     <section className="bg-canvas pt-32 pb-20 md:pt-36 md:pb-28">
@@ -94,17 +95,17 @@ export function SavedTrips() {
                   className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25"
                   aria-hidden="true"
                 />
-                Saved trips
+                {t('nav.savedTrips')}
               </span>
               <h1 className="mt-4 text-[clamp(2rem,4vw,3.1rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-                Come back to it <span className="serif-accent text-accent">later.</span>
+                {t('saved.titleStart')} <span className="serif-accent text-accent">{t('saved.titleAccent')}</span>
               </h1>
               <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-muted">
-                Every plan you save lives here. Reopen, edit, or continue where you left off.
+                {t('saved.intro')}
               </p>
             </div>
             <Link to="/plan-trip" className="btn btn-dark btn-sm w-fit">
-              Plan a trip
+              {t('nav.planTrip')}
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
@@ -116,7 +117,7 @@ export function SavedTrips() {
               className="h-4 w-4 animate-spin rounded-full border-2 border-line border-t-pine"
               aria-hidden="true"
             />
-            Loading your trips
+            {t('saved.loading')}
           </div>
         ) : error ? (
           <div className="mt-10 max-w-2xl rounded-2xl bg-clay/10 px-4 py-3.5 text-[12.5px] leading-relaxed text-clay">
@@ -128,19 +129,18 @@ export function SavedTrips() {
               <Bookmark className="h-6 w-6" aria-hidden="true" />
             </span>
             <h2 className="mt-5 text-[20px] font-extrabold tracking-[-0.03em]">
-              No saved trips yet.
+              {t('saved.emptyTitle')}
             </h2>
             <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-muted">
-              Start with the trip planner or browse destinations. When you save a plan, it will
-              appear here.
+              {t('saved.emptyBody')}
             </p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <Link to="/plan-trip" className="btn btn-dark btn-sm">
-                Open the trip planner
+                {t('saved.openPlanner')}
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <Link to="/destinations" className="btn btn-light btn-sm">
-                Browse destinations
+                {t('hero.browseDestinations')}
                 <Compass className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
@@ -159,7 +159,7 @@ export function SavedTrips() {
                       statusStyles[trip.status] ?? statusStyles.draft
                     }`}
                   >
-                    {trip.status}
+                    {statusText(trip.status, lang)}
                   </span>
                   <ArrowUpRight
                     className="h-4 w-4 text-muted transition group-hover:text-accent"
@@ -169,7 +169,7 @@ export function SavedTrips() {
                 <h2 className="mt-4 text-[16px] font-extrabold tracking-[-0.03em]">{trip.title}</h2>
                 <p className="mt-1 flex items-center gap-1.5 text-[12px] text-muted">
                   <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{destinationName(trip)}</span>
+                  <span className="truncate">{destinationName(trip, lang)}</span>
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-3 text-[11px] text-muted">
                   <span className="flex items-center gap-1">
@@ -180,7 +180,7 @@ export function SavedTrips() {
                           month: 'short',
                           year: 'numeric',
                         })
-                      : 'Dates not set'}
+                      : t('trip.datesNotSet')}
                   </span>
                   <span className="flex items-center gap-1">
                     <Users className="h-3.5 w-3.5" aria-hidden="true" />
@@ -202,14 +202,14 @@ export function SavedTrips() {
                       className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25"
                       aria-hidden="true"
                     />
-                    Saved destinations
+                    {t('saved.savedDestinations')}
                   </span>
                   <h2 className="mt-2 text-[clamp(1.5rem,2.6vw,2rem)] leading-tight font-extrabold tracking-[-0.04em]">
-                    Places you kept.
+                    {t('saved.placesTitle')}
                   </h2>
                 </div>
                 <Link to="/destinations" className="btn btn-light btn-sm w-fit">
-                  Browse destinations
+                  {t('hero.browseDestinations')}
                   <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
@@ -233,8 +233,7 @@ export function SavedTrips() {
               </div>
             ) : (
               <p className="mt-5 rounded-2xl border border-line bg-surface px-4 py-3.5 text-[12.5px] leading-relaxed text-muted">
-                Your saved places could not be matched to the destination directory. Try
-                refreshing the page.
+                {t('saved.matchError')}
               </p>
             )}
           </div>
