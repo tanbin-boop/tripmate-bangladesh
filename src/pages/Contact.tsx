@@ -1,22 +1,19 @@
 import { PlaceholderPage } from './Placeholder'
+import { useLanguage } from '../context/language'
 
 export function Contact() {
+  const { t } = useLanguage()
   return (
     <PlaceholderPage
-      eyebrow="Contact"
+      eyebrow={t('footer.contact')}
       title={
         <>
-          Say <span className="serif-accent text-accent">hello.</span>
+          {t('ct.titleStart')} <span className="serif-accent text-accent">{t('ct.titleAccent')}</span>
         </>
       }
-      description="A contact form with validation and a clear delivery status. Until a backend email service is configured, the form will not send messages."
-      phase="Phase 3 · Company pages"
-      bullets={[
-        'Name, email, and message fields',
-        'Client and server validation',
-        'Honest delivery status messaging',
-        'No message sent until email service is configured',
-      ]}
+      description={t('ct.desc')}
+      phase={t('faqPage.phase')}
+      bullets={[t('ct.b1'), t('ct.b2'), t('ct.b3'), t('ct.b4')]}
     />
   )
 }

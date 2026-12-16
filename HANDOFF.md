@@ -103,7 +103,7 @@ Known admin limits to keep repeating honestly:
    secrets/vars (`GROQ_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, optional
    `GROQ_MODEL`), redeploy, then test dark-mode persistence and one assistant suggestion.
 2. **Analytics switch-on reminder** at launch/promotion (see above).
-3. **i18n inner-page sweep** + native-speaker proofread of Bengali.
+3. **Native-speaker proofread of Bengali** (full traveller-facing sweep shipped; portals stay English).
 4. **Full suspension gating** (SQL change to respond/cancel/review RPCs) if abuse appears.
 5. **Custom SMTP** for password-reset email volume (built-in mailer is rate-limited).
 6. **Search upgrade** when listings pass ~50.

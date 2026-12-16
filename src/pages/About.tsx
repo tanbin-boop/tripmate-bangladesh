@@ -1,22 +1,19 @@
 import { PlaceholderPage } from './Placeholder'
+import { useLanguage } from '../context/language'
 
 export function About() {
+  const { t } = useLanguage()
   return (
     <PlaceholderPage
-      eyebrow="About us"
+      eyebrow={t('nav.aboutUs')}
       title={
         <>
-          Built for travellers <span className="serif-accent text-accent">here.</span>
+          {t('ab.titleStart')} <span className="serif-accent text-accent">{t('ab.titleAccent')}</span>
         </>
       }
-      description="The story behind TripMate, the problem it solves for travellers in Bangladesh, and where the product is heading. The homepage footer currently carries the short version."
-      phase="Phase 3 · Company pages"
-      bullets={[
-        'Product story and mission',
-        'How planning and budgeting work',
-        'Data sources and honesty policy',
-        'Team and contact information',
-      ]}
+      description={t('ab.desc')}
+      phase={t('faqPage.phase')}
+      bullets={[t('ab.b1'), t('ab.b2'), t('ab.b3'), t('ab.b4')]}
     />
   )
 }

@@ -83,6 +83,31 @@ export function reportReasonText(code: string, lang: Lang): string {
   return key ? resolve(key, lang) : resolve('report.other', lang)
 }
 
+const TRAVEL_STYLE_KEYS: Record<string, TranslationKey> = {
+  budget: 'style.budget',
+  comfort: 'style.comfort',
+  premium: 'style.premium',
+}
+
+export function travelStyleText(style: string, lang: Lang): string {
+  const key = TRAVEL_STYLE_KEYS[style]
+  return key ? resolve(key, lang) : style
+}
+
+const BUDGET_CATEGORY_KEYS: Record<string, TranslationKey> = {
+  transport: 'cat.transport',
+  stay: 'cat.stay',
+  food: 'cat.food',
+  local: 'cat.local',
+  activities: 'cat.activities',
+  reserve: 'cat.reserve',
+}
+
+export function budgetCategoryText(id: string, lang: Lang): string {
+  const key = BUDGET_CATEGORY_KEYS[id]
+  return key ? resolve(key, lang) : id
+}
+
 export type LanguageContextValue = {
   lang: Lang
   setLang: (lang: Lang) => void

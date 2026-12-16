@@ -14,22 +14,16 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Photo } from './ui/Photo'
 import { Reveal } from './ui/Reveal'
+import { budgetCategoryText, useLanguage } from '../context/language'
 import { SectionHeading } from './ui/SectionHeading'
 
 const budgetRows = [
-  { label: 'Transportation', base: 3000, icon: Bus },
-  { label: 'Accommodation', base: 2500, icon: BedDouble },
-  { label: 'Food', base: 2000, icon: UtensilsCrossed },
-  { label: 'Local transportation', base: 800, icon: CarFront },
-  { label: 'Activities', base: 700, icon: Ticket },
-  { label: 'Emergency reserve', base: 500, icon: ShieldCheck },
-]
-
-const featurePoints = [
-  'Smart expense allocation',
-  'Affordable travel recommendations',
-  'Accommodation comparisons',
-  'Per-person cost estimates',
+  { id: 'transport', label: 'Transportation', base: 3000, icon: Bus },
+  { id: 'stay', label: 'Accommodation', base: 2500, icon: BedDouble },
+  { id: 'food', label: 'Food', base: 2000, icon: UtensilsCrossed },
+  { id: 'local', label: 'Local transportation', base: 800, icon: CarFront },
+  { id: 'activities', label: 'Activities', base: 700, icon: Ticket },
+  { id: 'reserve', label: 'Emergency reserve', base: 500, icon: ShieldCheck },
 ]
 
 function taka(value: number) {
@@ -37,7 +31,9 @@ function taka(value: number) {
 }
 
 export function BudgetPlanner() {
+  const { lang, t } = useLanguage()
   const [budget, setBudget] = useState(10000)
+  const featurePoints = [t('bp2.f1'), t('bp2.f2'), t('bp2.f3'), t('bp2.f4')]
 
   const scale = budget / 10000
   const rows = budgetRows.map((row) => ({
@@ -53,9 +49,9 @@ export function BudgetPlanner() {
       <div className="container-x grid items-center gap-12 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16">
         <Reveal blur>
           <SectionHeading
-            eyebrow="Budget-first planning"
-            title="Start with the number you can spend."
-            description="Move the budget and watch how days, stays, food, and transport split up. Nothing is booked at this stage."
+            eyebrow={t('bp2.eyebrow')}
+            title={t('bp2.title')}
+            description={t('bp2.desc')}
           />
 
           <ul className="mt-7 grid gap-3 sm:grid-cols-2">
@@ -71,7 +67,7 @@ export function BudgetPlanner() {
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link to="/budget-planner" className="btn btn-dark group">
-              Try Budget Planner
+              {t('bp2.tryPlanner')}
               <span
                 className="grid h-5 w-5 place-items-center rounded-full bg-lime text-on-lime transition-transform duration-300 group-hover:translate-x-0.5"
                 aria-hidden="true"
@@ -80,7 +76,7 @@ export function BudgetPlanner() {
               </span>
             </Link>
             <span className="text-[11px] leading-relaxed font-medium text-muted">
-              Open the full planner to change destination, nights, and travel style.
+              {t('bp2.openFull')}
             </span>
           </div>
         </Reveal>
@@ -109,13 +105,13 @@ export function BudgetPlanner() {
                   <div>
                     <p className="text-[15px] font-extrabold tracking-[-0.02em]">Cox’s Bazar</p>
                     <p className="mt-0.5 text-[10.5px] font-medium text-muted">
-                      2 days, 1 night · 2 travellers
+                      {t('bp2.metaLine')}
                     </p>
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1 text-2xs font-bold tracking-[0.11em] text-muted uppercase ring-1 ring-line">
                   <Info className="h-2.5 w-2.5" aria-hidden="true" />
-                  Illustrative budget preview
+                  {t('bp2.previewChip')}
                 </span>
               </div>
 
@@ -123,13 +119,13 @@ export function BudgetPlanner() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <span className="text-[10px] font-bold tracking-[0.13em] text-muted uppercase">
-                      Available budget
+                      {t('bp2.available')}
                     </span>
                     <div className="mt-1 flex items-baseline gap-2">
                       <span className="text-[1.7rem] leading-none font-extrabold tracking-[-0.045em] tabular-nums">
                         {taka(budget)}
                       </span>
-                      <span className="text-[10.5px] font-medium text-muted">for 2 people</span>
+                      <span className="text-[10.5px] font-medium text-muted">{t('bp2.forTwo')}</span>
                     </div>
                   </div>
                   {budget !== 10000 ? (
@@ -139,7 +135,7 @@ export function BudgetPlanner() {
                       className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1.5 text-2xs font-bold text-muted ring-1 ring-line transition hover:text-ink"
                     >
                       <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
-                      Reset
+                      {t('bp.reset')}
                     </button>
                   ) : null}
                 </div>
@@ -151,8 +147,8 @@ export function BudgetPlanner() {
                   step={500}
                   value={budget}
                   onChange={(event) => setBudget(Number(event.target.value))}
-                  aria-label="Available trip budget in taka"
-                  aria-valuetext={`${taka(budget)} available budget`}
+                  aria-label={t('bp2.rangeAria')}
+                  aria-valuetext={t('bp2.rangeValueTpl').replace('{amount}', taka(budget))}
                   className="budget-range mt-4"
                   style={{ '--pct': `${sliderPercent}%` } as CSSProperties}
                 />
@@ -171,7 +167,7 @@ export function BudgetPlanner() {
                       <div className="flex items-center justify-between gap-3">
                         <span className="flex min-w-0 items-center gap-2.5 text-[11.5px] font-medium text-muted">
                           <Icon className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
-                          <span className="truncate">{row.label}</span>
+                          <span className="truncate">{budgetCategoryText(row.id, lang)}</span>
                         </span>
                         <span className="shrink-0 text-[12px] font-bold tabular-nums">
                           {taka(row.amount)}
@@ -180,7 +176,7 @@ export function BudgetPlanner() {
                       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line">
                         <div
                           className={`h-full rounded-full transition-[width] duration-500 ease-out ${
-                            row.label === 'Emergency reserve' ? 'bg-lime' : 'bg-forest/85'
+                            row.id === 'reserve' ? 'bg-lime' : 'bg-forest/85'
                           }`}
                           style={{ width: `${width}%` }}
                         />
@@ -193,7 +189,7 @@ export function BudgetPlanner() {
               <div className="mt-5 flex items-end justify-between gap-3 border-t border-line pt-4">
                 <div>
                   <span className="text-2xs font-bold tracking-[0.13em] text-muted uppercase">
-                    Total estimated cost
+                    {t('bp2.totalCost')}
                   </span>
                   <div className="mt-0.5 text-[1.4rem] leading-none font-extrabold tracking-[-0.04em] tabular-nums">
                     {taka(total)}
@@ -201,7 +197,7 @@ export function BudgetPlanner() {
                 </div>
                 <div className="text-right">
                   <span className="text-2xs font-bold tracking-[0.13em] text-muted uppercase">
-                    Remaining budget
+                    {t('bp2.remaining')}
                   </span>
                   <div className="mt-1 inline-flex rounded-full bg-lime-soft px-3 py-1 text-[12.5px] font-extrabold text-brand tabular-nums">
                     {taka(remaining)}
@@ -210,8 +206,7 @@ export function BudgetPlanner() {
               </div>
 
               <p className="mt-3.5 text-2xs leading-relaxed text-muted">
-                Illustrative sample prices, not a live quote. Allocations adjust with your
-                budget so the figures always add up.
+                {t('bp2.footNote')}
               </p>
             </div>
           </div>

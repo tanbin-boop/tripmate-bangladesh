@@ -1,6 +1,7 @@
 import { ArrowUpRight, MapPin } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { DestinationRecord } from '../../lib/destinations'
+import { useLanguage } from '../../context/language'
 import { Photo } from '../ui/Photo'
 import { SaveDestinationButton } from './SaveDestinationButton'
 
@@ -9,11 +10,12 @@ type DestinationTileProps = {
 }
 
 export function DestinationTile({ destination }: DestinationTileProps) {
+  const { t } = useLanguage()
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface p-2 shadow-card transition duration-500 hover:-translate-y-1 hover:shadow-lift">
       <Link
         to={`/destinations/${destination.id}`}
-        aria-label={`View ${destination.name}`}
+        aria-label={t('dt.viewAriaTpl').replace('{name}', destination.name)}
         className="flex flex-1 flex-col rounded-lg focus-visible:outline-offset-4"
       >
         <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-pine">
@@ -44,10 +46,10 @@ export function DestinationTile({ destination }: DestinationTileProps) {
           </p>
           <div className="mt-auto flex items-center justify-between gap-3 border-t border-line/80 pt-3.5">
             <span className="text-[10px] font-bold tracking-[0.08em] text-accent uppercase transition duration-300 lg:translate-y-1 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100">
-              From ৳{destination.startingFrom.toLocaleString('en-US')}
+              {t('g.from')} ৳{destination.startingFrom.toLocaleString('en-US')}
             </span>
             <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-ink">
-              View details
+              {t('dt.viewDetails')}
               <ArrowUpRight
                 className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 aria-hidden="true"

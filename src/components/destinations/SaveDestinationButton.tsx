@@ -4,6 +4,7 @@ import { useAuth } from '../../context/auth'
 import { useAuthModal } from '../../context/auth-modal'
 import { useSavedDestinations } from '../../context/saved-destinations'
 import { useToast } from '../ui/toast'
+import { useLanguage } from '../../context/language'
 
 type SaveDestinationButtonProps = {
   destinationId: string
@@ -18,6 +19,7 @@ export function SaveDestinationButton({
   appearance = 'light',
   className = '',
 }: SaveDestinationButtonProps) {
+  const { t } = useLanguage()
   const { user } = useAuth()
   const { openAuth } = useAuthModal()
   const { isSaved, toggleSaved, loading } = useSavedDestinations()
@@ -34,7 +36,7 @@ export function SaveDestinationButton({
     }
 
     if (!destinationId) {
-      notify('Saving is temporarily unavailable while live destination data is offline.')
+      notify(t('sv.unavailable'))
       return
     }
 
@@ -51,8 +53,8 @@ export function SaveDestinationButton({
 
     notify(
       result.saved
-        ? `${destinationName} saved to your places.`
-        : `${destinationName} removed from your saved places.`,
+        ? t('sv.savedTpl').replace('{name}', destinationName)
+        : t('sv.removedTpl').replace('{name}', destinationName),
     )
   }
 
@@ -63,8 +65,8 @@ export function SaveDestinationButton({
         onClick={handleClick}
         disabled={disabled}
         aria-pressed={saved}
-        aria-label={saved ? `Remove ${destinationName} from saved` : `Save ${destinationName}`}
-        title={saved ? 'Saved' : 'Save destination'}
+        aria-label={saved ? t('sv.removeAriaTpl').replace('{name}', destinationName) : t('sv.saveAriaTpl').replace('{name}', destinationName)}
+        title={saved ? t('sv.saved') : t('sv.saveDestination')}
         className={`grid h-10 w-10 place-items-center rounded-full shadow-sm ring-1 backdrop-blur-sm transition duration-200 disabled:cursor-wait disabled:opacity-70 ${
           saved
             ? 'bg-forest text-lime ring-forest/20'
@@ -91,7 +93,7 @@ export function SaveDestinationButton({
       className={`btn btn-sm ${tone} disabled:cursor-wait disabled:opacity-70 ${className}`}
     >
       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-      {pending ? 'Saving…' : saved ? 'Saved' : 'Save destination'}
+      {pending ? t('trip.saving') : saved ? t('sv.saved') : t('sv.saveDestination')}
     </button>
   )
 }

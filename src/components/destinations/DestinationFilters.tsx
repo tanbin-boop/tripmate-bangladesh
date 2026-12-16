@@ -1,4 +1,5 @@
 import { Search, X } from 'lucide-react'
+import { useLanguage } from '../../context/language'
 
 type DestinationFiltersProps = {
   query: string
@@ -21,6 +22,7 @@ export function DestinationFilters({
   onQueryChange,
   onCategoryChange,
 }: DestinationFiltersProps) {
+  const { t } = useLanguage()
   const options = ['All', ...categories]
   const filtered = Boolean(query.trim()) || category !== 'All'
 
@@ -30,21 +32,21 @@ export function DestinationFilters({
         <div className="field-shell flex w-full items-center gap-2.5 lg:max-w-sm">
           <Search className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
           <label htmlFor="destination-search" className="sr-only">
-            Search destinations
+            {t('df.searchLabel')}
           </label>
           <input
             id="destination-search"
             type="search"
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
-            placeholder="Search destinations, regions, or highlights"
+            placeholder={t('df.searchPlaceholder')}
             className="field-control placeholder:font-medium placeholder:text-muted"
           />
           {query ? (
             <button
               type="button"
               onClick={() => onQueryChange('')}
-              aria-label="Clear search"
+              aria-label={t('df.clearSearchAria')}
               className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-canvas hover:text-ink"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -54,16 +56,16 @@ export function DestinationFilters({
 
         <p className="text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
           {loading
-            ? 'Loading destinations…'
+            ? t('df.loading')
             : filtered
-              ? `${resultCount} of ${totalCount} destinations`
-              : `${totalCount} ${totalCount === 1 ? 'destination' : 'destinations'}`}
+              ? t('df.countOfTpl').replace('{a}', String(resultCount)).replace('{b}', String(totalCount))
+              : t(totalCount === 1 ? 'df.countOneTpl' : 'df.countManyTpl').replace('{total}', String(totalCount))}
         </p>
       </div>
 
       <div
         role="group"
-        aria-label="Filter by travel style"
+        aria-label={t('df.filterAria')}
         className="hide-scrollbar mt-4 flex gap-2 overflow-x-auto pb-0.5"
       >
         {options.map((option) => {
@@ -80,7 +82,7 @@ export function DestinationFilters({
                   : 'bg-canvas text-muted ring-1 ring-line hover:bg-lime-soft hover:text-brand'
               }`}
             >
-              {option}
+              {option === 'All' ? t('bk.all') : option}
             </button>
           )
         })}

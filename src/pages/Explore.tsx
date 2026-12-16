@@ -19,6 +19,7 @@ import { DestinationTile } from '../components/destinations/DestinationTile'
 import { Photo } from '../components/ui/Photo'
 import { Reveal } from '../components/ui/Reveal'
 import { SectionHeading } from '../components/ui/SectionHeading'
+import { useLanguage } from '../context/language'
 import { useDestinations } from '../hooks/useDestinations'
 import { usePageMeta } from '../hooks/usePageMeta'
 
@@ -26,23 +27,25 @@ type TravelStyle = {
   name: string
   icon: LucideIcon
   blurb: string
+  bnName?: string
+  bnBlurb?: string
 }
 
 const travelStyles: TravelStyle[] = [
-  { name: 'Beach', icon: Waves, blurb: 'Sand, sunsets, seafood' },
-  { name: 'Mountains', icon: Mountain, blurb: 'Clouds and ridge views' },
-  { name: 'Nature', icon: Trees, blurb: 'Tea gardens and forests' },
-  { name: 'Island', icon: Sun, blurb: 'Slow days by the water' },
-  { name: 'Adventure', icon: Compass, blurb: 'Hills, trails, and lakes' },
-  { name: 'Wetlands', icon: Droplets, blurb: 'Haors and houseboats' },
-  { name: 'Heritage', icon: Landmark, blurb: 'Old lanes and history' },
+  { name: 'Beach', icon: Waves, blurb: 'Sand, sunsets, seafood', bnName: 'সৈকত', bnBlurb: 'বালি, সূর্যাস্ত, সামুদ্রিক খাবার' },
+  { name: 'Mountains', icon: Mountain, blurb: 'Clouds and ridge views', bnName: 'পাহাড়', bnBlurb: 'মেঘ আর পাহাড়ের চূড়া' },
+  { name: 'Nature', icon: Trees, blurb: 'Tea gardens and forests', bnName: 'প্রকৃতি', bnBlurb: 'চা বাগান আর বন' },
+  { name: 'Island', icon: Sun, blurb: 'Slow days by the water', bnName: 'দ্বীপ', bnBlurb: 'পানির ধারে ধীর দিন' },
+  { name: 'Adventure', icon: Compass, blurb: 'Hills, trails, and lakes', bnName: 'অ্যাডভেঞ্চার', bnBlurb: 'পাহাড়, পথ আর হ্রদ' },
+  { name: 'Wetlands', icon: Droplets, blurb: 'Haors and houseboats', bnName: 'জলাভূমি', bnBlurb: 'হাওর আর হাউসবোট' },
+  { name: 'Heritage', icon: Landmark, blurb: 'Old lanes and history', bnName: 'ঐতিহ্য', bnBlurb: 'পুরোনো গলি আর ইতিহাস' },
 ]
 
 export function Explore() {
+  const { lang, t } = useLanguage()
   usePageMeta({
-    title: 'Explore Bangladesh',
-    description:
-      'Browse beaches, hills, tea gardens, wetlands, and heritage sites across Bangladesh. Filter by travel style and start planning.',
+    title: t('ex.metaTitle'),
+    description: t('ex.metaDesc'),
     path: '/explore',
   })
 
@@ -77,46 +80,45 @@ export function Explore() {
                   className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25"
                   aria-hidden="true"
                 />
-                Explore
+                {t('nav.explore')}
               </span>
               <h1 className="mt-4 max-w-2xl text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1.02] font-extrabold tracking-[-0.05em]">
-                Find your next <span className="serif-accent text-accent">place.</span>
+                {t('ex.titleStart')} <span className="serif-accent text-accent">{t('ex.titleAccent')}</span>
               </h1>
               <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-muted">
-                Start with a travel style or search the full directory. Pick a destination, then
-                carry it straight into the planner with dates, travellers, and a budget estimate.
+                {t('ex.intro')}
               </p>
 
               <form onSubmit={handleSearch} className="mt-7 flex max-w-xl flex-col gap-2.5 sm:flex-row">
                 <div className="field-shell flex flex-1 items-center gap-2.5">
                   <Search className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                   <label htmlFor="explore-search" className="sr-only">
-                    Search destinations
+                    {t('df.searchLabel')}
                   </label>
                   <input
                     id="explore-search"
                     type="search"
                     value={term}
                     onChange={(event) => setTerm(event.target.value)}
-                    placeholder="Search beach, hills, tea gardens…"
+                    placeholder={t('ex.searchPlaceholder')}
                     className="field-control placeholder:font-medium placeholder:text-muted"
                   />
                 </div>
                 <button type="submit" className="btn btn-dark">
-                  Search
+                  {t('ex.searchBtn')}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </form>
 
               <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-muted">
-                <span>Try:</span>
+                <span>{t('ex.tryLabel')}</span>
                 {['Beach', 'Mountains', 'Heritage'].map((name) => (
                   <Link
                     key={name}
                     to={`/destinations?category=${encodeURIComponent(name)}`}
                     className="rounded-full bg-surface px-2.5 py-1 ring-1 ring-line transition hover:bg-lime-soft hover:text-brand"
                   >
-                    {name}
+                    {name === 'Beach' ? t('exp.beachCategory') : name === 'Mountains' ? t('exp.mountainsCategory') : t('ex.catHeritage')}
                   </Link>
                 ))}
               </div>
@@ -127,7 +129,7 @@ export function Explore() {
                 <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-pine">
                   <Photo
                     src="/images/sajek-valley-2026.webp"
-                    alt="Thatched hillside huts overlooking a sea of clouds in Sajek Valley"
+                    alt={t('ex.altText')}
                     className="h-full w-full object-cover"
                     width={1200}
                     height={900}
@@ -139,19 +141,19 @@ export function Explore() {
                   />
                   <div className="absolute right-4 bottom-4 left-4">
                     <span className="text-2xs font-bold tracking-[0.16em] text-lime uppercase">
-                      Featured escape
+                      {t('ex.featuredEscape')}
                     </span>
                     <p className="mt-1 text-[20px] font-extrabold tracking-[-0.03em] text-cream">
-                      Sajek Valley
+                      {t('ex.sajek')}
                     </p>
                     <p className="mt-0.5 text-[11.5px] font-medium text-cream/65">
-                      Clouds, ridges, and slow mornings.
+                      {t('ex.sajekBlurb')}
                     </p>
                     <Link
                       to="/destinations/sajek-valley"
                       className="mt-3 inline-flex items-center gap-1.5 text-[11.5px] font-bold text-cream transition hover:text-lime"
                     >
-                      View destination
+                      {t('ex.viewDestination')}
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                   </div>
@@ -166,13 +168,13 @@ export function Explore() {
         <div className="container-x">
           <Reveal>
             <SectionHeading
-              eyebrow="Travel styles"
+              eyebrow={t('ex.stylesEyebrow')}
               title={
                 <>
-                  Pick a <span className="serif-accent text-accent">mood.</span>
+                  {t('ex.stylesTitleStart')} <span className="serif-accent text-accent">{t('ex.stylesTitleAccent')}</span>
                 </>
               }
-              description="Seven ways to start. Each one opens the directory already filtered."
+              description={t('ex.stylesDesc')}
             />
           </Reveal>
 
@@ -196,13 +198,13 @@ export function Explore() {
                       />
                     </span>
                     <span className="mt-4 text-[14px] font-extrabold tracking-[-0.02em]">
-                      {style.name}
+                      {lang === 'bn' && style.bnName ? style.bnName : style.name}
                     </span>
                     <span className="mt-0.5 text-[11.5px] leading-relaxed text-muted">
-                      {style.blurb}
+                      {lang === 'bn' && style.bnBlurb ? style.bnBlurb : style.blurb}
                     </span>
                     <span className="mt-3 text-[10px] font-bold tracking-[0.12em] text-accent uppercase">
-                      {loading ? 'Loading' : `${count} ${count === 1 ? 'place' : 'places'}`}
+                      {loading ? t('ex.loading') : `${count} ${t(count === 1 ? 'ex.placeOne' : 'ex.placeMany')}`}
                     </span>
                   </Link>
                 </Reveal>
@@ -217,16 +219,16 @@ export function Explore() {
           <Reveal>
             <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <SectionHeading
-                eyebrow="Featured"
+                eyebrow={t('ex.featuredEyebrow')}
                 title={
                   <>
-                    Start with a <span className="serif-accent text-accent">favourite.</span>
+                    {t('ex.featuredTitleStart')} <span className="serif-accent text-accent">{t('ex.featuredTitleAccent')}</span>
                   </>
                 }
-                description="The destinations travellers reach for first."
+                description={t('ex.featuredDesc')}
               />
               <Link to="/destinations" className="btn btn-light btn-sm w-fit shrink-0">
-                All destinations
+                {t('dest.metaTitle')}
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
@@ -237,7 +239,7 @@ export function Explore() {
               <p className="text-[12.5px] leading-relaxed text-muted">{error}</p>
               <button type="button" onClick={reload} className="btn btn-dark btn-sm mt-4">
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                Try again
+                {t('trip.tryAgain')}
               </button>
             </div>
           ) : (
@@ -268,17 +270,16 @@ export function Explore() {
               />
               <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                 <div>
-                  <span className="eyebrow text-lime">Ready when you are</span>
+                  <span className="eyebrow text-lime">{t('ex.readyEyebrow')}</span>
                   <h2 className="mt-3 max-w-lg text-[clamp(1.6rem,3vw,2.2rem)] leading-[1.05] font-extrabold tracking-[-0.04em]">
-                    Turn a place into a plan.
+                    {t('ex.readyTitle')}
                   </h2>
                   <p className="mt-3 max-w-lg text-[13px] leading-relaxed text-cream/60">
-                    Pick dates, travellers, and a budget. The homepage planner turns it into a
-                    sample itinerary and cost estimate in seconds.
+                    {t('ex.readyBody')}
                   </p>
                 </div>
                 <Link to="/plan-trip" className="btn btn-lime btn-sm w-fit shrink-0">
-                  Plan a trip
+                  {t('nav.planTrip')}
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>

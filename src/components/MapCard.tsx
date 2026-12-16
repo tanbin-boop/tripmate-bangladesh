@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MapPin } from '../data/destinationCoords'
+import { useLanguage } from '../context/language'
 
 const PIN_HTML =
   '<span style="display:block;width:18px;height:18px;border-radius:9999px;background:#B9E769;border:3px solid #123B32;box-shadow:0 2px 8px rgba(0,0,0,.35)"></span>'
 
 export function MapCard({ pins, label }: { pins: MapPin[]; label?: string }) {
+  const { t } = useLanguage()
   const containerRef = useRef<HTMLDivElement>(null)
   const [failed, setFailed] = useState(false)
   const pinsJson = useMemo(() => JSON.stringify(pins), [pins])
@@ -63,10 +65,10 @@ export function MapCard({ pins, label }: { pins: MapPin[]; label?: string }) {
     return (
       <div
         role="img"
-        aria-label={label ?? 'Map'}
+        aria-label={label ?? t('map.defaultLabel')}
         className="grid h-72 w-full place-items-center rounded-2xl bg-canvas text-[13px] text-muted"
       >
-        Map unavailable right now.
+        {t('map.unavailable')}
       </div>
     )
   }
@@ -75,7 +77,7 @@ export function MapCard({ pins, label }: { pins: MapPin[]; label?: string }) {
     <div
       ref={containerRef}
       role="img"
-      aria-label={label ?? 'Map'}
+      aria-label={label ?? t('map.defaultLabel')}
       className="h-72 w-full overflow-hidden rounded-2xl"
     />
   )

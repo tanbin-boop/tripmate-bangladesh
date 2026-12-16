@@ -1,11 +1,13 @@
 import { Compass, RefreshCw, SearchX } from 'lucide-react'
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useLanguage } from '../../context/language'
 import { useDestinations } from '../../hooks/useDestinations'
 import { DestinationFilters } from './DestinationFilters'
 import { DestinationTile } from './DestinationTile'
 
 export function DestinationBrowser() {
+  const { t } = useLanguage()
   const { data, loading, error, usingFallback, reload } = useDestinations()
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -71,8 +73,7 @@ export function DestinationBrowser() {
 
       {usingFallback && !loading ? (
         <p className="mt-4 rounded-2xl border border-clay/20 bg-clay/8 px-4 py-3 text-[11.5px] leading-relaxed text-clay">
-          Showing the built-in destination list. Live data and saving are temporarily
-          unavailable.
+          {t('db.fallbackNote')}
         </p>
       ) : null}
 
@@ -92,12 +93,12 @@ export function DestinationBrowser() {
             <RefreshCw className="h-5 w-5" aria-hidden="true" />
           </span>
           <h2 className="mt-4 text-[18px] font-extrabold tracking-[-0.03em]">
-            Destinations did not load.
+            {t('db.loadErrorTitle')}
           </h2>
           <p className="mx-auto mt-2 max-w-md text-[12.5px] leading-relaxed text-muted">{error}</p>
           <button type="button" onClick={reload} className="btn btn-dark btn-sm mt-5">
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            Try again
+            {t('trip.tryAgain')}
           </button>
         </div>
       ) : filtered.length === 0 ? (
@@ -110,13 +111,13 @@ export function DestinationBrowser() {
             )}
           </span>
           <h2 className="mt-5 text-[20px] font-extrabold tracking-[-0.03em]">
-            No destinations match.
+            {t('db.noMatch')}
           </h2>
           <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-muted">
-            Try a different search term or clear the filters to see all eight destinations.
+            {t('db.noMatchBody')}
           </p>
           <button type="button" onClick={clearFilters} className="btn btn-dark btn-sm mt-6">
-            Clear filters
+            {t('g.clearFilters')}
           </button>
         </div>
       ) : (

@@ -51,7 +51,7 @@ and what visible changes the owner can expect. Only proceed after the owner says
 | 13/E | Booking requests: accept/decline, date blocking, notifications | **Code complete; verify** |
 | 14/F | Traveller guide selection, budget integration, post-trip reviews | **Code complete; verify** |
 | 14.1 | **Avatar uploads** (Supabase Storage), **password reset** (built-in mailer) | Code complete; verify |
-| 14.2 | **Bengali (bn-BD) i18n** — toggle + homepage/chrome, numbers in BDT | Code complete; verify. Inner pages pending |
+| 14.2 | **Bengali (bn-BD) i18n** — toggle + full site sweep, numbers in BDT | Code complete; verify. Proofread pending |
 | 14.3 | **PWA** (hand-written SW + manifest); **Analytics** (Umami, env-gated) | PWA code complete; verify. Analytics built, **on hold** |
 | 15/G | Full admin dashboard: users, guides, trips, bookings + search | Code complete; verify |
 | 16/H | Content management, reports, moderation, audit UI | Code complete; verify |
@@ -67,7 +67,7 @@ the marketplace never dead-ends.
 **Updated priority (post Phase 14/F):**
 1. Verify Phase 14/F in production (run SQL, two-account test)
 2. Phase 14.1 — Avatar uploads + password reset (**code complete; verify**)
-3. Phase 14.2 — Bengali i18n (**main surfaces code complete; verify**; page sweep remains)
+3. Phase 14.2 — Bengali i18n (**full sweep code complete; verify** + native proofread)
 4. Phase 14.3 — PWA (**code complete; verify**); analytics **on hold** until launch/promotion (see §11)
 5. Phase 15/G — Admin dashboard (**code complete; verify**)
 6. Phase 16/H — Content management (**code complete; verify**)
@@ -296,10 +296,9 @@ Guide/admin tables: `user_roles`, `guide_profiles`, `guide_service_areas`,
 - Conversational AI chat or auto-applying suggestions (Phase 19 ships a one-shot preview only).
 - **Custom SMTP** for production email volume — password-reset emails currently use
   Supabase's built-in mailer.
-- **Bengali (bn-BD) inner pages** — toggle + homepage/chrome shipped in Phase 14.2;
-  inner pages (trip details, dashboard, guides, portals), FAQ answers, testimonial quotes,
-  and validation messages still English until swept key-by-key. Copy needs native-speaker
-  proofreading before launch.
+- **Bengali (bn-BD) proofreading** — the full traveller-facing sweep shipped (inner pages,
+  FAQ answers, testimonial quotes, validation messages); guide/admin portals remain English
+  by design. Copy still needs native-speaker proofreading before launch.
 - **Push notifications / install prompt UI** — PWA shell only; no push in Phase 14.3.
 
 ---

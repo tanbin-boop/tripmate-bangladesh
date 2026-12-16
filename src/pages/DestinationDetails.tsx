@@ -19,6 +19,7 @@ import { Photo } from '../components/ui/Photo'
 import { Reveal } from '../components/ui/Reveal'
 import { getDestinationExtras } from '../data/destinationExtras'
 import { pinsForSlugs } from '../data/destinationCoords'
+import { useLanguage } from '../context/language'
 import { useDestinations } from '../hooks/useDestinations'
 import { usePageMeta } from '../hooks/usePageMeta'
 
@@ -31,13 +32,14 @@ function taka(value: number) {
 }
 
 export function DestinationDetails() {
+  const { t } = useLanguage()
   const { slug } = useParams()
   const { data, loading, error, reload } = useDestinations()
 
   const destination = data.find((item) => item.id === slug)
 
   usePageMeta({
-    title: destination ? `${destination.name} — ${destination.location}` : 'Destination',
+    title: destination ? `${destination.name} — ${destination.location}` : t('dd.metaTitleFallback'),
     description: destination?.description,
     path: `/destinations/${slug ?? ''}`,
     image: destination?.image.replace(/\.webp$/, '.jpg'),
@@ -79,16 +81,16 @@ export function DestinationDetails() {
         <div className="container-x">
           <div className="rounded-[1.5rem] border border-clay/20 bg-clay/8 p-8 text-center">
             <h1 className="text-[22px] font-extrabold tracking-[-0.03em]">
-              This destination did not load.
+              {t('dd.loadErrorTitle')}
             </h1>
             <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-muted">{error}</p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <button type="button" onClick={reload} className="btn btn-dark btn-sm">
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                Try again
+                {t('trip.tryAgain')}
               </button>
               <Link to="/destinations" className="btn btn-light btn-sm">
-                All destinations
+                {t('dest.metaTitle')}
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
@@ -107,13 +109,13 @@ export function DestinationDetails() {
               <Compass className="h-6 w-6" aria-hidden="true" />
             </span>
             <h1 className="mt-5 text-[22px] font-extrabold tracking-[-0.03em]">
-              That destination is not in the directory.
+              {t('dd.notFoundTitle')}
             </h1>
             <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-muted">
-              The link may be out of date. Browse all destinations to find the right place.
+              {t('dd.notFoundBody')}
             </p>
             <Link to="/destinations" className="btn btn-dark btn-sm mt-6">
-              Browse destinations
+              {t('hero.browseDestinations')}
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
@@ -124,10 +126,10 @@ export function DestinationDetails() {
 
   const extras = getDestinationExtras(destination.id)
   const stats = [
-    { label: 'Starting from', value: taka(destination.startingFrom), icon: Wallet },
-    { label: 'Per person / night', value: taka(destination.perPersonPerNight), icon: BedDouble },
-    { label: 'Transport from Dhaka', value: taka(destination.transportFromDhaka), icon: Bus },
-    { label: 'Best time', value: destination.bestTime, icon: CalendarDays },
+    { label: t('search.origin'), value: taka(destination.startingFrom), icon: Wallet },
+    { label: t('dd.perPersonNight'), value: taka(destination.perPersonPerNight), icon: BedDouble },
+    { label: t('dd.transportFromDhaka'), value: taka(destination.transportFromDhaka), icon: Bus },
+    { label: t('dd.bestTime'), value: destination.bestTime, icon: CalendarDays },
   ]
 
   return (
@@ -153,7 +155,7 @@ export function DestinationDetails() {
             <ol className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-cream/75">
               <li>
                 <Link to="/" className="transition hover:text-lime">
-                  Home
+                  {t('nav.home')}
                 </Link>
               </li>
               <li aria-hidden="true">
@@ -161,7 +163,7 @@ export function DestinationDetails() {
               </li>
               <li>
                 <Link to="/destinations" className="transition hover:text-lime">
-                  Destinations
+                  {t('nav.destinations')}
                 </Link>
               </li>
               <li aria-hidden="true">
@@ -206,7 +208,7 @@ export function DestinationDetails() {
                   to={`/plan-trip?destination=${encodeURIComponent(destination.name)}`}
                 className="btn btn-lime btn-sm"
               >
-                Plan this trip
+                {t('dd.planThisTrip')}
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
@@ -240,9 +242,9 @@ export function DestinationDetails() {
 
           {pinsForSlugs([{ slug: destination.id, name: destination.name }]).length > 0 ? (
             <div className="mt-8 rounded-[1.75rem] border border-line bg-surface p-6 shadow-card sm:p-8">
-              <span className="eyebrow text-accent">Where it is</span>
+              <span className="eyebrow text-accent">{t('dd.whereItIs')}</span>
               <h2 className="mt-3 text-[20px] font-extrabold tracking-[-0.03em]">
-                {destination.name} on the map
+                {t('dd.onTheMapTpl').replace('{name}', destination.name)}
               </h2>
               <div className="mt-4">
                 <Suspense
@@ -252,7 +254,7 @@ export function DestinationDetails() {
                 >
                   <MapCard
                     pins={pinsForSlugs([{ slug: destination.id, name: destination.name }])}
-                    label={`Map of ${destination.name}`}
+                    label={t('dd.mapLabelTpl').replace('{name}', destination.name)}
                   />
                 </Suspense>
               </div>
@@ -263,16 +265,14 @@ export function DestinationDetails() {
             <Reveal>
               <div className="rounded-[1.75rem] border border-line bg-surface p-6 shadow-card sm:p-8">
                 <h2 className="text-[20px] font-extrabold tracking-[-0.03em]">
-                  Why go to {destination.name}
+                  {t('dd.whyGoTpl').replace('{name}', destination.name)}
                 </h2>
                 <p className="mt-3 text-[13px] leading-relaxed text-muted">
-                  {destination.description} Use this page as a starting point, then open the
-                  planner to shape dates, travellers, and a cost estimate around what you actually
-                  want to do.
+                  {destination.description} {t('dd.whyGoBodyTail')}
                 </p>
 
                 <h3 className="mt-6 text-[11px] font-bold tracking-[0.14em] text-accent uppercase">
-                  Highlights
+                  {t('dd.highlights')}
                 </h3>
                 <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
                   {destination.highlights.map((highlight) => (
@@ -293,30 +293,29 @@ export function DestinationDetails() {
 
             <Reveal delay={0.08}>
               <div className="flex h-full flex-col rounded-[1.75rem] bg-forest p-6 text-cream shadow-soft sm:p-8">
-                <span className="eyebrow text-lime">Plan around</span>
+                <span className="eyebrow text-lime">{t('dd.planAround')}</span>
                 <h2 className="mt-3 text-[20px] font-extrabold tracking-[-0.03em]">
-                  Best time to visit
+                  {t('dd.bestTimeVisit')}
                 </h2>
                 <p className="mt-2 text-[13px] leading-relaxed text-cream/70">
-                  {destination.bestTime}. Prices below are sample per-person estimates, not live
-                  availability.
+                  {destination.bestTime}. {t('dd.bestTimeNoteTail')}
                 </p>
 
                 <div className="mt-6 space-y-3 border-t border-white/10 pt-5 text-[12px]">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-cream/75">Starting from</span>
+                    <span className="text-cream/75">{t('search.origin')}</span>
                     <span className="font-bold">{taka(destination.startingFrom)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-cream/75">Stay per night</span>
+                    <span className="text-cream/75">{t('dd.stayPerNight')}</span>
                     <span className="font-bold">{taka(destination.perPersonPerNight)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-cream/75">Transport from Dhaka</span>
+                    <span className="text-cream/75">{t('dd.transportFromDhaka')}</span>
                     <span className="font-bold">{taka(destination.transportFromDhaka)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-cream/75">Travel style</span>
+                    <span className="text-cream/75">{t('dd.travelStyle')}</span>
                     <span className="font-bold">{destination.category}</span>
                   </div>
                 </div>
@@ -325,7 +324,7 @@ export function DestinationDetails() {
                 to={`/plan-trip?destination=${encodeURIComponent(destination.name)}`}
                   className="btn btn-lime btn-sm mt-6 w-full"
                 >
-                  Plan this trip
+                  {t('dd.planThisTrip')}
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
@@ -337,9 +336,9 @@ export function DestinationDetails() {
               <div className="mt-12">
                 <div className="flex items-end justify-between gap-4">
                   <div>
-                    <span className="eyebrow text-accent">See and do</span>
+                    <span className="eyebrow text-accent">{t('dd.seeAndDo')}</span>
                     <h2 className="mt-2 text-[clamp(1.5rem,2.6vw,2rem)] leading-tight font-extrabold tracking-[-0.04em]">
-                      Popular attractions
+                      {t('dd.popularAttractions')}
                     </h2>
                   </div>
                   <MapPin className="h-5 w-5 text-accent/40" aria-hidden="true" />
@@ -371,9 +370,9 @@ export function DestinationDetails() {
               <div className="mt-12">
                 <div className="flex items-end justify-between gap-4">
                   <div>
-                    <span className="eyebrow text-accent">Eat well</span>
+                    <span className="eyebrow text-accent">{t('dd.eatWell')}</span>
                     <h2 className="mt-2 text-[clamp(1.5rem,2.6vw,2rem)] leading-tight font-extrabold tracking-[-0.04em]">
-                      Places to eat
+                      {t('dd.placesToEat')}
                     </h2>
                   </div>
                   <UtensilsCrossed className="h-5 w-5 text-accent/40" aria-hidden="true" />
@@ -412,13 +411,13 @@ export function DestinationDetails() {
               <div className="mt-12">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <span className="eyebrow text-accent">Keep going</span>
+                    <span className="eyebrow text-accent">{t('dd.keepGoing')}</span>
                     <h2 className="mt-2 text-[clamp(1.5rem,2.6vw,2rem)] leading-tight font-extrabold tracking-[-0.04em]">
-                      Nearby ideas
+                      {t('dd.nearbyIdeas')}
                     </h2>
                   </div>
                   <Link to="/destinations" className="btn btn-light btn-sm w-fit">
-                    All destinations
+                    {t('dest.metaTitle')}
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 </div>

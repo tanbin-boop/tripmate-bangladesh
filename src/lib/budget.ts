@@ -35,6 +35,8 @@ export type BudgetSuggestion = {
   id: string
   title: string
   detail: string
+  bnTitle?: string
+  bnDetail?: string
   saving: number
   apply?: Partial<Pick<BudgetInput, 'transport' | 'stay' | 'food' | 'activities' | 'nights'>>
 }
@@ -154,6 +156,8 @@ export function getBudgetSuggestions(input: BudgetInput): BudgetSuggestion[] {
       id: suggestion.id,
       title: suggestion.title,
       detail: suggestion.detail,
+      bnTitle: suggestion.bnTitle,
+      bnDetail: suggestion.bnDetail,
       saving,
       apply: suggestion.apply,
     })
@@ -164,6 +168,8 @@ export function getBudgetSuggestions(input: BudgetInput): BudgetSuggestion[] {
       id: 'transport-bus',
       title: 'Take the bus instead',
       detail: 'Bus is the cheapest way to reach this destination in the estimate.',
+      bnTitle: 'বদলে বাস নিন',
+      bnDetail: 'হিসাবে এই গন্তব্যে পৌঁছানোর সবচেয়ে সস্তা উপায় বাস।',
       overrides: { transport: 'bus' },
       apply: { transport: 'bus' },
     })
@@ -174,6 +180,8 @@ export function getBudgetSuggestions(input: BudgetInput): BudgetSuggestion[] {
       id: 'stay-hostel',
       title: 'Try a hostel or basic guesthouse',
       detail: 'A simpler stay cuts the biggest line in most Bangladesh trip budgets.',
+      bnTitle: 'হোস্টেল বা সাধারণ গেস্টহাউস চেষ্টা করুন',
+      bnDetail: 'সহজ থাকা বাংলাদেশের বেশিরভাগ ভ্রমণ বাজেটের সবচেয়ে বড় খরচ কমায়।',
       overrides: { stay: 'hostel' },
       apply: { stay: 'hostel' },
     })
@@ -184,6 +192,8 @@ export function getBudgetSuggestions(input: BudgetInput): BudgetSuggestion[] {
       id: 'food-local',
       title: 'Eat where locals eat',
       detail: 'Local rice, fish, and street food cost far less than hotel meals.',
+      bnTitle: 'স্থানীয়রা যেখানে খায় সেখানে খান',
+      bnDetail: 'স্থানীয় ভাত, মাছ আর স্ট্রিট ফুড হোটেলের খাবারের চেয়ে অনেক সস্তা।',
       overrides: { food: 'local' },
       apply: { food: 'local' },
     })
@@ -194,6 +204,8 @@ export function getBudgetSuggestions(input: BudgetInput): BudgetSuggestion[] {
       id: 'activities-light',
       title: 'Choose fewer paid activities',
       detail: 'Keep one or two highlights and spend the rest of the time walking.',
+      bnTitle: 'কম পেইড কার্যকলাপ বেছে নিন',
+      bnDetail: 'এক-দুটি হাইলাইট রাখুন, বাকি সময় হাঁটাহাঁটি করুন।',
       overrides: { activities: 'light' },
       apply: { activities: 'light' },
     })
@@ -204,6 +216,8 @@ export function getBudgetSuggestions(input: BudgetInput): BudgetSuggestion[] {
       id: 'nights-trim',
       title: 'Trim one night',
       detail: 'One less night removes a night of stay, a day of food, and part of the reserve.',
+      bnTitle: 'এক রাত কমান',
+      bnDetail: 'এক রাত কমালে এক রাতের থাকা, একদিনের খাওয়া আর অংশবিশেষ রিজার্ভ সরে যায়।',
       overrides: { nights: input.nights - 1 },
       apply: { nights: input.nights - 1 },
     })

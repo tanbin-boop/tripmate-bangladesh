@@ -1,12 +1,13 @@
 import { DestinationBrowser } from '../components/destinations/DestinationBrowser'
+import { useLanguage } from '../context/language'
 import { Reveal } from '../components/ui/Reveal'
 import { usePageMeta } from '../hooks/usePageMeta'
 
 export function Destinations() {
+  const { t } = useLanguage()
   usePageMeta({
-    title: 'All destinations',
-    description:
-      'The full TripMate directory of destinations in Bangladesh, with costs, highlights, places to eat, and direct trip planning.',
+    title: t('dest.metaTitle'),
+    description: t('dest.metaDesc'),
     path: '/destinations',
   })
 
@@ -19,15 +20,13 @@ export function Destinations() {
               className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25"
               aria-hidden="true"
             />
-            All destinations
+            {t('dest.metaTitle')}
           </span>
           <h1 className="mt-4 max-w-3xl text-[clamp(2rem,4vw,3.1rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-            Every corner, <span className="serif-accent text-accent">indexed.</span>
+            {t('dest.titleStart')} <span className="serif-accent text-accent">{t('dest.titleAccent')}</span>
           </h1>
           <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-muted">
-            Search the full directory by name, region, or travel style. Every destination links to
-            a detail page with highlights, places to eat, costs, and a direct hand-off into the
-            planner.
+            {t('dest.intro')}
           </p>
         </Reveal>
 
