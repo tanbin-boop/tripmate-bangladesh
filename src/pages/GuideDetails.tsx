@@ -19,6 +19,8 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/auth'
+import { pricingText, reportReasonText, resolve, useLanguage } from '../context/language'
+import type { Lang } from '../context/language'
 import { useAuthModal } from '../context/auth-modal'
 import { useToast } from '../components/ui/toast'
 import { pinsForSlugs } from '../data/destinationCoords'
@@ -33,7 +35,6 @@ import {
   fetchNextAvailableDate,
   fetchPublicGuideServices,
   formatBdt,
-  pricingTypeLabel,
 } from '../lib/guideServices'
 import type { GuideService } from '../lib/guideServices'
 import { fetchGuideReviews, formatReviewDate, summarizeReviews } from '../lib/reviews'
@@ -44,6 +45,7 @@ const MapCard = lazy(() =>
 )
 
 export function GuideDetails() {
+  const { lang, t } = useLanguage()
   const { guideId } = useParams<{ guideId: string }>()
   const { user } = useAuth()
   const { openAuth } = useAuthModal()
@@ -83,17 +85,15 @@ export function GuideDetails() {
       }
       setReportOpen(false)
       setReportDetails('')
-      notify('Report sent. Our team will review it.')
+      notify(t('gd.reportSent'))
     } finally {
       setReportSubmitting(false)
     }
   }
 
   usePageMeta({
-    title: guide ? `${guide.display_name} — Local guide` : 'Local guide',
-    description:
-      guide?.bio?.slice(0, 160) ||
-      'Meet a verified local guide in Bangladesh and see where they guide.',
+    title: guide ? `${guide.display_name} — ${t('trip.localGuide')}` : t('trip.localGuide'),
+    description: guide?.bio?.slice(0, 160) || t('gd.metaDescFallback'),
     image: guide?.cover_photo_url ?? guide?.profile_photo_url ?? undefined,
   })
 
@@ -161,7 +161,7 @@ export function GuideDetails() {
           <div className="rounded-[1.5rem] border border-line bg-surface p-6 shadow-card sm:p-8">
             <AlertCircle className="h-6 w-6 text-clay" aria-hidden="true" />
             <h1 className="mt-3 text-[24px] font-extrabold tracking-[-0.04em]">
-              Could not load this guide.
+              {t('gd.loadErrorTitle')}
             </h1>
             <p className="mt-2 text-[13px] text-muted">{error}</p>
             <div className="mt-5 flex flex-wrap gap-2">
@@ -173,10 +173,10 @@ export function GuideDetails() {
                 }}
                 className="btn btn-dark btn-sm"
               >
-                Try again
+                {t('trip.tryAgain')}
               </button>
               <Link to="/guides" className="btn btn-light btn-sm">
-                All guides
+                {t('gd.allGuides')}
               </Link>
             </div>
           </div>
@@ -194,18 +194,18 @@ export function GuideDetails() {
               <Sparkles className="h-5 w-5" aria-hidden="true" />
             </span>
             <h1 className="mt-4 text-[26px] font-extrabold tracking-[-0.04em]">
-              This guide is not listed.
+              {t('gd.notListed')}
             </h1>
             <p className="mt-2 text-[13px] leading-relaxed text-muted">
-              The profile may still be under review or no longer available.
+              {t('gd.notListedBody')}
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               <Link to="/guides" className="btn btn-dark btn-sm">
-                Browse guides
+                {t('bk.browseGuides')}
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <Link to="/guide/apply" className="btn btn-light btn-sm">
-                Become a guide
+                {t('footer.becomeGuide')}
               </Link>
             </div>
           </div>
@@ -229,7 +229,7 @@ export function GuideDetails() {
           className="inline-flex items-center gap-1.5 text-[11px] font-bold text-muted transition hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          All local guides
+          {t('gd.allLocalGuides')}
         </Link>
 
         <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
@@ -269,7 +269,7 @@ export function GuideDetails() {
                 {guide.profile_photo_url ? (
                   <img
                     src={guide.profile_photo_url}
-                    alt={`Portrait of ${guide.display_name}`}
+                    alt={t('gd.portraitOf').replace('{name}', guide.display_name)}
                     className="h-28 w-28 shrink-0 rounded-2xl border-4 border-white object-cover shadow-card sm:h-36 sm:w-36"
                   />
                 ) : (
@@ -283,7 +283,7 @@ export function GuideDetails() {
               <div className="min-w-0">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-soft px-2.5 py-1 text-2xs font-bold tracking-[0.1em] text-brand uppercase">
                     <BadgeCheck className="h-3 w-3" aria-hidden="true" />
-                    Approved guide
+                    {t('gd.approvedGuide')}
                   </span>
                   <h1 className="mt-2 text-[clamp(1.9rem,4vw,3rem)] leading-[1.02] font-extrabold tracking-[-0.05em]">
                     {guide.display_name}
@@ -297,20 +297,18 @@ export function GuideDetails() {
               <div className="flex shrink-0 flex-col gap-2 sm:items-end">
                 {guide.starting_price_bdt !== null ? (
                   <p className="text-[11px] font-bold text-accent">
-                    From {formatBdt(guide.starting_price_bdt)}
+                    {t('g.from')} {formatBdt(guide.starting_price_bdt)}
                   </p>
                 ) : null}
                 <Link
                   to={services.length > 0 ? `/guides/${guide.id}/book` : '/plan-trip'}
                   className="btn btn-dark btn-sm"
                 >
-                  {services.length > 0 ? 'Request booking' : 'Plan a trip'}
+                  {services.length > 0 ? t('gd.requestBooking') : t('nav.planTrip')}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
                 <p className="text-[10px] text-muted">
-                  {services.length > 0
-                    ? 'Free to request. The guide accepts or declines.'
-                    : 'Services are not listed yet.'}
+                  {services.length > 0 ? t('gd.freeRequest') : t('gd.noServicesYet')}
                 </p>
                 {!isOwnProfile ? (
                 <button
@@ -327,7 +325,7 @@ export function GuideDetails() {
                   className="btn btn-light btn-sm mt-1 text-clay"
                 >
                   <Flag className="h-3.5 w-3.5" aria-hidden="true" />
-                  Report guide
+                  {t('gd.reportGuide')}
                 </button>
                 ) : null}
               </div>
@@ -336,11 +334,11 @@ export function GuideDetails() {
             <div className="mt-6 grid grid-cols-1 gap-2 border-t border-line pt-4 min-[360px]:grid-cols-3">
               <Stat
                 icon={CalendarDays}
-                value={guide.years_experience > 0 ? `${guide.years_experience} yrs` : 'New'}
-                label="Experience"
+                value={guide.years_experience > 0 ? `${guide.years_experience} ${t('gd.yrs')}` : t('gd.new')}
+                label={t('gd.experience')}
               />
-              <Stat icon={Languages} value={String(guide.languages.length)} label="Languages" />
-              <Stat icon={MapPin} value={String(areaNames.length)} label="Destinations" />
+              <Stat icon={Languages} value={String(guide.languages.length)} label={t('gd.languages')} />
+              <Stat icon={MapPin} value={String(areaNames.length)} label={t('nav.destinations')} />
             </div>
           </div>
         </div>
@@ -348,17 +346,16 @@ export function GuideDetails() {
         {reportOpen ? (
           <section
             className="mt-5 rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6"
-            aria-label="Report this guide"
+            aria-label={t('gd.reportThis')}
           >
-            <h2 className="text-[16px] font-extrabold tracking-[-0.03em]">Report this guide</h2>
+            <h2 className="text-[16px] font-extrabold tracking-[-0.03em]">{t('gd.reportThis')}</h2>
             <p className="mt-1 text-[12.5px] leading-relaxed text-muted">
-              Tell us what went wrong. Reports go to the TripMate admin team and the guide is
-              not notified.
+              {t('gd.reportIntro')}
             </p>
             <form onSubmit={handleReportSubmit} className="mt-4 grid gap-4" noValidate>
               <div>
                 <label htmlFor="report-reason" className="field-label">
-                  Reason
+                  {t('gd.reason')}
                 </label>
                 <select
                   id="report-reason"
@@ -368,21 +365,21 @@ export function GuideDetails() {
                 >
                   {REPORT_REASONS.map((reason) => (
                     <option key={reason.code} value={reason.code}>
-                      {reason.label}
+                      {reportReasonText(reason.code, lang)}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
                 <label htmlFor="report-details" className="field-label">
-                  Details (optional)
+                  {t('gd.detailsOptional')}
                 </label>
                 <textarea
                   id="report-details"
                   value={reportDetails}
                   onChange={(event) => setReportDetails(event.target.value)}
                   rows={4}
-                  placeholder="What happened? Dates, places, or anything else that helps us review."
+                  placeholder={t('gd.reportPlaceholder')}
                   className="w-full resize-y rounded-2xl border border-line bg-surface px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8"
                 />
               </div>
@@ -401,7 +398,7 @@ export function GuideDetails() {
                   disabled={reportSubmitting}
                   className="btn btn-dark btn-sm disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                  {reportSubmitting ? 'Sending…' : 'Send report'}
+                  {reportSubmitting ? t('gd.sending') : t('gd.sendReport')}
                 </button>
                 <button
                   type="button"
@@ -409,7 +406,7 @@ export function GuideDetails() {
                   onClick={() => setReportOpen(false)}
                   className="btn btn-light btn-sm disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                  Cancel
+                  {t('trip.cancel')}
                 </button>
               </div>
             </form>
@@ -419,17 +416,17 @@ export function GuideDetails() {
         <div className="mt-5 grid gap-5 lg:grid-cols-[1.3fr_0.7fr] lg:items-start">
           <div className="space-y-4">
             <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
-              <span className="eyebrow text-accent">About</span>
+              <span className="eyebrow text-accent">{t('gd.about')}</span>
               <p className="mt-3 text-[13.5px] leading-relaxed whitespace-pre-line text-ink/80">
                 {guide.bio ||
-                  `${guide.display_name} is a local guide based in ${
-                    guide.base_location || 'Bangladesh'
-                  }, ready to help travellers see the places they know best.`}
+                  t('gd.bioFallbackTpl')
+                    .replace('{name}', guide.display_name)
+                    .replace('{place}', guide.base_location || 'Bangladesh')}
               </p>
 
               {guide.specialties.length > 0 ? (
                 <div className="mt-5">
-                  <p className="field-label">Specialties</p>
+                  <p className="field-label">{t('gd.specialties')}</p>
                   <div className="flex flex-wrap gap-2">
                     {guide.specialties.map((item) => (
                       <span
@@ -447,21 +444,21 @@ export function GuideDetails() {
             <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <span className="eyebrow text-accent">Services and pricing</span>
+                  <span className="eyebrow text-accent">{t('gd.servicesPricing')}</span>
                   <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
-                    Prices are set in BDT by the guide.
+                    {t('gd.pricesNote')}
                   </p>
                 </div>
                 {guide.starting_price_bdt !== null ? (
                   <span className="rounded-full bg-lime-soft px-3 py-1.5 text-[10px] font-bold text-brand">
-                    From {formatBdt(guide.starting_price_bdt)}
+                    {t('g.from')} {formatBdt(guide.starting_price_bdt)}
                   </span>
                 ) : null}
               </div>
 
               {services.length === 0 ? (
                 <p className="mt-4 text-[12px] text-muted">
-                  This guide has not listed services yet.
+                  {t('gd.noServicesListed')}
                 </p>
               ) : (
                 <div className="mt-4 grid gap-3">
@@ -476,13 +473,13 @@ export function GuideDetails() {
                             {service.title}
                           </h3>
                           <p className="mt-1 inline-flex flex-wrap items-center gap-1.5 text-[10px] text-muted">
-                            <span>{pricingTypeLabel(service.pricing_type)}</span>
+                            <span>{pricingText(service.pricing_type, lang)}</span>
                             <span aria-hidden="true">·</span>
-                            <span>{serviceDuration(service)}</span>
+                            <span>{serviceDuration(service, lang)}</span>
                             <span aria-hidden="true">·</span>
                             <span className="inline-flex items-center gap-1">
                               <Users className="h-3 w-3" aria-hidden="true" />
-                              {service.min_people}–{service.max_people} travellers
+                              {service.min_people}–{service.max_people} {t('trip.travellers')}
                             </span>
                           </p>
                         </div>
@@ -491,7 +488,7 @@ export function GuideDetails() {
                             {formatBdt(service.price_bdt)}
                           </p>
                           <p className="mt-1 text-2xs font-bold tracking-[0.1em] text-muted uppercase">
-                            {pricingTypeLabel(service.pricing_type)}
+                            {pricingText(service.pricing_type, lang)}
                           </p>
                         </div>
                       </div>
@@ -503,9 +500,9 @@ export function GuideDetails() {
                       ) : null}
 
                       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                        <ServiceList title="Included" items={service.included} tone="lime" />
+                        <ServiceList title={t('gd.included')} items={service.included} tone="lime" />
                         <ServiceList
-                          title="Not included"
+                          title={t('gd.notIncluded')}
                           items={service.excluded}
                           tone="clay"
                         />
@@ -516,7 +513,7 @@ export function GuideDetails() {
                           to={`/guides/${guide.id}/book?service=${service.id}`}
                           className="btn btn-light btn-sm"
                         >
-                          Request this service
+                          {t('gd.requestService')}
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       </div>
@@ -526,14 +523,14 @@ export function GuideDetails() {
               )}
 
               <p className="mt-4 text-[10px] text-muted">
-                Sending a request is free. The guide responds before the booking is confirmed.
+                {t('gd.requestFreeNote')}
               </p>
             </section>
 
             <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
-              <span className="eyebrow text-accent">Where they guide</span>
+              <span className="eyebrow text-accent">{t('gd.whereGuide')}</span>
               {areaNames.length === 0 ? (
-                <p className="mt-3 text-[12px] text-muted">Service areas are not listed yet.</p>
+                <p className="mt-3 text-[12px] text-muted">{t('gd.areasNotListed')}</p>
               ) : (
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   {areaNames.map((area) => (
@@ -561,7 +558,7 @@ export function GuideDetails() {
                       <div className="h-72 animate-pulse rounded-2xl bg-canvas" aria-hidden="true" />
                     }
                   >
-                    <MapCard pins={guidePins} label="Map of guiding areas" />
+                    <MapCard pins={guidePins} label={t('gd.mapLabel')} />
                   </Suspense>
                 </div>
               ) : null}
@@ -570,11 +567,11 @@ export function GuideDetails() {
             <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <span className="eyebrow text-accent">Reviews</span>
+                  <span className="eyebrow text-accent">{t('gd.reviews')}</span>
                   <p className="mt-1.5 text-[11.5px] text-muted">
                     {reviewSummary.count === 0
-                      ? 'Written only after a completed trip.'
-                      : `${reviewSummary.count} completed ${reviewSummary.count === 1 ? 'trip' : 'trips'} reviewed.`}
+                      ? t('gd.reviewsAfterTrip')
+                      : t(reviewSummary.count === 1 ? 'gd.reviewsCountOne' : 'gd.reviewsCountMany').replace('{count}', String(reviewSummary.count))}
                   </p>
                 </div>
                 {reviewSummary.count > 0 ? (
@@ -587,7 +584,7 @@ export function GuideDetails() {
 
               {reviews.length === 0 ? (
                 <p className="mt-4 rounded-2xl border border-dashed border-line bg-canvas/45 px-4 py-3.5 text-[12px] leading-relaxed text-muted">
-                  This guide has not been reviewed yet. Reviews open after a completed booking.
+                  {t('gd.noReviewsYet')}
                 </p>
               ) : (
                 <div className="mt-4 space-y-3">
@@ -599,11 +596,11 @@ export function GuideDetails() {
                       <div className="flex flex-wrap items-start justify-between gap-2">
     <div className="flex min-w-0 flex-col items-start gap-1.5 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-2.5">
                           <span className="grid h-8 w-8 place-items-center rounded-full bg-surface text-[11px] font-extrabold text-accent ring-1 ring-line">
-                            {(review.reviewer_name ?? 'Traveller').slice(0, 1).toUpperCase()}
+                            {(review.reviewer_name ?? t('role.traveller')).slice(0, 1).toUpperCase()}
                           </span>
                           <div>
                             <p className="text-[11.5px] font-bold">
-                              {review.reviewer_name ?? 'Traveller'}
+                              {review.reviewer_name ?? t('role.traveller')}
                             </p>
                             <p className="text-2xs text-muted">
                               {formatReviewDate(review.created_at)}
@@ -626,38 +623,36 @@ export function GuideDetails() {
 
           <aside className="space-y-4 lg:sticky lg:top-24">
             <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
-              <h2 className="text-[15px] font-extrabold tracking-[-0.03em]">At a glance</h2>
+              <h2 className="text-[15px] font-extrabold tracking-[-0.03em]">{t('gd.atGlance')}</h2>
               <dl className="mt-4 grid gap-3">
-                <Detail label="Base" value={guide.base_location || 'Bangladesh'} />
+                <Detail label={t('gd.base')} value={guide.base_location || 'Bangladesh'} />
                 <Detail
-                  label="Languages"
-                  value={guide.languages.join(', ') || 'Not listed'}
+                  label={t('gd.languages')}
+                  value={guide.languages.join(', ') || t('gd.notListedText')}
                 />
                 <Detail
-                  label="Experience"
+                  label={t('gd.experience')}
                   value={
                     guide.years_experience > 0
-                      ? `${guide.years_experience} ${
-                          guide.years_experience === 1 ? 'year' : 'years'
-                        }`
-                      : 'New guide'
+                      ? `${guide.years_experience} ${t(guide.years_experience === 1 ? 'gd.year' : 'gd.years')}`
+                      : t('gd.newGuide')
                   }
                 />
                 <Detail
-                  label="Next available"
-                  value={nextAvailable ? formatDateKey(nextAvailable) : 'Not listed'}
+                  label={t('gd.nextAvailable')}
+                  value={nextAvailable ? formatDateKey(nextAvailable) : t('gd.notListedText')}
                 />
                 <Detail
-                  label="Rating"
+                  label={t('bk.rating')}
                   value={
                     reviewSummary.count > 0
                       ? `${reviewSummary.average.toFixed(1)} / 5 (${reviewSummary.count})`
-                      : 'No reviews yet'
+                      : t('gd.noReviewsShort')
                   }
                 />
                 {guide.starting_price_bdt !== null ? (
                   <Detail
-                    label="Starting price"
+                    label={t('gd.startingPrice')}
                     value={formatBdt(guide.starting_price_bdt)}
                   />
                 ) : null}
@@ -666,23 +661,17 @@ export function GuideDetails() {
                 to={services.length > 0 ? `/guides/${guide.id}/book` : '/plan-trip'}
                 className="btn btn-dark btn-sm mt-5 w-full"
               >
-                {services.length > 0 ? 'Request booking' : 'Plan a trip'}
+                {services.length > 0 ? t('gd.requestBooking') : t('nav.planTrip')}
               </Link>
               <p className="mt-2 text-center text-[10px] text-muted">
-                {services.length > 0
-                  ? 'Free to request. The guide accepts or declines.'
-                  : 'Services are not listed yet.'}
+                {services.length > 0 ? t('gd.freeRequest') : t('gd.noServicesYet')}
               </p>
             </section>
 
             <section className="rounded-[1.5rem] bg-forest p-5 text-cream shadow-soft">
-              <span className="eyebrow text-lime">Why this is safe</span>
+              <span className="eyebrow text-lime">{t('gd.safeEyebrow')}</span>
               <ul className="mt-4 grid gap-2.5 text-[12px] leading-relaxed text-cream/75">
-                {[
-                  'Identity reviewed manually',
-                  'Profile approved by TripMate',
-                  'Public details exclude private documents',
-                ].map((item) => (
+                {[t('gd.safe1'), t('gd.safe2'), t('gd.safe3')].map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-lime" aria-hidden="true" />
                     {item}
@@ -696,14 +685,14 @@ export function GuideDetails() {
         <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-[1.75rem] border border-line bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:p-6">
           <div>
             <p className="text-[14px] font-extrabold tracking-[-0.03em]">
-              Want to guide travellers yourself?
+              {t('gd.ctaGuideTitle')}
             </p>
             <p className="mt-1 text-[11.5px] text-muted">
-              Build a profile and submit it for manual review.
+              {t('gd.ctaGuideBody')}
             </p>
           </div>
           <Link to="/guide/apply" className="btn btn-lime btn-sm shrink-0">
-            Become a guide
+            {t('footer.becomeGuide')}
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
@@ -712,10 +701,10 @@ export function GuideDetails() {
   )
 }
 
-function serviceDuration(service: GuideService) {
-  if (service.duration_hours === null) return 'Flexible duration'
+function serviceDuration(service: GuideService, lang: Lang) {
+  if (service.duration_hours === null) return resolve('gd.flexibleDuration', lang)
   const hours = Number(service.duration_hours)
-  return `${hours} ${hours === 1 ? 'hour' : 'hours'}`
+  return `${hours} ${resolve(hours === 1 ? 'gd.hour' : 'gd.hours', lang)}`
 }
 
 function ServiceList({
@@ -727,13 +716,14 @@ function ServiceList({
   items: string[]
   tone: 'lime' | 'clay'
 }) {
+  const { t } = useLanguage()
   const Icon = tone === 'lime' ? Check : X
 
   return (
     <div>
       <p className="text-2xs font-bold tracking-[0.1em] text-muted uppercase">{title}</p>
       {items.length === 0 ? (
-        <p className="mt-1 text-[10.5px] text-muted">Not listed</p>
+        <p className="mt-1 text-[10.5px] text-muted">{t('gd.notListedText')}</p>
       ) : (
         <ul className="mt-1.5 space-y-1">
           {items.map((item) => (
@@ -776,8 +766,9 @@ function Stat({
 }
 
 function ReviewStars({ rating }: { rating: number }) {
+  const { t } = useLanguage()
   return (
-    <span className="inline-flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
+    <span className="inline-flex items-center gap-0.5" aria-label={`${rating} ${t('bk.outOfStars')}`}>
       {[1, 2, 3, 4, 5].map((value) => (
         <Star
           key={value}

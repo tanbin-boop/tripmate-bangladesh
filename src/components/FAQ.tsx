@@ -8,7 +8,7 @@ import { SectionHeading } from './ui/SectionHeading'
 import { useToast } from './ui/toast'
 
 export function FAQ() {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const [openIndex, setOpenIndex] = useState<number | null>(0)
   const reduceMotion = useReducedMotion()
   const { notify } = useToast()
@@ -21,7 +21,7 @@ export function FAQ() {
             <SectionHeading
               eyebrow={t('home.faqEyebrow')}
               title={t('home.faqTitle')}
-              description="No live bookings yet, no hidden fine print. Here is exactly where the product stands today."
+              description={t('faq.desc')}
             />
 
             <div className="mt-8 rounded-2xl border border-line bg-surface p-5 shadow-card transition duration-500 hover:-translate-y-1 hover:shadow-lift">
@@ -29,20 +29,19 @@ export function FAQ() {
                 <MessageCircleQuestion className="h-5 w-5" aria-hidden="true" />
               </span>
               <p className="mt-4 text-[14px] font-extrabold tracking-[-0.02em]">
-                Still curious?
+                {t('faq.stillCurious')}
               </p>
               <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-                This is a frontend preview, so support is not live yet. The contact form is
-                being built alongside accounts.
+                {t('faq.supportNote')}
               </p>
               <button
                 type="button"
                 onClick={() =>
-                  notify('Support is not live in this preview yet. No message was sent.')
+                  notify(t('faq.supportToast'))
                 }
                 className="mt-4 inline-flex items-center gap-1.5 text-[11.5px] font-bold text-accent transition hover:text-brand"
               >
-                Ask us anything
+                {t('faq.askAnything')}
                 <span aria-hidden="true">→</span>
               </button>
             </div>
@@ -68,7 +67,7 @@ export function FAQ() {
                       className="flex w-full items-start justify-between gap-5 px-5 py-5 text-left transition hover:bg-canvas/60 sm:px-6"
                     >
                       <span className="text-[13.5px] leading-snug font-bold tracking-[-0.01em] sm:text-[14px]">
-                        {faq.question}
+                        {lang === 'bn' && faq.bnQuestion ? faq.bnQuestion : faq.question}
                       </span>
                       <span
                         className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full transition duration-300 ${
@@ -96,7 +95,7 @@ export function FAQ() {
                         className="overflow-hidden"
                       >
                         <p className="px-5 pb-5 text-[12.5px] leading-[1.75] text-muted sm:px-6 sm:pr-16">
-                          {faq.answer}
+                          {lang === 'bn' && faq.bnAnswer ? faq.bnAnswer : faq.answer}
                         </p>
                       </motion.div>
                     ) : null}

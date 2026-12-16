@@ -7,10 +7,11 @@ import { SectionHeading } from './ui/SectionHeading'
 const [featured, ...rest] = testimonials
 
 function Stars({ className = '' }: { className?: string }) {
+  const { t } = useLanguage()
   return (
     <span
       role="img"
-      aria-label="Rated 5 out of 5"
+      aria-label={t('testi.rated5')}
       className={`inline-flex items-center gap-0.5 ${className}`}
     >
       {Array.from({ length: 5 }).map((_, index) => (
@@ -21,7 +22,11 @@ function Stars({ className = '' }: { className?: string }) {
 }
 
 export function Testimonials() {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
+  const quoteOf = (item: (typeof testimonials)[number]) =>
+    lang === 'bn' && item.bnQuote ? item.bnQuote : item.quote
+  const typeOf = (item: (typeof testimonials)[number]) =>
+    lang === 'bn' && item.bnTravelType ? item.bnTravelType : item.travelType
   return (
     <section className="section-y border-b border-line bg-surface">
       <div className="container-x">
@@ -30,11 +35,11 @@ export function Testimonials() {
             <SectionHeading
               eyebrow={t('home.storiesEyebrow')}
               title={t('home.storiesTitle')}
-              description="A few sample stories that show the kind of trip planning TripMate is being built for."
+              description={t('testi.desc')}
             />
             <span className="inline-flex w-fit items-center gap-2 rounded-full bg-canvas px-3 py-1.5 text-2xs font-bold tracking-[0.12em] text-muted uppercase ring-1 ring-line">
               <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden="true" />
-              Sample stories
+              {t('testi.sampleChip')}
             </span>
           </div>
         </Reveal>
@@ -48,7 +53,7 @@ export function Testimonials() {
                   <Quote className="h-7 w-7 text-lime/30" aria-hidden="true" />
                 </div>
                 <blockquote className="mt-6 text-[19px] leading-[1.6] font-medium text-cream/90 sm:text-[21px]">
-                  “{featured.quote}”
+                  “{quoteOf(featured)}”
                 </blockquote>
               </div>
               <figcaption className="mt-8 flex items-center gap-3 border-t border-white/15 pt-5">
@@ -58,7 +63,7 @@ export function Testimonials() {
                 <div>
                   <p className="text-[12.5px] font-bold">{featured.name}</p>
                   <p className="mt-0.5 text-[11px] font-medium text-cream/70">
-                    {featured.travelType}
+                    {typeOf(featured)}
                   </p>
                 </div>
               </figcaption>
@@ -72,11 +77,11 @@ export function Testimonials() {
                   <div className="flex items-center justify-between gap-3">
                     <Stars className="text-gold" />
                     <span className="text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
-                      {testimonial.travelType.split(' · ')[0]}
+                      {typeOf(testimonial).split(' · ')[0]}
                     </span>
                   </div>
                   <blockquote className="mt-4 text-[13px] leading-[1.7] font-medium text-ink/85">
-                    “{testimonial.quote}”
+                    “{quoteOf(testimonial)}”
                   </blockquote>
                   <figcaption className="mt-auto flex items-center gap-2.5 border-t border-line pt-4">
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-forest text-2xs font-extrabold tracking-[0.04em] text-lime">
@@ -85,7 +90,7 @@ export function Testimonials() {
                     <div className="min-w-0">
                       <p className="text-[12px] font-bold">{testimonial.name}</p>
                       <p className="mt-0.5 truncate text-[10.5px] font-medium text-muted">
-                        {testimonial.travelType}
+                        {typeOf(testimonial)}
                       </p>
                     </div>
                   </figcaption>
@@ -97,7 +102,7 @@ export function Testimonials() {
 
         <Reveal delay={0.12}>
           <p className="mt-6 text-center text-[11px] font-medium text-muted">
-            These are sample stories written for this preview, not verified customer reviews.
+            {t('testi.footNote')}
           </p>
         </Reveal>
       </div>

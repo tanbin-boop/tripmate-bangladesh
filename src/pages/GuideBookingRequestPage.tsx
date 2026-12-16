@@ -14,6 +14,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useToast } from '../components/ui/toast'
 import { useAuth } from '../context/auth'
+import { pricingText, useLanguage } from '../context/language'
 import { usePageMeta } from '../hooks/usePageMeta'
 import {
   bookingTotal,
@@ -26,14 +27,11 @@ import type { BookableTrip } from '../lib/bookings'
 import { formatDateKey, todayKey } from '../lib/calendar'
 import { fetchPublicGuide } from '../lib/guideDirectory'
 import type { PublicGuide } from '../lib/guideDirectory'
-import {
-  fetchPublicGuideServices,
-  formatBdt,
-  pricingTypeLabel,
-} from '../lib/guideServices'
+import { fetchPublicGuideServices, formatBdt } from '../lib/guideServices'
 import type { GuideService } from '../lib/guideServices'
 
 export function GuideBookingRequestPage() {
+  const { lang, t } = useLanguage()
   const { guideId } = useParams<{ guideId: string }>()
   const [searchParams] = useSearchParams()
   const preselectedService = searchParams.get('service')
@@ -57,8 +55,8 @@ export function GuideBookingRequestPage() {
   const [submitting, setSubmitting] = useState(false)
 
   usePageMeta({
-    title: guide ? `Request ${guide.display_name}` : 'Request a guide',
-    description: 'Send a booking request to a verified local guide in Bangladesh.',
+    title: guide ? t('req.metaTitleTpl').replace('{name}', guide.display_name) : t('req.metaTitleTpl').replace('{name}', t('trip.localGuide')),
+    description: t('req.metaDesc'),
     noindex: true,
   })
 
@@ -172,7 +170,7 @@ export function GuideBookingRequestPage() {
       return
     }
 
-    notify('Booking request sent. The guide will respond soon.')
+    notify(t('req.sent'))
     navigate('/bookings')
   }
 
@@ -194,11 +192,11 @@ export function GuideBookingRequestPage() {
           <div className="rounded-[1.5rem] border border-line bg-surface p-6 shadow-card sm:p-8">
             <AlertCircle className="h-6 w-6 text-clay" aria-hidden="true" />
             <h1 className="mt-3 text-[24px] font-extrabold tracking-[-0.04em]">
-              Could not load this guide.
+              {t('gd.loadErrorTitle')}
             </h1>
             <p className="mt-2 text-[13px] text-muted">{error}</p>
             <Link to="/guides" className="btn btn-dark btn-sm mt-5">
-              Browse guides
+              {t('bk.browseGuides')}
             </Link>
           </div>
         </div>
@@ -213,13 +211,13 @@ export function GuideBookingRequestPage() {
           <div className="rounded-[1.5rem] border border-line bg-surface p-6 shadow-card sm:p-8">
             <BadgeCheck className="h-6 w-6 text-accent" aria-hidden="true" />
             <h1 className="mt-3 text-[24px] font-extrabold tracking-[-0.04em]">
-              This guide is not available.
+              {t('req.notAvailable')}
             </h1>
             <p className="mt-2 text-[13px] text-muted">
-              The profile may still be under review or no longer accepting requests.
+              {t('req.notAvailableBody')}
             </p>
             <Link to="/guides" className="btn btn-dark btn-sm mt-5">
-              Browse guides
+              {t('bk.browseGuides')}
             </Link>
           </div>
         </div>
@@ -236,23 +234,22 @@ export function GuideBookingRequestPage() {
             className="inline-flex items-center gap-1.5 text-[11px] font-bold text-muted transition hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Back to profile
+            {t('req.backToProfile')}
           </Link>
           <div className="mt-5 rounded-[1.5rem] border border-line bg-surface p-6 shadow-card sm:p-8">
             <CalendarDays className="h-6 w-6 text-accent" aria-hidden="true" />
             <h1 className="mt-3 text-[24px] font-extrabold tracking-[-0.04em]">
-              No services listed yet.
+              {t('req.noServices')}
             </h1>
             <p className="mt-2 text-[13px] leading-relaxed text-muted">
-              {guide.display_name} has not published a bookable service. You can still view the
-              profile and check back later.
+              {t('req.noServicesBodyTpl').replace('{name}', guide.display_name)}
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Link to={`/guides/${guide.id}`} className="btn btn-dark btn-sm">
-                View profile
+                {t('req.viewProfile')}
               </Link>
               <Link to="/guides" className="btn btn-light btn-sm">
-                All guides
+                {t('gd.allGuides')}
               </Link>
             </div>
           </div>
@@ -269,23 +266,27 @@ export function GuideBookingRequestPage() {
           className="inline-flex items-center gap-1.5 text-[11px] font-bold text-muted transition hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          Back to {guide.display_name}
+          {t('req.backToTpl').replace('{name}', guide.display_name)}
         </Link>
 
         <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="eyebrow text-accent">Booking request</span>
+            <span className="eyebrow text-accent">{t('req.eyebrow')}</span>
             <h1 className="mt-3 text-[clamp(2rem,4vw,3rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-              Plan a day with <span className="serif-accent text-accent">{guide.display_name}.</span>
+              {t('req.titleTpl').split('{name}')[0]}
+              <span className="serif-accent text-accent">
+                {guide.display_name}
+                {lang === 'bn' ? '' : '.'}
+              </span>
+              {t('req.titleTpl').split('{name}')[1]}
             </h1>
             <p className="mt-3 max-w-xl text-[13.5px] leading-relaxed text-muted">
-              Share your dates and group size. The guide accepts or declines before anything is
-              confirmed.
+              {t('req.intro')}
             </p>
           </div>
           <span className="inline-flex w-fit items-center gap-2 rounded-full bg-lime-soft px-3.5 py-2 text-[10px] font-bold tracking-[0.12em] text-brand uppercase">
             <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            Verified guide
+            {t('req.verifiedGuide')}
           </span>
         </div>
 
@@ -296,7 +297,7 @@ export function GuideBookingRequestPage() {
           >
             <div className="grid gap-4">
               <label className="block">
-                <span className="field-label">Service</span>
+                <span className="field-label">{t('req.service')}</span>
                 <div className="field-shell mt-1.5">
                   <select
                     value={selectedServiceId}
@@ -320,14 +321,14 @@ export function GuideBookingRequestPage() {
               ) : null}
 
               <label className="block">
-                <span className="field-label">Add to a saved trip (optional)</span>
+                <span className="field-label">{t('req.addToTrip')}</span>
                 <div className="field-shell mt-1.5">
                   <select
                     value={selectedTripId}
                     onChange={(event) => changeTrip(event.target.value)}
                     className="field-control"
                   >
-                    <option value="">No saved trip</option>
+                    <option value="">{t('req.noSavedTrip')}</option>
                     {trips.map((trip) => (
                       <option key={trip.id} value={trip.id}>
                         {trip.title}
@@ -337,13 +338,13 @@ export function GuideBookingRequestPage() {
                   </select>
                 </div>
                 <span className="mt-1.5 block text-[10px] text-muted">
-                  When the guide accepts, the price is added to that trip’s budget automatically.
+                  {t('req.tripHint')}
                 </span>
               </label>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="field-label">Start date</span>
+                  <span className="field-label">{t('trip.startDate')}</span>
                   <input
                     type="date"
                     value={startDate}
@@ -354,7 +355,7 @@ export function GuideBookingRequestPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="field-label">End date</span>
+                  <span className="field-label">{t('trip.endDate')}</span>
                   <input
                     type="date"
                     value={endDate}
@@ -368,7 +369,7 @@ export function GuideBookingRequestPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="field-label">Start time (optional)</span>
+                  <span className="field-label">{t('req.startTimeOpt')}</span>
                   <input
                     type="time"
                     value={startTime}
@@ -377,7 +378,7 @@ export function GuideBookingRequestPage() {
                   />
                 </label>
                 <label className="block">
-                  <span className="field-label">Travellers</span>
+                  <span className="field-label">{t('trip.travellers')}</span>
                   <input
                     type="number"
                     value={travellers}
@@ -389,21 +390,22 @@ export function GuideBookingRequestPage() {
                   />
                   {selectedService ? (
                     <span className="mt-1.5 block text-[10px] text-muted">
-                      This service accepts {selectedService.min_people}–
-                      {selectedService.max_people} travellers.
+                      {t('req.serviceAcceptsTpl')
+                        .replace('{min}', String(selectedService.min_people))
+                        .replace('{max}', String(selectedService.max_people))}
                     </span>
                   ) : null}
                 </label>
               </div>
 
               <label className="block">
-                <span className="field-label">What would you like to do?</span>
+                <span className="field-label">{t('req.whatToDo')}</span>
                 <textarea
                   value={conditions}
                   onChange={(event) => setConditions(event.target.value)}
                   rows={5}
                   maxLength={1200}
-                  placeholder="Tell the guide about your interests, pickup point, children, or anything they should know."
+                  placeholder={t('req.conditionsPlaceholder')}
                   className="field-control mt-1.5 resize-y"
                 />
                 <span className="mt-1.5 block text-right text-[10px] text-muted">
@@ -422,14 +424,14 @@ export function GuideBookingRequestPage() {
 
               <div className="flex flex-col gap-2 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-[10.5px] leading-relaxed text-muted">
-                  Sending a request is free. The guide responds before the booking is confirmed.
+                  {t('gd.requestFreeNote')}
                 </p>
                 <button
                   type="submit"
                   disabled={submitting}
                   className="btn btn-dark btn-sm shrink-0 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {submitting ? 'Sending request…' : 'Send request'}
+                  {submitting ? t('req.sending') : t('req.sendRequest')}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
@@ -461,47 +463,47 @@ export function GuideBookingRequestPage() {
 
               <div className="mt-5 border-t border-line pt-4">
                 <p className="text-2xs font-bold tracking-[0.12em] text-muted uppercase">
-                  Your request
+                  {t('req.yourRequest')}
                 </p>
                 <dl className="mt-3 grid gap-2.5 text-[11.5px]">
                   <div className="flex items-start justify-between gap-3">
-                    <dt className="text-muted">Service</dt>
+                    <dt className="text-muted">{t('req.service')}</dt>
                     <dd className="text-right font-bold">
-                      {selectedService?.title ?? 'Choose a service'}
+                      {selectedService?.title ?? t('req.chooseService')}
                     </dd>
                   </div>
                   <div className="flex items-start justify-between gap-3">
-                    <dt className="text-muted">Pricing</dt>
+                    <dt className="text-muted">{t('req.pricing')}</dt>
                     <dd className="text-right font-bold">
                       {selectedService
-                        ? pricingTypeLabel(selectedService.pricing_type)
+                        ? pricingText(selectedService.pricing_type, lang)
                         : '—'}
                     </dd>
                   </div>
                   {selectedTripId ? (
                     <div className="flex items-start justify-between gap-3">
-                      <dt className="text-muted">Trip</dt>
+                      <dt className="text-muted">{t('req.tripLabel')}</dt>
                       <dd className="max-w-[10rem] text-right font-bold">
-                        {trips.find((trip) => trip.id === selectedTripId)?.title ?? 'Saved trip'}
+                        {trips.find((trip) => trip.id === selectedTripId)?.title ?? t('req.savedTripLabel')}
                       </dd>
                     </div>
                   ) : null}
                   <div className="flex items-start justify-between gap-3">
-                    <dt className="text-muted">Dates</dt>
+                    <dt className="text-muted">{t('trip.dates')}</dt>
                     <dd className="text-right font-bold">
                       {startDate && endDate
                         ? formatBookingDateRange(startDate, endDate)
-                        : 'Not chosen'}
+                        : t('req.notChosen')}
                     </dd>
                   </div>
                   <div className="flex items-start justify-between gap-3">
-                    <dt className="text-muted">Time</dt>
+                    <dt className="text-muted">{t('req.timeLabel')}</dt>
                     <dd className="text-right font-bold">
-                      {startTime ? startTime : 'Flexible'}
+                      {startTime ? startTime : t('bk.flexible')}
                     </dd>
                   </div>
                   <div className="flex items-start justify-between gap-3">
-                    <dt className="text-muted">Travellers</dt>
+                    <dt className="text-muted">{t('trip.travellers')}</dt>
                     <dd className="inline-flex items-center gap-1 text-right font-bold">
                       <Users className="h-3 w-3" aria-hidden="true" />
                       {travellers}
@@ -512,20 +514,20 @@ export function GuideBookingRequestPage() {
 
               <div className="mt-4 rounded-2xl bg-forest p-4 text-cream">
                 <p className="text-2xs font-bold tracking-[0.12em] text-cream/75 uppercase">
-                  Estimated total
+                  {t('trip.estimatedTotal')}
                 </p>
                 <p className="mt-1 text-[24px] leading-none font-extrabold tracking-[-0.04em] text-lime">
                   {total === null ? '—' : formatBdt(total)}
                 </p>
                 <p className="mt-2 text-[10px] leading-relaxed text-cream/60">
-                  BDT. No online payment is taken. The guide confirms details with you.
+                  {t('req.bdtNote')}
                 </p>
               </div>
 
               {selectedService?.included.length ? (
                 <div className="mt-4">
                   <p className="text-2xs font-bold tracking-[0.12em] text-muted uppercase">
-                    Included
+                    {t('gd.included')}
                   </p>
                   <ul className="mt-2 space-y-1.5">
                     {selectedService.included.slice(0, 4).map((item) => (
@@ -548,15 +550,14 @@ export function GuideBookingRequestPage() {
             <section className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card">
               <p className="inline-flex items-center gap-2 text-[11px] font-bold text-accent">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                What happens next
+                {t('req.whatsNext')}
               </p>
               <p className="mt-2 text-[11px] leading-relaxed text-muted">
-                The guide sees your request in their portal and can accept or decline. You will get
-                an in-app notification when the status changes.
+                {t('req.whatsNextBody')}
               </p>
               {startDate ? (
                 <p className="mt-3 text-[10px] font-semibold text-brand">
-                  Departing {formatDateKey(startDate)}
+                  {t('req.departing')} {formatDateKey(startDate)}
                 </p>
               ) : null}
             </section>

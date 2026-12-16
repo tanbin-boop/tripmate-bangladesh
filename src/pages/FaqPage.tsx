@@ -1,21 +1,23 @@
 import { PlaceholderPage } from './Placeholder'
+import { useLanguage } from '../context/language'
 
 export function FaqPage() {
+  const { t } = useLanguage()
   return (
     <PlaceholderPage
-      eyebrow="FAQ"
+      eyebrow={t('faqPage.eyebrow')}
       title={
         <>
-          Got questions? <span className="serif-accent text-accent">Good.</span>
+          {t('faqPage.titleStart')} <span className="serif-accent text-accent">{t('faqPage.titleAccent')}</span>
         </>
       }
-      description="A dedicated FAQ page that expands on the homepage accordion — how planning works, what data is verified, and what is still sample information."
-      phase="Phase 3 · Company pages"
+      description={t('faqPage.desc')}
+      phase={t('faqPage.phase')}
       bullets={[
-        'Full question set beyond the homepage',
-        'Data accuracy and sourcing policy',
-        'Accounts, saving, and privacy',
-        'Accessible accordion behaviour',
+        t('faqPage.b1'),
+        t('faqPage.b2'),
+        t('faqPage.b3'),
+        t('faqPage.b4'),
       ]}
     />
   )

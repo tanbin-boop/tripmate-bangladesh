@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Construction } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Reveal } from '../components/ui/Reveal'
+import { useLanguage } from '../context/language'
 import { usePageMeta } from '../hooks/usePageMeta'
 
 type PlaceholderPageProps = {
@@ -19,6 +20,7 @@ export function PlaceholderPage({
   phase,
   bullets,
 }: PlaceholderPageProps) {
+  const { t } = useLanguage()
   usePageMeta({ title: eyebrow, description, noindex: true })
 
   return (
@@ -43,11 +45,7 @@ export function PlaceholderPage({
                 <Construction className="h-3.5 w-3.5" aria-hidden="true" />
                 {phase}
               </span>
-              <p className="mt-4 text-[14px] leading-relaxed text-ink/80">
-                This route is part of the application architecture and is intentionally not
-                functional yet. It is scaffolded so navigation, layout, and routing are in place
-                before the feature is built. Nothing here is presented as a working feature.
-              </p>
+              <p className="mt-4 text-[14px] leading-relaxed text-ink/80">{t('ph.body')}</p>
               {bullets?.length ? (
                 <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
                   {bullets.map((bullet) => (
@@ -64,10 +62,10 @@ export function PlaceholderPage({
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <Link to="/" className="btn btn-dark btn-sm">
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  Back to home
+                  {t('ph.backHome')}
                 </Link>
                 <Link to="/plan-trip" className="btn btn-light btn-sm">
-                  Use the trip planner
+                  {t('ph.usePlanner')}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>

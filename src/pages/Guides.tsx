@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useLanguage } from '../context/language'
 import { useDestinations } from '../hooks/useDestinations'
 import { usePageMeta } from '../hooks/usePageMeta'
 import {
@@ -23,10 +24,10 @@ import type { PublicGuide } from '../lib/guideDirectory'
 import { formatBdt } from '../lib/guideServices'
 
 export function Guides() {
+  const { t } = useLanguage()
   usePageMeta({
-    title: 'Local guides',
-    description:
-      'Browse verified local guides across Bangladesh. Filter by destination and language, then explore their profiles.',
+    title: t('g.metaTitle'),
+    description: t('g.metaDesc'),
   })
 
   const { data: destinations } = useDestinations()
@@ -90,20 +91,19 @@ export function Guides() {
 
           <div className="relative grid gap-7 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
             <div>
-              <span className="eyebrow text-lime">Local guides</span>
+              <span className="eyebrow text-lime">{t('g.metaTitle')}</span>
               <h1 className="mt-4 max-w-2xl text-[clamp(2.1rem,5vw,3.8rem)] leading-[1.01] font-extrabold tracking-[-0.05em]">
-                People who know the <span className="serif-accent text-lime">roads.</span>
+                {t('g.titleStart')} <span className="serif-accent text-lime">{t('g.titleAccent')}</span>
               </h1>
               <p className="mt-4 max-w-xl text-[13.5px] leading-relaxed text-cream/70 sm:text-[14px]">
-                Verified guides from across Bangladesh. Find someone who knows the language,
-                the food, and the shortcuts worth taking.
+                {t('g.intro')}
               </p>
             </div>
 
             <div className="grid grid-cols-3 gap-2">
-              <HeroStat value={loading ? '…' : String(guides.length)} label="Approved" />
-              <HeroStat value={String(destinations.length)} label="Destinations" />
-              <HeroStat value="Manual" label="Review" />
+              <HeroStat value={loading ? '…' : String(guides.length)} label={t('g.approved')} />
+              <HeroStat value={String(destinations.length)} label={t('nav.destinations')} />
+              <HeroStat value={t('g.manual')} label={t('g.review')} />
             </div>
           </div>
         </div>
@@ -116,8 +116,8 @@ export function Guides() {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search by name, specialty, or city"
-                aria-label="Search guides"
+                placeholder={t('g.searchPlaceholder')}
+                aria-label={t('g.searchAria')}
                 className="field-control"
               />
             </div>
@@ -127,10 +127,10 @@ export function Guides() {
               <select
                 value={destination}
                 onChange={(event) => setDestination(event.target.value)}
-                aria-label="Filter by destination"
+                aria-label={t('g.filterDestAria')}
                 className="field-control cursor-pointer"
               >
-                <option value="">All destinations</option>
+                <option value="">{t('g.allDestinations')}</option>
                 {destinations.map((item) => (
                   <option key={item.id} value={item.id}>
                     {item.name}
@@ -145,10 +145,10 @@ export function Guides() {
               <select
                 value={language}
                 onChange={(event) => setLanguage(event.target.value)}
-                aria-label="Filter by language"
+                aria-label={t('g.filterLangAria')}
                 className="field-control cursor-pointer"
               >
-                <option value="">Any language</option>
+                <option value="">{t('g.anyLanguage')}</option>
                 {languages.map((item) => (
                   <option key={item} value={item}>
                     {item}
@@ -165,7 +165,7 @@ export function Guides() {
               className="btn btn-light btn-sm w-full whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45 sm:col-span-2 lg:col-span-1 lg:w-auto"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
-              Clear
+              {t('g.clear')}
             </button>
           </div>
         </div>
@@ -173,12 +173,12 @@ export function Guides() {
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-[12px] font-semibold text-muted">
             {loading
-              ? 'Finding local guides…'
-              : `${filtered.length} ${filtered.length === 1 ? 'guide' : 'guides'} found`}
+              ? t('g.finding')
+              : `${filtered.length} ${t(filtered.length === 1 ? 'g.guideFoundOne' : 'g.guidesFound')}`}
           </p>
           <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-muted">
             <BadgeCheck className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-            Only approved profiles are listed
+            {t('g.onlyApproved')}
           </span>
         </div>
 
@@ -193,7 +193,7 @@ export function Guides() {
               onClick={refresh}
               className="font-bold underline underline-offset-2"
             >
-              Try again
+              {t('trip.tryAgain')}
             </button>
           </div>
         ) : null}
@@ -217,26 +217,24 @@ export function Guides() {
               <Sparkles className="h-5 w-5" aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-[18px] font-extrabold tracking-[-0.035em]">
-              {guides.length === 0 ? 'No approved guides yet.' : 'No guides match those filters.'}
+              {guides.length === 0 ? t('g.noGuidesYet') : t('g.noMatch')}
             </h2>
             <p className="mx-auto mt-2 max-w-md text-[12.5px] leading-relaxed text-muted">
-              {guides.length === 0
-                ? 'Guide applications are reviewed manually. New profiles will appear here as soon as they are approved.'
-                : 'Try a different destination, language, or search term.'}
+              {guides.length === 0 ? t('g.noGuidesBody') : t('g.noMatchBody')}
             </p>
             <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
               {guides.length === 0 ? (
                 <Link to="/guide/apply" className="btn btn-dark btn-sm">
-                  Become a guide
+                  {t('footer.becomeGuide')}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               ) : (
                 <button type="button" onClick={resetFilters} className="btn btn-dark btn-sm">
-                  Clear filters
+                  {t('g.clearFilters')}
                 </button>
               )}
               <Link to="/destinations" className="btn btn-light btn-sm">
-                Explore destinations
+                {t('g.exploreDestinations')}
               </Link>
             </div>
           </div>
@@ -263,11 +261,11 @@ export function Guides() {
                     )}
                     <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-forest/85 px-2.5 py-1.5 text-2xs font-bold tracking-[0.1em] text-cream uppercase backdrop-blur">
                       <BadgeCheck className="h-3 w-3 text-lime" aria-hidden="true" />
-                      Verified
+                      {t('g.verified')}
                     </span>
                     {guide.starting_price_bdt !== null ? (
                       <span className="absolute right-3 bottom-3 rounded-full bg-surface/90 px-2.5 py-1.5 text-[10px] font-extrabold text-brand shadow-card backdrop-blur">
-                        From {formatBdt(guide.starting_price_bdt)}
+                        {t('g.from')} {formatBdt(guide.starting_price_bdt)}
                       </span>
                     ) : null}
                   </div>
@@ -290,7 +288,7 @@ export function Guides() {
                     </div>
 
                     <p className="mt-2.5 line-clamp-2 text-[11.5px] leading-relaxed text-muted">
-                      {guide.bio || 'Local guide ready to show you the places they know best.'}
+                      {guide.bio || t('g.bioFallback')}
                     </p>
 
                     <div className="mt-3 flex flex-wrap gap-1.5">
@@ -307,10 +305,8 @@ export function Guides() {
                     <div className="mt-auto flex items-center justify-between gap-2 border-t border-line/80 pt-3.5">
                       <span className="text-[10px] font-semibold text-muted">
                         {guide.years_experience > 0
-                          ? `${guide.years_experience} ${
-                              guide.years_experience === 1 ? 'year' : 'years'
-                            } guiding`
-                          : 'New local guide'}
+                          ? `${guide.years_experience} ${t(guide.years_experience === 1 ? 'g.yearGuiding' : 'g.yearsGuiding')}`
+                          : t('g.newGuide')}
                       </span>
                       <span className="line-clamp-1 text-[10px] text-muted">
                         {guide.service_areas
@@ -329,14 +325,14 @@ export function Guides() {
         <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-[1.75rem] bg-forest p-6 text-cream shadow-soft sm:flex-row sm:items-center sm:p-7">
           <div>
             <p className="text-[17px] font-extrabold tracking-[-0.035em]">
-              Know a place better than a map does?
+              {t('g.ctaTitle')}
             </p>
             <p className="mt-1 text-[12px] leading-relaxed text-cream/65">
-              Apply to guide with TripMate. Every profile is reviewed manually.
+              {t('g.ctaBody')}
             </p>
           </div>
           <Link to="/guide/apply" className="btn btn-lime btn-sm shrink-0">
-            Become a guide
+            {t('footer.becomeGuide')}
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>

@@ -56,6 +56,33 @@ export function roleText(role: string, lang: Lang): string {
   return key ? resolve(key, lang) : role
 }
 
+const PRICING_KEYS: Record<string, TranslationKey> = {
+  half_day: 'price.halfDay',
+  full_day: 'price.fullDay',
+  hourly: 'price.hourly',
+  per_person: 'price.perPerson',
+  custom: 'price.custom',
+}
+
+export function pricingText(type: string, lang: Lang): string {
+  const key = PRICING_KEYS[type]
+  return key ? resolve(key, lang) : resolve('price.custom', lang)
+}
+
+const REPORT_REASON_KEYS: Record<string, TranslationKey> = {
+  unsafe_behavior: 'report.unsafe',
+  misleading_listing: 'report.misleading',
+  harassment: 'report.harassment',
+  overcharging: 'report.overcharging',
+  no_show: 'report.noShow',
+  other: 'report.other',
+}
+
+export function reportReasonText(code: string, lang: Lang): string {
+  const key = REPORT_REASON_KEYS[code]
+  return key ? resolve(key, lang) : resolve('report.other', lang)
+}
+
 export type LanguageContextValue = {
   lang: Lang
   setLang: (lang: Lang) => void
