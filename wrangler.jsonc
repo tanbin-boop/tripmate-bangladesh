@@ -3,6 +3,9 @@
   "name": "tripmate-bangladesh",
   "compatibility_date": "2026-11-28",
   "main": "worker/index.ts",
+  "vars": {
+    "SUPABASE_URL": "https://wuojmtloeolnkoadszja.supabase.co"
+  },
   "observability": {
     "enabled": true
   },
