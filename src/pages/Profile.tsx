@@ -16,20 +16,21 @@ import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useToast } from '../components/ui/toast'
 import { useAuth } from '../context/auth'
+import { roleText, useLanguage } from '../context/language'
 import type { AuthResult, Profile as ProfileRecord, ProfileInput } from '../context/auth'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { removeAvatar, uploadAvatar, validateAvatarFile } from '../lib/avatar'
-import { roleLabel } from '../lib/roles'
 
 type Notify = (message: string) => void
 
 export function Profile() {
-  usePageMeta({ title: 'Your profile', noindex: true })
+  const { lang, t } = useLanguage()
+  usePageMeta({ title: t('pf.metaTitle'), noindex: true })
 
   const { user, profile, roles, updateProfile, changePassword, signOut } = useAuth()
   const { notify } = useToast()
 
-  const displayName = profile?.full_name?.trim() || user?.email?.split('@')[0] || 'Traveller'
+  const displayName = profile?.full_name?.trim() || user?.email?.split('@')[0] || t('role.traveller')
   const initial = displayName.charAt(0).toUpperCase()
   const joinedAt = profile?.created_at ?? user?.created_at
   const memberSince = joinedAt
@@ -38,7 +39,7 @@ export function Profile() {
 
   async function handleSignOut() {
     await signOut()
-    notify('Signed out.')
+    notify(t('pf.signedOut'))
   }
 
   return (
@@ -47,13 +48,13 @@ export function Profile() {
         <div className="max-w-2xl">
           <span className="eyebrow inline-flex items-center gap-2.5 text-accent">
             <span className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25" aria-hidden="true" />
-            Your account
+            {t('pf.accountEyebrow')}
           </span>
           <h1 className="mt-4 text-[clamp(2rem,4vw,3.1rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-            Profile &amp; <span className="serif-accent text-accent">security.</span>
+            {t('pf.titleStart')} <span className="serif-accent text-accent">{t('pf.titleAccent')}</span>
           </h1>
           <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-muted">
-            Manage how your account appears and keep your login secure.
+            {t('pf.intro')}
           </p>
         </div>
 
@@ -61,9 +62,9 @@ export function Profile() {
           <div className="mt-8 flex max-w-2xl items-start gap-2.5 rounded-2xl bg-clay/10 px-4 py-3.5 text-[12.5px] leading-relaxed text-clay">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              We couldn’t load your profile. If this is a fresh project, run{' '}
-              <code className="font-semibold">supabase/setup.sql</code> in the Supabase SQL Editor,
-              then refresh this page.
+              {t('pf.loadErrorStart')}{' '}
+              <code className="font-semibold">supabase/setup.sql</code>{' '}
+              {t('pf.loadErrorEnd')}
             </span>
           </div>
         ) : null}
@@ -95,23 +96,23 @@ export function Profile() {
               <div className="flex items-center justify-between gap-3">
                 <dt className="flex items-center gap-2 text-muted">
                   <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                  Email
+                  {t('pf.email')}
                 </dt>
                 <dd className="max-w-[60%] truncate font-semibold text-ink">{user?.email ?? '—'}</dd>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <dt className="flex items-center gap-2 text-muted">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  Role
+                  {t('dash.role')}
                 </dt>
                 <dd className="font-semibold text-ink">
-                  {roles.length ? roles.map(roleLabel).join(' · ') : 'Traveller'}
+                  {roles.length ? roles.map((r) => roleText(r, lang)).join(' · ') : t('role.traveller')}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <dt className="flex items-center gap-2 text-muted">
                   <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
-                  Member since
+                  {t('dash.memberSince')}
                 </dt>
                 <dd className="font-semibold text-ink">{memberSince}</dd>
               </div>
@@ -123,7 +124,7 @@ export function Profile() {
               className="btn btn-light btn-sm mt-6 w-full text-clay"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              Sign out
+              {t('nav.logout')}
             </button>
           </aside>
 
@@ -151,6 +152,7 @@ function ProfileDetailsForm({
   onSave: (input: ProfileInput) => Promise<AuthResult>
   notify: Notify
 }) {
+  const { t } = useLanguage()
   const [fullName, setFullName] = useState(profile?.full_name ?? '')
   const [phone, setPhone] = useState(profile?.phone ?? '')
   const [bio, setBio] = useState(profile?.bio ?? '')
@@ -177,7 +179,7 @@ function ProfileDetailsForm({
     try {
       const { url, error: uploadError } = await uploadAvatar(profile.id, file)
       if (uploadError || !url) {
-        setError(uploadError ?? 'Could not upload this image. Try again.')
+        setError(uploadError ?? t('pf.uploadError'))
         return
       }
 
@@ -189,8 +191,8 @@ function ProfileDetailsForm({
 
       setAvatarUrl(url)
       void removeAvatar(profile.id, previousUrl)
-      setNotice('Photo updated.')
-      notify('Photo updated.')
+      setNotice(t('pf.photoUpdated'))
+      notify(t('pf.photoUpdated'))
     } finally {
       setAvatarBusy(false)
     }
@@ -212,8 +214,8 @@ function ProfileDetailsForm({
 
       setAvatarUrl('')
       void removeAvatar(profile.id, previousUrl)
-      setNotice('Photo removed.')
-      notify('Photo removed.')
+      setNotice(t('pf.photoRemoved'))
+      notify(t('pf.photoRemoved'))
     } finally {
       setAvatarBusy(false)
     }
@@ -225,7 +227,7 @@ function ProfileDetailsForm({
     setNotice('')
 
     if (fullName.trim().length < 2) {
-      setError('Enter your full name.')
+      setError(t('pf.enterName'))
       return
     }
 
@@ -243,8 +245,8 @@ function ProfileDetailsForm({
         return
       }
 
-      setNotice('Profile saved.')
-      notify('Profile saved.')
+      setNotice(t('pf.profileSaved'))
+      notify(t('pf.profileSaved'))
     } finally {
       setSaving(false)
     }
@@ -255,15 +257,15 @@ function ProfileDetailsForm({
       onSubmit={handleSubmit}
       className="rounded-[1.75rem] border border-line bg-surface p-6 shadow-card sm:p-8"
     >
-      <h2 className="text-[18px] font-extrabold tracking-[-0.03em]">Personal details</h2>
+      <h2 className="text-[18px] font-extrabold tracking-[-0.03em]">{t('pf.personalDetails')}</h2>
       <p className="mt-1 text-[12.5px] text-muted">
-        This information appears on your account only.
+        {t('pf.personalNote')}
       </p>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="profile-name" className="field-label">
-            Full name
+            {t('auth.fullName')}
           </label>
           <div className="field-shell flex items-center gap-2">
             <UserRound className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
@@ -275,7 +277,7 @@ function ProfileDetailsForm({
                 setFullName(event.target.value)
                 if (error) setError('')
               }}
-              placeholder="Your full name"
+              placeholder={t('pf.namePlaceholder')}
               autoComplete="name"
               className="field-control"
             />
@@ -283,7 +285,7 @@ function ProfileDetailsForm({
         </div>
         <div>
           <label htmlFor="profile-phone" className="field-label">
-            Phone (optional)
+            {t('pf.phoneOptional')}
           </label>
           <div className="field-shell flex items-center gap-2">
             <Phone className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
@@ -304,7 +306,7 @@ function ProfileDetailsForm({
       </div>
 
       <div className="mt-4">
-        <span className="field-label">Profile photo</span>
+        <span className="field-label">{t('pf.profilePhoto')}</span>
         <div className="flex items-center gap-3">
           {avatarUrl.trim() ? (
             <img
@@ -327,12 +329,12 @@ function ProfileDetailsForm({
             {avatarBusy ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                Working…
+                {t('pf.working')}
               </>
             ) : (
               <>
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                Upload photo
+                {t('pf.uploadPhoto')}
               </>
             )}
           </button>
@@ -344,7 +346,7 @@ function ProfileDetailsForm({
               className="btn btn-light btn-sm text-clay disabled:cursor-not-allowed disabled:opacity-70"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Remove
+              {t('trip.removeWord')}
             </button>
           ) : null}
           <input
@@ -352,7 +354,7 @@ function ProfileDetailsForm({
             type="file"
             accept="image/jpeg,image/png,image/webp"
             className="hidden"
-            aria-label="Upload profile photo"
+            aria-label={t('pf.uploadPhotoAria')}
             onChange={(event) => {
               void handleAvatarFile(event.target.files?.[0])
               event.target.value = ''
@@ -360,13 +362,13 @@ function ProfileDetailsForm({
           />
         </div>
         <p className="mt-1.5 text-[11.5px] text-muted">
-          JPG, PNG, or WebP, up to 5 MB.
+          {t('pf.photoTypes')}
         </p>
       </div>
 
       <div className="mt-4">
         <label htmlFor="profile-avatar" className="field-label">
-          Or paste an image link (optional)
+          {t('pf.pasteLink')}
         </label>
         <div className="field-shell flex items-center gap-2">
           <ImageIcon className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
@@ -387,7 +389,7 @@ function ProfileDetailsForm({
 
       <div className="mt-4">
         <label htmlFor="profile-bio" className="field-label">
-          Short bio (optional)
+          {t('pf.bioLabel')}
         </label>
         <textarea
           id="profile-bio"
@@ -397,7 +399,7 @@ function ProfileDetailsForm({
             if (error) setError('')
           }}
           rows={3}
-          placeholder="A line about how you like to travel."
+          placeholder={t('pf.bioPlaceholder')}
           className="w-full resize-y rounded-2xl border border-line bg-surface px-3.5 py-3 text-[14px] font-medium text-ink outline-none transition hover:border-pine/35 focus:border-pine focus:ring-4 focus:ring-pine/8"
         />
       </div>
@@ -433,7 +435,7 @@ function ProfileDetailsForm({
             Saving…
           </>
         ) : (
-          'Save changes'
+          t('trip.saveChanges')
         )}
       </button>
     </form>
@@ -447,6 +449,7 @@ function PasswordForm({
   onChangePassword: (password: string) => Promise<AuthResult>
   notify: Notify
 }) {
+  const { t } = useLanguage()
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [saving, setSaving] = useState(false)
@@ -459,12 +462,12 @@ function PasswordForm({
     setNotice('')
 
     if (newPassword.length < 8) {
-      setError('Use at least 8 characters for your new password.')
+      setError(t('pf.passwordTooShort'))
       return
     }
 
     if (newPassword !== confirmPassword) {
-      setError('Passwords do not match.')
+      setError(t('pf.passwordMismatch'))
       return
     }
 
@@ -478,8 +481,8 @@ function PasswordForm({
 
       setNewPassword('')
       setConfirmPassword('')
-      setNotice('Password updated.')
-      notify('Password updated.')
+      setNotice(t('pf.passwordUpdated'))
+      notify(t('pf.passwordUpdated'))
     } finally {
       setSaving(false)
     }
@@ -490,15 +493,15 @@ function PasswordForm({
       onSubmit={handleSubmit}
       className="rounded-[1.75rem] border border-line bg-surface p-6 shadow-card sm:p-8"
     >
-      <h2 className="text-[18px] font-extrabold tracking-[-0.03em]">Change password</h2>
+      <h2 className="text-[18px] font-extrabold tracking-[-0.03em]">{t('pf.changePassword')}</h2>
       <p className="mt-1 text-[12.5px] text-muted">
-        Use at least 8 characters. You’ll stay signed in on this device.
+        {t('pf.passwordNote')}
       </p>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="new-password" className="field-label">
-            New password
+            {t('pf.newPassword')}
           </label>
           <div className="field-shell flex items-center gap-2">
             <Lock className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
@@ -510,7 +513,7 @@ function PasswordForm({
                 setNewPassword(event.target.value)
                 if (error) setError('')
               }}
-              placeholder="At least 8 characters"
+              placeholder={t('pf.minChars')}
               autoComplete="new-password"
               className="field-control"
             />
@@ -518,7 +521,7 @@ function PasswordForm({
         </div>
         <div>
           <label htmlFor="confirm-password" className="field-label">
-            Confirm new password
+            {t('pf.confirmNew')}
           </label>
           <div className="field-shell flex items-center gap-2">
             <Lock className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
@@ -530,7 +533,7 @@ function PasswordForm({
                 setConfirmPassword(event.target.value)
                 if (error) setError('')
               }}
-              placeholder="Repeat new password"
+              placeholder={t('pf.repeatNew')}
               autoComplete="new-password"
               className="field-control"
             />
@@ -566,10 +569,10 @@ function PasswordForm({
         {saving ? (
           <>
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-            Updating…
+            {t('pf.updating')}
           </>
         ) : (
-          'Update password'
+          t('pf.updatePassword')
         )}
       </button>
     </form>

@@ -11,12 +11,13 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Reveal } from '../components/ui/Reveal'
 import { useAuth } from '../context/auth'
+import { roleText, useLanguage } from '../context/language'
 import { usePageMeta } from '../hooks/usePageMeta'
-import { roleLabel } from '../lib/roles'
 import { supabase } from '../lib/supabase'
 
 export function Dashboard() {
-  usePageMeta({ title: 'Dashboard', noindex: true })
+  const { lang, t } = useLanguage()
+  usePageMeta({ title: t('nav.dashboard'), noindex: true })
 
   const { user, profile, roles } = useAuth()
   const [counts, setCounts] = useState({ trips: 0, saved: 0, bookings: 0 })
@@ -86,32 +87,32 @@ export function Dashboard() {
   }, [user])
 
   const firstName =
-    profile?.full_name?.trim().split(/\s+/)[0] || user?.email?.split('@')[0] || 'traveller'
+    profile?.full_name?.trim().split(/\s+/)[0] || user?.email?.split('@')[0] || t('role.traveller')
   const joinedAt = profile?.created_at ?? user?.created_at
   const memberSince = joinedAt
     ? new Date(joinedAt).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
     : '—'
 
   const stats = [
-    { label: 'Trips planned', value: counts.trips, icon: CalendarDays, to: '/saved-trips' },
-    { label: 'Guide bookings', value: counts.bookings, icon: Compass, to: '/bookings' },
-    { label: 'Saved destinations', value: counts.saved, icon: Bookmark, to: '/saved-trips' },
-    { label: 'Member since', value: memberSince, icon: UserRound, to: '/profile' },
+    { label: t('dash.tripsPlanned'), value: counts.trips, icon: CalendarDays, to: '/saved-trips' },
+    { label: t('dash.guideBookings'), value: counts.bookings, icon: Compass, to: '/bookings' },
+    { label: t('saved.savedDestinations'), value: counts.saved, icon: Bookmark, to: '/saved-trips' },
+    { label: t('dash.memberSince'), value: memberSince, icon: UserRound, to: '/profile' },
     {
-      label: 'Planned spend',
+      label: t('dash.plannedSpend'),
       value: `৳${plannedSpend.toLocaleString('en-IN')}`,
       icon: Wallet,
       to: '/saved-trips',
     },
     {
-      label: 'Next trip',
+      label: t('dash.nextTrip'),
       value: nextTrip
         ? new Date(`${nextTrip.startDate}T00:00:00`).toLocaleDateString('en-GB', {
             day: 'numeric',
             month: 'short',
           })
         : '—',
-      sub: nextTrip ? nextTrip.title : 'No upcoming trips',
+      sub: nextTrip ? nextTrip.title : t('dash.noUpcoming'),
       icon: MapPin,
       to: nextTrip ? `/trip/${nextTrip.id}` : '/saved-trips',
     },
@@ -119,32 +120,32 @@ export function Dashboard() {
 
   const actions = [
     {
-      label: 'Plan a trip',
-      description: 'Start a new plan with your dates and destination.',
+      label: t('nav.planTrip'),
+      description: t('dash.actPlanDesc'),
       to: '/plan-trip',
       icon: Compass,
     },
     {
-      label: 'Browse destinations',
-      description: 'Explore Cox’s Bazar, Sylhet, and more.',
+      label: t('hero.browseDestinations'),
+      description: t('dash.actBrowseDesc'),
       to: '/destinations',
       icon: MapPin,
     },
     {
-      label: 'My bookings',
-      description: 'Track guide requests and replies.',
+      label: t('nav.myBookings'),
+      description: t('dash.actBookingsDesc'),
       to: '/bookings',
       icon: CalendarDays,
     },
     {
-      label: 'Budget planner',
-      description: 'Estimate costs for your group.',
+      label: t('footer.budgetPlanner'),
+      description: t('dash.actBudgetDesc'),
       to: '/budget-planner',
       icon: Wallet,
     },
     {
-      label: 'Edit profile',
-      description: 'Update your details and password.',
+      label: t('dash.actProfile'),
+      description: t('dash.actProfileDesc'),
       to: '/profile',
       icon: UserRound,
     },
@@ -161,17 +162,17 @@ export function Dashboard() {
                   className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25"
                   aria-hidden="true"
                 />
-                Dashboard
+                {t('nav.dashboard')}
               </span>
               <h1 className="mt-4 text-[clamp(2rem,4vw,3.1rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-                Welcome back, <span className="serif-accent text-accent">{firstName}.</span>
+                {t('dash.welcomeStart')} <span className="serif-accent text-accent">{firstName}.</span>
               </h1>
               <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-muted">
-                Your trips, guide bookings, saved places, and planning tools in one place.
+                {t('dash.intro')}
               </p>
             </div>
             <Link to="/plan-trip" className="btn btn-dark btn-sm w-fit">
-              Plan a trip
+              {t('nav.planTrip')}
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
@@ -205,7 +206,7 @@ export function Dashboard() {
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
           <div className="rounded-[1.75rem] border border-line bg-surface p-6 shadow-card sm:p-8">
-            <h2 className="text-[18px] font-extrabold tracking-[-0.03em]">Quick actions</h2>
+            <h2 className="text-[18px] font-extrabold tracking-[-0.03em]">{t('dash.quickActions')}</h2>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {actions.map((action) => {
                 const Icon = action.icon
@@ -237,39 +238,38 @@ export function Dashboard() {
           </div>
 
           <div className="rounded-[1.75rem] bg-forest p-6 text-cream shadow-soft sm:p-8">
-            <span className="eyebrow text-lime">Account</span>
+            <span className="eyebrow text-lime">{t('dash.account')}</span>
             <p className="mt-3 truncate text-[17px] font-extrabold tracking-[-0.03em]">
-              {profile?.full_name?.trim() || user?.email?.split('@')[0] || 'Traveller'}
+              {profile?.full_name?.trim() || user?.email?.split('@')[0] || t('role.traveller')}
             </p>
             <p className="mt-1 truncate text-[12.5px] text-cream/60">{user?.email}</p>
 
             <div className="mt-6 space-y-3 border-t border-white/10 pt-5 text-[12px]">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-cream/75">Status</span>
-                <span className="font-bold text-lime">Active</span>
+                <span className="text-cream/75">{t('trip.statusLabel')}</span>
+                <span className="font-bold text-lime">{t('dash.active')}</span>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-cream/75">Role</span>
+                <span className="text-cream/75">{t('dash.role')}</span>
                 <span className="font-bold">
-                  {roles.length ? roles.map(roleLabel).join(' · ') : 'Traveller'}
+                  {roles.length ? roles.map((r) => roleText(r, lang)).join(' · ') : t('role.traveller')}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-cream/75">Member since</span>
+                <span className="text-cream/75">{t('dash.memberSince')}</span>
                 <span className="font-bold">{memberSince}</span>
               </div>
             </div>
 
             <Link to="/profile" className="btn btn-ghost-light btn-sm mt-6 w-full">
-              Manage profile
+              {t('dash.manageProfile')}
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
         </div>
 
         <p className="mt-8 text-[11.5px] leading-relaxed text-muted">
-          Trip counts update automatically when you save or edit a plan. Planned spend sums your
-          non-cancelled trip budgets.
+          {t('dash.footNote')}
         </p>
       </div>
     </section>

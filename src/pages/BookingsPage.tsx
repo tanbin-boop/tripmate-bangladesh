@@ -17,9 +17,10 @@ import { Link } from 'react-router-dom'
 import { Modal } from '../components/ui/Modal'
 import { useToast } from '../components/ui/toast'
 import { useAuth } from '../context/auth'
+import { bookingStatusText, useLanguage } from '../context/language'
+import type { TranslationKey } from '../lib/locales/en'
 import { usePageMeta } from '../hooks/usePageMeta'
 import {
-  bookingStatusLabel,
   bookingStatusTone,
   cancelGuideBooking,
   fetchTravelerBookings,
@@ -31,13 +32,21 @@ import { submitGuideReview, validateReview } from '../lib/reviews'
 
 type BookingFilter = 'all' | 'pending' | 'accepted' | 'completed' | 'closed'
 
-const filters: Array<{ value: BookingFilter; label: string }> = [
-  { value: 'all', label: 'All' },
-  { value: 'pending', label: 'Pending' },
-  { value: 'accepted', label: 'Accepted' },
-  { value: 'completed', label: 'Completed' },
-  { value: 'closed', label: 'Closed' },
+const filters: Array<{ value: BookingFilter }> = [
+  { value: 'all' },
+  { value: 'pending' },
+  { value: 'accepted' },
+  { value: 'completed' },
+  { value: 'closed' },
 ]
+
+const FILTER_KEYS: Record<BookingFilter, TranslationKey> = {
+  all: 'bk.all',
+  pending: 'bk.pending',
+  accepted: 'bk.accepted',
+  completed: 'status.completed',
+  closed: 'bk.closed',
+}
 
 function matchesFilter(booking: Booking, filter: BookingFilter) {
   if (filter === 'all') return true
@@ -51,7 +60,8 @@ function matchesFilter(booking: Booking, filter: BookingFilter) {
 }
 
 export function BookingsPage() {
-  usePageMeta({ title: 'My bookings', noindex: true })
+  const { lang, t } = useLanguage()
+  usePageMeta({ title: t('nav.myBookings'), noindex: true })
 
   const { user } = useAuth()
   const { notify } = useToast()
@@ -126,7 +136,7 @@ export function BookingsPage() {
     setSavingReview(false)
 
     if (result.error || !result.data) {
-      setReviewError(result.error ?? 'Could not save your review.')
+      setReviewError(result.error ?? t('bk.reviewSaveError'))
       return
     }
 
@@ -135,14 +145,14 @@ export function BookingsPage() {
         item.id === reviewBooking.id ? { ...item, review: result.data } : item,
       ),
     )
-    notify('Review published.')
+    notify(t('bk.reviewPublished'))
     setReviewBooking(null)
   }
 
   async function handleCancel(booking: Booking) {
     if (
       !window.confirm(
-        `Cancel your request with ${booking.guide?.display_name ?? 'this guide'}?`,
+        t('bk.cancelConfirm').replace('{name}', booking.guide?.display_name ?? t('bk.thisGuide')),
       )
     ) {
       return
@@ -153,14 +163,14 @@ export function BookingsPage() {
     setBusyId(null)
 
     if (result.error || !result.data) {
-      setError(result.error ?? 'Could not cancel this booking.')
+      setError(result.error ?? t('bk.cancelError'))
       return
     }
 
     setBookings((current) =>
       current.map((item) => (item.id === booking.id ? result.data! : item)),
     )
-    notify('Booking request cancelled.')
+    notify(t('bk.cancelledToast'))
   }
 
   return (
@@ -168,35 +178,35 @@ export function BookingsPage() {
       <div className="container-x max-w-5xl">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="eyebrow text-accent">Your guide requests</span>
+            <span className="eyebrow text-accent">{t('bk.eyebrow')}</span>
             <h1 className="mt-3 text-[clamp(2rem,4vw,3.1rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
-              My <span className="serif-accent text-accent">bookings.</span>
+              {t('bk.titleStart')} <span className="serif-accent text-accent">{t('bk.titleAccent')}</span>
             </h1>
             <p className="mt-3 max-w-xl text-[13.5px] leading-relaxed text-muted">
-              Track requests, guide responses, and confirmed dates in one place.
+              {t('bk.intro')}
             </p>
           </div>
           <Link to="/guides" className="btn btn-dark btn-sm w-fit">
-            Find a guide
+            {t('trip.findGuide')}
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
 
         <div className="mt-7 grid gap-3 sm:grid-cols-3">
           <Stat
-            label="Pending"
+            label={t('bk.pending')}
             value={counts.pending}
             icon={Clock}
             tone="bg-warning-soft text-warning"
           />
           <Stat
-            label="Accepted"
+            label={t('bk.accepted')}
             value={counts.accepted + counts.confirmed}
             icon={CheckCircle2}
             tone="bg-lime-soft text-brand"
           />
           <Stat
-            label="Completed"
+            label={t('status.completed')}
             value={counts.completed}
             icon={CalendarDays}
             tone="bg-surface text-accent ring-1 ring-line"
@@ -215,7 +225,7 @@ export function BookingsPage() {
                   : 'text-muted hover:bg-canvas hover:text-ink'
               }`}
             >
-              {item.label}
+              {t(FILTER_KEYS[item.value])}
             </button>
           ))}
         </div>
@@ -231,7 +241,7 @@ export function BookingsPage() {
               onClick={refresh}
               className="font-bold underline underline-offset-2"
             >
-              Try again
+              {t('trip.tryAgain')}
             </button>
           </div>
         ) : null}
@@ -248,19 +258,19 @@ export function BookingsPage() {
               <CalendarDays className="h-5 w-5" aria-hidden="true" />
             </span>
             <h2 className="mt-4 text-[22px] font-extrabold tracking-[-0.04em]">
-              No booking requests yet.
+              {t('bk.emptyTitle')}
             </h2>
             <p className="mt-2 max-w-md text-[13px] leading-relaxed text-muted">
-              Browse verified local guides and send a request for a service that fits your trip.
+              {t('bk.emptyBody')}
             </p>
             <Link to="/guides" className="btn btn-dark btn-sm mt-5">
-              Browse guides
+              {t('bk.browseGuides')}
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
         ) : visible.length === 0 ? (
           <p className="mt-5 rounded-2xl border border-line bg-surface px-4 py-6 text-center text-[12.5px] text-muted shadow-card">
-            No bookings in this filter.
+            {t('bk.noInFilter')}
           </p>
         ) : (
           <div className="mt-5 space-y-3">
@@ -289,7 +299,7 @@ export function BookingsPage() {
                         to={`/guides/${booking.guide_id}`}
                         className="truncate text-[14px] font-extrabold tracking-[-0.02em] transition hover:text-accent"
                       >
-                        {booking.guide?.display_name ?? 'Guide'}
+                        {booking.guide?.display_name ?? t('bk.guideFallback')}
                       </Link>
                       <p className="mt-0.5 inline-flex items-center gap-1 text-[10.5px] text-muted">
                         <MapPin className="h-3 w-3" aria-hidden="true" />
@@ -300,29 +310,29 @@ export function BookingsPage() {
                   <span
                     className={`inline-flex rounded-full px-3 py-1.5 text-2xs font-bold tracking-[0.12em] uppercase ${bookingStatusTone(booking.status)}`}
                   >
-                    {bookingStatusLabel(booking.status)}
+                    {bookingStatusText(booking.status, lang)}
                   </span>
                 </div>
 
                 <div className="mt-4 grid gap-2 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-4">
                   <Fact
                     icon={CalendarDays}
-                    label="Dates"
+                    label={t('trip.dates')}
                     value={formatBookingDateRange(booking.start_date, booking.end_date)}
                   />
                   <Fact
                     icon={Clock}
-                    label="Start time"
-                    value={booking.start_time ? booking.start_time.slice(0, 5) : 'Flexible'}
+                    label={t('bk.startTime')}
+                    value={booking.start_time ? booking.start_time.slice(0, 5) : t('bk.flexible')}
                   />
                   <Fact
                     icon={Users}
-                    label="Travellers"
+                    label={t('trip.travellers')}
                     value={String(booking.travellers)}
                   />
                   <Fact
                     icon={Wallet}
-                    label="Agreed price"
+                    label={t('bk.agreedPrice')}
                     value={formatBdt(booking.agreed_price_bdt)}
                   />
                 </div>
@@ -330,7 +340,7 @@ export function BookingsPage() {
                 <div className="mt-4 rounded-2xl bg-canvas/55 px-4 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-2xs font-bold tracking-[0.12em] text-muted uppercase">
-                      {booking.service?.title ?? booking.service_title ?? 'Guide service'}
+                      {booking.service?.title ?? booking.service_title ?? t('trip.guideService')}
                     </p>
                     {booking.trip ? (
                       <Link
@@ -347,14 +357,14 @@ export function BookingsPage() {
                     </p>
                   ) : (
                     <p className="mt-1.5 text-[11.5px] text-muted">
-                      No extra notes were added.
+                      {t('bk.noExtraNotes')}
                     </p>
                   )}
                 </div>
 
                 {booking.guide_response ? (
                   <p className="mt-3 rounded-2xl border border-pine/15 bg-lime-soft/50 px-4 py-3 text-[11.5px] leading-relaxed text-brand">
-                    <span className="font-bold">Guide note:</span> {booking.guide_response}
+                    <span className="font-bold">{t('bk.guideNote')}</span> {booking.guide_response}
                   </p>
                 ) : null}
 
@@ -363,7 +373,7 @@ export function BookingsPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Stars rating={booking.review.rating} />
                       <span className="text-[10px] font-bold text-muted">
-                        Your review
+                        {t('bk.yourReview')}
                       </span>
                     </div>
                     {booking.review.comment ? (
@@ -376,7 +386,7 @@ export function BookingsPage() {
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                   <p className="text-[10px] text-muted">
-                    Requested{' '}
+                    {t('bk.requestedOn')}{' '}
                     {new Date(booking.created_at).toLocaleDateString('en-GB', {
                       day: 'numeric',
                       month: 'short',
@@ -391,12 +401,12 @@ export function BookingsPage() {
                         disabled={busyId === booking.id}
                         className="btn btn-light btn-sm text-clay disabled:cursor-not-allowed disabled:opacity-60"
                       >
-                        {busyId === booking.id ? 'Cancelling…' : 'Cancel request'}
+                        {busyId === booking.id ? t('bk.cancelling') : t('bk.cancelRequest')}
                       </button>
                     ) : null}
                     {['rejected', 'cancelled'].includes(booking.status) ? (
                       <Link to="/guides" className="btn btn-light btn-sm">
-                        Find another guide
+                        {t('bk.findAnotherGuide')}
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                     ) : null}
@@ -407,11 +417,11 @@ export function BookingsPage() {
                         className="btn btn-dark btn-sm"
                       >
                         <Star className="h-3.5 w-3.5" aria-hidden="true" />
-                        Leave a review
+                        {t('bk.leaveReview')}
                       </button>
                     ) : null}
                     <Link to={`/guides/${booking.guide_id}`} className="btn btn-dark btn-sm">
-                      View guide
+                      {t('bk.viewGuide')}
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                   </div>
@@ -427,23 +437,23 @@ export function BookingsPage() {
         onClose={() => {
           if (!savingReview) setReviewBooking(null)
         }}
-        title="Review your guide"
+        title={t('bk.reviewTitle')}
         description={
           reviewBooking?.guide?.display_name
-            ? `How was your trip with ${reviewBooking.guide.display_name}?`
-            : 'How was your guided trip?'
+            ? t('bk.reviewWith').replace('{name}', reviewBooking.guide.display_name)
+            : t('bk.reviewGeneric')
         }
       >
         <form onSubmit={handleReview}>
           <div>
-            <span className="field-label">Rating</span>
+            <span className="field-label">{t('bk.rating')}</span>
             <div className="mt-2 flex gap-1.5">
               {[1, 2, 3, 4, 5].map((value) => (
                 <button
                   key={value}
                   type="button"
                   onClick={() => setRating(value)}
-                  aria-label={`${value} star${value === 1 ? '' : 's'}`}
+                  aria-label={`${value} ${t(value === 1 ? 'bk.star' : 'bk.stars')}`}
                   aria-pressed={rating === value}
                   className={`grid h-10 w-10 place-items-center rounded-xl border transition ${
                     value <= rating
@@ -462,13 +472,13 @@ export function BookingsPage() {
           </div>
 
           <label className="mt-4 block">
-            <span className="field-label">Comment (optional)</span>
+            <span className="field-label">{t('bk.commentOptional')}</span>
             <textarea
               value={comment}
               onChange={(event) => setComment(event.target.value)}
               rows={4}
               maxLength={1200}
-              placeholder="What did the guide do well? What should other travellers know?"
+              placeholder={t('bk.commentPlaceholder')}
               className="field-control mt-1.5 resize-y"
             />
           </label>
@@ -486,14 +496,14 @@ export function BookingsPage() {
               disabled={savingReview}
               className="btn btn-light btn-sm"
             >
-              Cancel
+              {t('trip.cancel')}
             </button>
             <button
               type="submit"
               disabled={savingReview}
               className="btn btn-dark btn-sm disabled:opacity-60"
             >
-              {savingReview ? 'Publishing…' : 'Publish review'}
+              {savingReview ? t('bk.publishing') : t('bk.publishReview')}
             </button>
           </div>
         </form>
@@ -503,8 +513,9 @@ export function BookingsPage() {
 }
 
 function Stars({ rating }: { rating: number }) {
+  const { t } = useLanguage()
   return (
-    <span className="inline-flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
+    <span className="inline-flex items-center gap-0.5" aria-label={`${rating} ${t('bk.outOfStars')}`}>
       {[1, 2, 3, 4, 5].map((value) => (
         <Star
           key={value}

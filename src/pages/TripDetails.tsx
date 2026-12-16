@@ -25,12 +25,12 @@ import { Modal } from '../components/ui/Modal'
 import { Reveal } from '../components/ui/Reveal'
 import { useToast } from '../components/ui/toast'
 import { useAuth } from '../context/auth'
-import { resolve, statusText, useLanguage } from '../context/language'
+import { bookingStatusText, resolve, statusText, useLanguage } from '../context/language'
 import type { Lang } from '../context/language'
 import { origins } from '../data/destinations'
 import { useDestinations } from '../hooks/useDestinations'
 import { usePageMeta } from '../hooks/usePageMeta'
-import { bookingStatusLabel, bookingStatusTone } from '../lib/bookings'
+import { bookingStatusTone } from '../lib/bookings'
 import type { BookingStatus } from '../lib/bookings'
 import { requestAssistantPlan } from '../lib/assistant'
 import type { AssistantPlanItem } from '../lib/assistant'
@@ -666,7 +666,7 @@ export function TripDetails() {
       lines.push('', t('trip.localGuidesShare'))
       for (const booking of guideBookings) {
         lines.push(
-          `${guideName(booking, lang)} — ${booking.service_title ?? t('trip.guideService')} (${bookingStatusLabel(booking.status)}): ${taka(Number(booking.agreed_price_bdt))}`,
+          `${guideName(booking, lang)} — ${booking.service_title ?? t('trip.guideService')} (${bookingStatusText(booking.status, lang)}): ${taka(Number(booking.agreed_price_bdt))}`,
         )
       }
     }
@@ -1503,7 +1503,7 @@ export function TripDetails() {
                         <span
                           className={`rounded-full px-2.5 py-1 text-2xs font-bold tracking-[0.08em] uppercase ${bookingStatusTone(booking.status)}`}
                         >
-                          {bookingStatusLabel(booking.status)}
+                          {bookingStatusText(booking.status, lang)}
                         </span>
                       </div>
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line/70 pt-3">

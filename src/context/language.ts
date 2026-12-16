@@ -30,6 +30,32 @@ export function statusText(status: string, lang: Lang): string {
   return key ? resolve(key, lang) : status
 }
 
+const BOOKING_STATUS_KEYS: Record<string, TranslationKey> = {
+  pending: 'bk.pending',
+  accepted: 'bk.accepted',
+  confirmed: 'bk.stConfirmed',
+  rejected: 'bk.stRejected',
+  completed: 'status.completed',
+  cancelled: 'status.cancelled',
+}
+
+export function bookingStatusText(status: string, lang: Lang): string {
+  const key = BOOKING_STATUS_KEYS[status]
+  return key ? resolve(key, lang) : status
+}
+
+const ROLE_KEYS: Record<string, TranslationKey> = {
+  traveler: 'role.traveller',
+  traveller: 'role.traveller',
+  guide: 'role.guide',
+  admin: 'role.admin',
+}
+
+export function roleText(role: string, lang: Lang): string {
+  const key = ROLE_KEYS[role]
+  return key ? resolve(key, lang) : role
+}
+
 export type LanguageContextValue = {
   lang: Lang
   setLang: (lang: Lang) => void
