@@ -190,6 +190,7 @@ export function TripDetails() {
   const [assistantApplying, setAssistantApplying] = useState(false)
   const [assistantError, setAssistantError] = useState('')
   const [assistantItems, setAssistantItems] = useState<AssistantPlanItem[]>([])
+  const [assistantSelected, setAssistantSelected] = useState<number[]>([])
   const [editOpen, setEditOpen] = useState(false)
   const [editSaving, setEditSaving] = useState(false)
   const [editError, setEditError] = useState('')
@@ -490,6 +491,7 @@ export function TripDetails() {
       const token = data.session?.access_token
       if (!token) {
         setAssistantItems([])
+        setAssistantSelected([])
         setAssistantError('Sign in again to use the assistant.')
         return
       }
@@ -509,6 +511,7 @@ export function TripDetails() {
       )
 
       setAssistantItems(result.items)
+      setAssistantSelected(result.items.map((_, index) => index))
       setAssistantError(result.error ?? '')
     } finally {
       setAssistantLoading(false)
@@ -516,11 +519,12 @@ export function TripDetails() {
   }
 
   async function handleApplyAssistant() {
-    if (!trip || assistantApplying || assistantItems.length === 0) return
+    const chosen = assistantItems.filter((_, index) => assistantSelected.includes(index))
+    if (!trip || assistantApplying || chosen.length === 0) return
     setAssistantError('')
     setAssistantApplying(true)
     try {
-      for (const item of assistantItems) {
+      for (const item of chosen) {
         const result = await createItineraryItem(trip.id, {
           dayNumber: item.dayNumber,
           startTime: item.startTime,
@@ -537,6 +541,7 @@ export function TripDetails() {
       }
       await refetchItinerary()
       setAssistantItems([])
+      setAssistantSelected([])
       setAssistantOpen(false)
       notify('Suggested activities added.')
     } finally {
@@ -1081,6 +1086,7 @@ export function TripDetails() {
                   </div>
                   <p className="mt-1 text-[11px] leading-relaxed text-muted">
                     AI suggestions only — check prices and opening times before relying on them.
+                    Untick anything you don't want to add.
                   </p>
 
                   {assistantError ? (
@@ -1099,37 +1105,57 @@ export function TripDetails() {
                         {assistantItems.map((item, index) => (
                           <li
                             key={`${item.dayNumber}-${index}-${item.title}`}
-                            className="rounded-xl border border-line/80 bg-surface px-3.5 py-2.5"
+                            className={`rounded-xl border border-line/80 bg-surface px-3.5 py-2.5 ${
+                              assistantSelected.includes(index) ? '' : 'opacity-50'
+                            }`}
                           >
-                            <p className="text-[12.5px] font-extrabold">
-                              <span className="mr-2 text-[10px] font-bold tracking-[0.1em] text-muted uppercase">
-                                Day {item.dayNumber}
+                            <label className="flex cursor-pointer items-start gap-2.5">
+                              <input
+                                type="checkbox"
+                                checked={assistantSelected.includes(index)}
+                                disabled={assistantApplying}
+                                onChange={(event) =>
+                                  setAssistantSelected((prev) =>
+                                    event.target.checked
+                                      ? [...prev, index]
+                                      : prev.filter((i) => i !== index),
+                                  )
+                                }
+                                aria-label={`Add ${item.title} to itinerary`}
+                                className="accent-accent mt-0.5 h-4 w-4 shrink-0 cursor-pointer disabled:cursor-not-allowed"
+                              />
+                              <span>
+                                <span className="block text-[12.5px] font-extrabold">
+                                  <span className="mr-2 text-[10px] font-bold tracking-[0.1em] text-muted uppercase">
+                                    Day {item.dayNumber}
+                                  </span>
+                                  {item.title}
+                                </span>
+                                <span className="mt-0.5 block text-[11px] text-muted">
+                                  {[item.startTime, item.location, item.cost != null ? taka(item.cost) : null]
+                                    .filter(Boolean)
+                                    .join(' · ') || 'Time and cost not set'}
+                                </span>
+                                {item.notes ? (
+                                  <span className="mt-1 block text-[11px] leading-relaxed text-muted">
+                                    {item.notes}
+                                  </span>
+                                ) : null}
                               </span>
-                              {item.title}
-                            </p>
-                            <p className="mt-0.5 text-[11px] text-muted">
-                              {[item.startTime, item.location, item.cost != null ? taka(item.cost) : null]
-                                .filter(Boolean)
-                                .join(' · ') || 'Time and cost not set'}
-                            </p>
-                            {item.notes ? (
-                              <p className="mt-1 text-[11px] leading-relaxed text-muted">
-                                {item.notes}
-                              </p>
-                            ) : null}
+                            </label>
                           </li>
                         ))}
                       </ul>
                       <div className="mt-4 flex flex-wrap gap-2">
                         <button
                           type="button"
-                          disabled={assistantApplying}
+                          disabled={assistantApplying || assistantSelected.length === 0}
                           onClick={() => void handleApplyAssistant()}
                           className="btn btn-dark btn-sm disabled:cursor-not-allowed disabled:opacity-70"
                         >
                           {assistantApplying
                             ? 'Adding…'
-                            : `Add ${assistantItems.length} to itinerary`}
+                            : `Add ${assistantSelected.length} to itinerary`}
                         </button>
                         <button
                           type="button"
