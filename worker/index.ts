@@ -96,21 +96,7 @@ export async function handleAssistant(
     )
   }
   if (!groqResponse.ok) {
-    // Temporary debug: surface Groq's own error text so the owner can report it.
-    const detail = await groqResponse.text().catch(() => '')
-    let hint = detail.slice(0, 160)
-    try {
-      const parsed = JSON.parse(detail) as { error?: { message?: unknown } }
-      if (typeof parsed.error?.message === 'string') hint = parsed.error.message.slice(0, 160)
-    } catch {
-      // keep raw text snippet
-    }
-    return json(
-      {
-        error: `The assistant is unavailable right now. Please try again later. (Groq ${groqResponse.status}: ${hint})`,
-      },
-      502,
-    )
+    return json({ error: 'The assistant is unavailable right now. Please try again later.' }, 502)
   }
 
   const payload = (await groqResponse.json().catch(() => null)) as
