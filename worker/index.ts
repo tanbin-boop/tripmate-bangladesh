@@ -11,7 +11,7 @@ export type AssistantEnv = {
   SUPABASE_ANON_KEY?: string
 }
 
-const DEFAULT_MODEL = 'llama-3.3-70b-versatile'
+const DEFAULT_MODEL = 'openai/gpt-oss-120b'
 const MAX_BODY_BYTES = 8 * 1024
 
 function json(body: unknown, status = 200) {

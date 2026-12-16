@@ -233,7 +233,7 @@ Then apply the guide/admin foundation:
 8. Run `supabase/assistant.sql` to create the AI quota table and `consume_assistant_quota()`.
 9. In Cloudflare → the Worker → **Settings → Variables and Secrets**, add secrets
    `GROQ_API_KEY` and `SUPABASE_ANON_KEY`, and the variable `SUPABASE_URL` (optional
-   `GROQ_MODEL`, default `llama-3.3-70b-versatile`), then redeploy.
+   `GROQ_MODEL`, default `openai/gpt-oss-120b`), then redeploy.
 
 Phase 10/B added the guide self-service policy and the `save_guide_profile` /
 `admin_review_guide` RPCs. Re-run the current `supabase/guides_admin.sql` once if you applied
