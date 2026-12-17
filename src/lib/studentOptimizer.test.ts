@@ -28,6 +28,7 @@ function rec(overrides: Partial<PriceRecord> = {}): PriceRecord {
     lastVerifiedAt: '2026-12-01T12:00:00Z',
     expiresAt: null,
     isActive: true,
+    createdAt: null,
     ...overrides,
   }
 }

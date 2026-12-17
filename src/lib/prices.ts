@@ -58,6 +58,7 @@ export interface PriceRecord {
   lastVerifiedAt: string | null
   expiresAt: string | null
   isActive: boolean
+  createdAt: string | null
 }
 
 type PriceRecordRow = {
@@ -82,6 +83,7 @@ type PriceRecordRow = {
   last_verified_at: string | null
   expires_at: string | null
   is_active: boolean
+  created_at?: string | null
 }
 
 export function toPriceRecord(row: PriceRecordRow): PriceRecord {
@@ -107,6 +109,7 @@ export function toPriceRecord(row: PriceRecordRow): PriceRecord {
     lastVerifiedAt: row.last_verified_at,
     expiresAt: row.expires_at,
     isActive: row.is_active,
+    createdAt: row.created_at ?? null,
   }
 }
 
@@ -309,6 +312,7 @@ export function guideOptions(
         lastVerifiedAt: service.updated_at,
         expiresAt: null,
         isActive: true,
+        createdAt: service.created_at,
       }
       const tier = tierOf(record, now) ?? 'estimated'
       return toOption(record, tier, travellers, 0)
@@ -490,6 +494,39 @@ export function tripSearchLines(
   const local = options.local_transport?.[0]?.lineCost ?? Math.round(stay * 0.18)
 
   return { transport, stay, local, total: transport + stay + local }
+}
+
+/**
+ * Payload for a community submission. The database RLS enforces the same rules;
+ * forcing the fields here too keeps the intent explicit and testable.
+ */
+export function submissionPayload(input: PriceFormInput, userId: string) {
+  return {
+    ...pricePayload(input),
+    source_type: 'community',
+    verification_status: 'pending',
+    submitted_by: userId,
+    verified_by: null,
+    last_verified_at: null,
+  }
+}
+
+export async function submitPriceRecord(input: PriceFormInput, userId: string) {
+  const validationError = validatePriceInput(input)
+  if (validationError) return { error: validationError }
+  const { error } = await supabase.from('price_records').insert(submissionPayload(input, userId))
+  return { error: error ? 'Could not submit this price. Please try again.' : null }
+}
+
+export async function fetchMyPriceSubmissions(userId: string) {
+  const { data, error } = await supabase
+    .from('price_records')
+    .select('*')
+    .eq('submitted_by', userId)
+    .order('created_at', { ascending: false })
+
+  if (error) return { data: [] as PriceRecord[], error: 'Could not load your submissions.' }
+  return { data: (data as PriceRecordRow[]).map(toPriceRecord), error: null }
 }
 
 export async function fetchRoutePrices(destinationSlug: string) {

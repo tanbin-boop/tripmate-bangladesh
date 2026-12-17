@@ -22,8 +22,18 @@ import { fetchPublicGuides } from '../lib/guideDirectory'
 import type { PublicGuide } from '../lib/guideDirectory'
 import { formatBdt, fetchPublicGuideServices } from '../lib/guideServices'
 import type { GuideService } from '../lib/guideServices'
-import { fetchRoutePrices } from '../lib/prices'
-import type { PriceCategory, PriceTier } from '../lib/prices'
+import {
+  fetchMyPriceSubmissions,
+  fetchRoutePrices,
+  submitPriceRecord,
+  validatePriceInput,
+} from '../lib/prices'
+import type {
+  PriceCategory,
+  PriceFormInput,
+  PriceRecord,
+  PriceTier,
+} from '../lib/prices'
 import {
   optimizeStudentBudget,
   type PlanLine,
@@ -145,6 +155,68 @@ export function StudentPlannerPage() {
       active = false
     }
   }, [])
+
+  const [subForm, setSubForm] = useState<PriceFormInput>({
+    category: 'transport',
+    subcategory: '',
+    origin: 'Dhaka',
+    destinationSlug: '',
+    providerName: '',
+    title: '',
+    amountBdt: '',
+    unit: 'per_person',
+    peopleCovered: '1',
+    typicalHours: '',
+    comfortLevel: '',
+    sourceType: 'community',
+    sourceName: '',
+    sourceRef: '',
+    expiresAt: '',
+  })
+  const [subError, setSubError] = useState('')
+  const [subSubmitting, setSubSubmitting] = useState(false)
+  const [mySubmissions, setMySubmissions] = useState<PriceRecord[]>([])
+
+  useEffect(() => {
+    if (!user) return
+    let active = true
+    void (async () => {
+      const result = await fetchMyPriceSubmissions(user.id)
+      if (active) setMySubmissions(result.data)
+    })()
+    return () => {
+      active = false
+    }
+  }, [user])
+
+  function updateSubField(key: keyof PriceFormInput, value: string) {
+    setSubForm((current) => ({ ...current, [key]: value }))
+  }
+
+  async function handleSubmitPrice(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!user) return
+    const validationError = validatePriceInput(subForm)
+    if (validationError) {
+      setSubError(validationError)
+      return
+    }
+    setSubSubmitting(true)
+    setSubError('')
+    const result = await submitPriceRecord(
+      { ...subForm, destinationSlug: subForm.destinationSlug || destinationSlug },
+      user.id,
+    )
+    setSubSubmitting(false)
+    if (result.error) {
+      setSubError(result.error)
+      return
+    }
+    notify(t('sub.thanks'))
+    setSubForm((current) => ({ ...current, title: '', amountBdt: '', sourceName: '', sourceRef: '' }))
+    const refreshed = await fetchMyPriceSubmissions(user.id)
+    setMySubmissions(refreshed.data)
+  }
 
   const destinationName =
     destinations.find((d) => d.id === destinationSlug)?.name ?? destinationSlug
@@ -546,6 +618,236 @@ export function StudentPlannerPage() {
               </div>
             )}
           </div>
+        </div>
+
+        <div className="mt-10 rounded-[1.9rem] border border-line bg-surface p-5 shadow-card sm:p-6">
+          <h2 className="text-[1.45rem] font-extrabold tracking-[-0.03em]">{t('sub.title')}</h2>
+          <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-muted">{t('sub.intro')}</p>
+
+          {user ? (
+            <>
+              <form onSubmit={handleSubmitPrice} noValidate className="mt-5">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="sub-name" className="field-label">{t('sub.name')}</label>
+                    <input
+                      id="sub-name"
+                      type="text"
+                      value={subForm.title}
+                      onChange={(e) => updateSubField('title', e.target.value)}
+                      placeholder="AC bus, Dhaka to Bandarban (one way)"
+                      className="field-control mt-1.5"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="sub-amount" className="field-label">{t('sub.amount')}</label>
+                    <input
+                      id="sub-amount"
+                      type="text"
+                      inputMode="numeric"
+                      value={subForm.amountBdt}
+                      onChange={(e) => updateSubField('amountBdt', e.target.value)}
+                      placeholder="950"
+                      className="field-control mt-1.5"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="sub-category" className="field-label">{t('sub.category')}</label>
+                    <select
+                      id="sub-category"
+                      value={subForm.category}
+                      onChange={(e) => updateSubField('category', e.target.value)}
+                      className="field-control mt-1.5"
+                    >
+                      <option value="transport">Transport</option>
+                      <option value="accommodation">Accommodation</option>
+                      <option value="food">Food</option>
+                      <option value="local_transport">Local transport</option>
+                      <option value="attractions">Attractions</option>
+                      <option value="activities">Activities</option>
+                      <option value="guide_service">Guide service</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="sub-subcategory" className="field-label">{t('sub.subcategory')}</label>
+                    <input
+                      id="sub-subcategory"
+                      type="text"
+                      value={subForm.subcategory}
+                      onChange={(e) => updateSubField('subcategory', e.target.value)}
+                      placeholder="bus, hostel…"
+                      className="field-control mt-1.5"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="sub-destination" className="field-label">{t('search.destination')}</label>
+                    <select
+                      id="sub-destination"
+                      value={subForm.destinationSlug || destinationSlug}
+                      onChange={(e) => updateSubField('destinationSlug', e.target.value)}
+                      className="field-control mt-1.5"
+                    >
+                      {destinations.map((d) => (
+                        <option key={d.id} value={d.id}>{d.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="sub-origin" className="field-label">{t('search.origin')}</label>
+                    <select
+                      id="sub-origin"
+                      value={subForm.origin}
+                      onChange={(e) => updateSubField('origin', e.target.value)}
+                      className="field-control mt-1.5"
+                    >
+                      <option value="">—</option>
+                      {origins.map((place) => (
+                        <option key={place} value={place}>{place}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="sub-unit" className="field-label">{t('sub.unit')}</label>
+                    <select
+                      id="sub-unit"
+                      value={subForm.unit}
+                      onChange={(e) => updateSubField('unit', e.target.value)}
+                      className="field-control mt-1.5"
+                    >
+                      <option value="per_person">per person</option>
+                      <option value="per_person_round_trip">per person round trip</option>
+                      <option value="per_room_night">per room / night</option>
+                      <option value="per_person_night">per person / night</option>
+                      <option value="per_person_day">per person / day</option>
+                      <option value="per_trip">per trip</option>
+                      <option value="per_group">per group</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="sub-covered" className="field-label">{t('sub.peopleCovered')}</label>
+                    <input
+                      id="sub-covered"
+                      type="text"
+                      inputMode="numeric"
+                      value={subForm.peopleCovered}
+                      onChange={(e) => updateSubField('peopleCovered', e.target.value)}
+                      className="field-control mt-1.5"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="sub-provider" className="field-label">{t('sub.provider')}</label>
+                    <input
+                      id="sub-provider"
+                      type="text"
+                      value={subForm.providerName}
+                      onChange={(e) => updateSubField('providerName', e.target.value)}
+                      className="field-control mt-1.5"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="sub-source" className="field-label">{t('sub.sourceName')}</label>
+                    <input
+                      id="sub-source"
+                      type="text"
+                      value={subForm.sourceName}
+                      onChange={(e) => updateSubField('sourceName', e.target.value)}
+                      placeholder="Counter ticket, 12 Nov 2026"
+                      className="field-control mt-1.5"
+                    />
+                    <p className="mt-1 text-[11px] text-muted">{t('sub.sourceHint')}</p>
+                  </div>
+                  <div>
+                    <label htmlFor="sub-hours" className="field-label">{t('sub.hours')}</label>
+                    <input
+                      id="sub-hours"
+                      type="text"
+                      inputMode="decimal"
+                      value={subForm.typicalHours}
+                      onChange={(e) => updateSubField('typicalHours', e.target.value)}
+                      className="field-control mt-1.5"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="sub-comfort" className="field-label">{t('sub.comfort')}</label>
+                    <select
+                      id="sub-comfort"
+                      value={subForm.comfortLevel}
+                      onChange={(e) => updateSubField('comfortLevel', e.target.value)}
+                      className="field-control mt-1.5"
+                    >
+                      <option value="">—</option>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <option key={n} value={n}>{n}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {subError ? (
+                  <p role="alert" className="mt-4 rounded-2xl bg-clay/10 px-4 py-3 text-[12.5px] text-clay">
+                    {subError}
+                  </p>
+                ) : null}
+
+                <button
+                  type="submit"
+                  disabled={subSubmitting}
+                  className="btn btn-dark btn-sm mt-5 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {subSubmitting ? t('sub.submitting') : t('sub.submit')}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </form>
+
+              <h3 className="mt-8 text-[13px] font-extrabold tracking-[0.08em] text-muted uppercase">
+                {t('sub.yourTitle')}
+              </h3>
+              {mySubmissions.length === 0 ? (
+                <p className="mt-2 text-[13px] text-muted">{t('sub.none')}</p>
+              ) : (
+                <ul className="mt-3 divide-y divide-line">
+                  {mySubmissions.map((submission) => (
+                    <li key={submission.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                      <span className="min-w-0">
+                        <span className="block truncate text-[13px] font-bold">{submission.title}</span>
+                        <span className="block text-[11px] text-muted">
+                          {formatBdt(submission.amountBdt)} · {submission.unit.replaceAll('_', ' ')}
+                          {submission.createdAt
+                            ? ` · ${new Date(submission.createdAt).toLocaleDateString('en-GB')}`
+                            : ''}
+                        </span>
+                      </span>
+                      <span
+                        className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[10px] font-bold tracking-[0.08em] uppercase ${
+                          submission.verificationStatus === 'pending'
+                            ? 'bg-warning-soft text-warning'
+                            : submission.verificationStatus === 'verified'
+                              ? 'bg-lime-soft text-brand'
+                              : 'bg-clay/10 text-clay'
+                        }`}
+                      >
+                        {submission.verificationStatus === 'pending'
+                          ? t('sub.pending')
+                          : submission.verificationStatus === 'verified'
+                            ? t('price.tierVerified')
+                            : submission.verificationStatus}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => openAuth('signup')}
+              className="btn btn-dark btn-sm mt-5"
+            >
+              {t('sub.signIn')}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
     </section>

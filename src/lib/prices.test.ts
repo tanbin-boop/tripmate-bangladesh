@@ -5,6 +5,7 @@ import {
   lineCost,
   priceOptions,
   pricePayload,
+  submissionPayload,
   tierOf,
   tripSearchLines,
   validatePriceInput,
@@ -96,6 +97,7 @@ function rec(overrides: Partial<PriceRecord> = {}): PriceRecord {
     lastVerifiedAt: '2026-12-01T12:00:00Z',
     expiresAt: null,
     isActive: true,
+    createdAt: null,
     ...overrides,
   }
 }
@@ -245,6 +247,21 @@ describe('tripSearchLines', () => {
     expect(lines.stay).toBe(2000 * 2 * 2)
     expect(lines.local).toBe(Math.round(8000 * 0.18))
     expect(lines.total).toBe(lines.transport + lines.stay + lines.local)
+  })
+})
+
+describe('submissionPayload', () => {
+  it('forces community/pending/submitter and strips verifier fields', () => {
+    const payload = submissionPayload(
+      { ...validForm, sourceType: 'official' },
+      'user-1',
+    )
+    expect(payload.source_type).toBe('community')
+    expect(payload.verification_status).toBe('pending')
+    expect(payload.submitted_by).toBe('user-1')
+    expect(payload.verified_by).toBeNull()
+    expect(payload.last_verified_at).toBeNull()
+    expect(payload.amount_bdt).toBe(850)
   })
 })
 
