@@ -1,0 +1,182 @@
+import { describe, expect, it } from 'vitest'
+import type { GuideService } from './guideServices'
+import {
+  guideOptions,
+  lineCost,
+  priceOptions,
+  tierOf,
+  type PriceRecord,
+} from './prices'
+
+const NOW = new Date('2026-12-17T12:00:00Z')
+
+function rec(overrides: Partial<PriceRecord> = {}): PriceRecord {
+  return {
+    id: 'r1',
+    category: 'transport',
+    subcategory: null,
+    origin: 'Dhaka',
+    destinationSlug: 'bandarban',
+    providerName: null,
+    title: 'Test fare',
+    amountBdt: 1000,
+    unit: 'per_person',
+    peopleCovered: 1,
+    typicalHours: null,
+    comfortLevel: null,
+    sourceType: 'admin_verified',
+    sourceName: 'test',
+    sourceRef: null,
+    verificationStatus: 'verified',
+    submittedBy: null,
+    verifiedBy: null,
+    lastVerifiedAt: '2026-12-01T12:00:00Z',
+    expiresAt: null,
+    isActive: true,
+    ...overrides,
+  }
+}
+
+describe('lineCost unit math', () => {
+  it('per_person and per_person_round_trip scale by travellers', () => {
+    expect(lineCost({ unit: 'per_person', amountBdt: 1000, peopleCovered: 1 }, 3, 2)).toBe(3000)
+    expect(lineCost({ unit: 'per_person_round_trip', amountBdt: 1500, peopleCovered: 1 }, 2, 2)).toBe(3000)
+  })
+
+  it('per_room_night multiplies rooms (ceil by beds) by nights', () => {
+    // 5 travellers in 2-bed rooms = 3 rooms x 2 nights x 1200
+    expect(lineCost({ unit: 'per_room_night', amountBdt: 1200, peopleCovered: 2 }, 5, 2)).toBe(7200)
+    expect(lineCost({ unit: 'per_room_night', amountBdt: 1200, peopleCovered: 4 }, 4, 1)).toBe(1200)
+    expect(lineCost({ unit: 'per_room_night', amountBdt: 1200, peopleCovered: 2 }, 5, 0)).toBe(0)
+  })
+
+  it('per_person_night and per_person_day scale by travellers and time', () => {
+    expect(lineCost({ unit: 'per_person_night', amountBdt: 800, peopleCovered: 1 }, 4, 2)).toBe(6400)
+    // 2 nights = 3 days of food
+    expect(lineCost({ unit: 'per_person_day', amountBdt: 300, peopleCovered: 1 }, 3, 2)).toBe(2700)
+  })
+
+  it('per_trip is flat; per_group ceilings by people covered', () => {
+    expect(lineCost({ unit: 'per_trip', amountBdt: 5000, peopleCovered: 1 }, 9, 3)).toBe(5000)
+    expect(lineCost({ unit: 'per_group', amountBdt: 4000, peopleCovered: 4 }, 9, 1)).toBe(12000)
+    expect(lineCost({ unit: 'per_group', amountBdt: 4000, peopleCovered: 4 }, 4, 1)).toBe(4000)
+  })
+
+  it('sanitizes degenerate counts instead of producing Infinity/NaN', () => {
+    expect(lineCost({ unit: 'per_person', amountBdt: 1000, peopleCovered: 1 }, 0, 2)).toBe(1000)
+    expect(lineCost({ unit: 'per_person', amountBdt: 1000, peopleCovered: 1 }, NaN, 2)).toBe(1000)
+    expect(lineCost({ unit: 'per_person_day', amountBdt: 300, peopleCovered: 1 }, 2, NaN)).toBe(600)
+  })
+})
+
+describe('tierOf', () => {
+  it('fresh verified prices are verified; old ones go stale by category window', () => {
+    expect(tierOf(rec(), NOW)).toBe('verified')
+    expect(tierOf(rec({ lastVerifiedAt: '2026-05-31T12:00:00Z' }), NOW)).toBe('stale') // 200d transport
+    expect(tierOf(rec({ category: 'accommodation', lastVerifiedAt: '2026-05-31T12:00:00Z' }), NOW)).toBe('verified')
+    expect(tierOf(rec({ category: 'accommodation', lastVerifiedAt: '2025-11-12T12:00:00Z' }), NOW)).toBe('stale') // 400d
+  })
+
+  it('expired verified prices degrade to estimated', () => {
+    expect(tierOf(rec({ expiresAt: '2026-12-01' }), NOW)).toBe('estimated')
+    expect(tierOf(rec({ expiresAt: '2027-01-01' }), NOW)).toBe('verified')
+  })
+
+  it('fixtures and historical prices never claim verified', () => {
+    expect(tierOf(rec({ sourceType: 'fixture', verificationStatus: 'sample' }), NOW)).toBe('sample')
+    expect(tierOf(rec({ verificationStatus: 'sample' }), NOW)).toBe('sample')
+    expect(tierOf(rec({ sourceType: 'historical' }), NOW)).toBe('estimated')
+  })
+
+  it('pending, rejected, and inactive records are unusable', () => {
+    expect(tierOf(rec({ verificationStatus: 'pending' }), NOW)).toBeNull()
+    expect(tierOf(rec({ verificationStatus: 'rejected' }), NOW)).toBeNull()
+    expect(tierOf(rec({ isActive: false }), NOW)).toBeNull()
+  })
+
+  it('verified without a verification date cannot prove freshness', () => {
+    expect(tierOf(rec({ lastVerifiedAt: null }), NOW)).toBe('stale')
+    expect(tierOf(rec({ verificationStatus: 'outdated' }), NOW)).toBe('stale')
+  })
+
+  it('admin-approved community submissions can reach verified', () => {
+    expect(tierOf(rec({ sourceType: 'community', submittedBy: 'u1' }), NOW)).toBe('verified')
+  })
+})
+
+describe('priceOptions', () => {
+  const query = { origin: 'Dhaka', destinationSlug: 'bandarban', travellers: 3, nights: 2 }
+
+  it('filters by destination and route, keeps generic transport', () => {
+    const records = [
+      rec({ id: 'ok' }),
+      rec({ id: 'wrong-dest', destinationSlug: 'sylhet' }),
+      rec({ id: 'wrong-origin', origin: 'Chattogram' }),
+      rec({ id: 'generic', origin: null }),
+    ]
+    const { options } = priceOptions(records, query, NOW)
+    expect(options.transport?.map((o) => o.recordId)).toEqual(['generic', 'ok'])
+  })
+
+  it('orders by tier before price, then by cost', () => {
+    const records = [
+      rec({ id: 'sample-cheap', sourceType: 'fixture', verificationStatus: 'sample', amountBdt: 100 }),
+      rec({ id: 'verified-expensive', amountBdt: 900 }),
+      rec({ id: 'verified-cheap', amountBdt: 500 }),
+    ]
+    const { options } = priceOptions(records, query, NOW)
+    expect(options.transport?.map((o) => o.recordId)).toEqual([
+      'verified-cheap',
+      'verified-expensive',
+      'sample-cheap',
+    ])
+    expect(options.transport?.[0].lineCost).toBe(1500)
+    expect(options.transport?.[0].perPerson).toBe(500)
+  })
+
+  it('reports required-category gaps only', () => {
+    const records = [rec(), rec({ id: 's', category: 'accommodation' })]
+    const { gaps } = priceOptions(records, query, NOW)
+    expect(gaps).toEqual(['food', 'local_transport'])
+    expect(gaps).not.toContain('activities')
+  })
+})
+
+describe('guideOptions adapter', () => {
+  const base: GuideService = {
+    id: 'svc1',
+    guide_id: 'g1',
+    title: 'Hills Walk',
+    description: null,
+    pricing_type: 'per_person',
+    price_bdt: 2500,
+    duration_hours: null,
+    min_people: 1,
+    max_people: 10,
+    included: [],
+    excluded: [],
+    is_active: true,
+    created_at: '2026-12-01T12:00:00Z',
+    updated_at: '2026-12-01T12:00:00Z',
+  }
+
+  it('prices per-person services by group and flat services once', () => {
+    const perPerson = guideOptions([base], 3, NOW)
+    expect(perPerson[0].lineCost).toBe(7500)
+    expect(perPerson[0].tier).toBe('verified')
+    expect(perPerson[0].category).toBe('guide_service')
+
+    const flat = guideOptions([{ ...base, pricing_type: 'full_day', price_bdt: 6000 }], 8, NOW)
+    expect(flat[0].lineCost).toBe(6000)
+  })
+
+  it('hourly services cost price x listed duration; inactive excluded', () => {
+    const hourly = guideOptions(
+      [{ ...base, pricing_type: 'hourly', price_bdt: 500, duration_hours: 4 }],
+      2,
+      NOW,
+    )
+    expect(hourly[0].lineCost).toBe(2000)
+    expect(guideOptions([{ ...base, is_active: false }], 2, NOW)).toEqual([])
+  })
+})
