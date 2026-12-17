@@ -542,6 +542,7 @@ export const bn: Partial<typeof en> = {
   'cat.local': 'স্থানীয় পরিবহন',
   'cat.activities': 'কার্যকলাপ',
   'cat.reserve': 'জরুরি রিজার্ভ',
+  'cat.localActivities': 'স্থানীয় পরিবহন ও কার্যকলাপ',
   'map.unavailable': 'মানচিত্র এখন পাওয়া যাচ্ছে না।',
   'map.defaultLabel': 'মানচিত্র',
   'dest.metaTitle': 'সব গন্তব্য',

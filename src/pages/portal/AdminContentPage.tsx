@@ -486,7 +486,7 @@ export function AdminContentPage() {
                       </div>
                       <p className="mt-1 text-[11px] text-muted">
                         /{destination.slug} · {destination.category}
-                        {destination.starting_from != null ? ` · from ৳${Number(destination.starting_from).toLocaleString('en-IN')}` : ''}
+                        {destination.starting_from != null ? ` · from ৳${Number(destination.starting_from).toLocaleString('en-US')}` : ''}
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center gap-2">

@@ -169,7 +169,7 @@ export function AdminBookingsPage() {
                 </div>
               </div>
               <p className="shrink-0 text-[15px] font-extrabold tracking-[-0.02em]">
-                ৳{booking.agreed_price_bdt.toLocaleString('en-IN')}
+                ৳{booking.agreed_price_bdt.toLocaleString('en-US')}
               </p>
             </li>
           ))}

@@ -25,7 +25,7 @@ import { Modal } from '../components/ui/Modal'
 import { Reveal } from '../components/ui/Reveal'
 import { useToast } from '../components/ui/toast'
 import { useAuth } from '../context/auth'
-import { bookingStatusText, resolve, statusText, useLanguage } from '../context/language'
+import { bookingStatusText, budgetItemText, resolve, statusText, useLanguage } from '../context/language'
 import type { Lang } from '../context/language'
 import { origins } from '../data/destinations'
 import { useDestinations } from '../hooks/useDestinations'
@@ -674,7 +674,7 @@ export function TripDetails() {
     if (budgetItems.length > 0) {
       lines.push('', t('trip.budgetShare'))
       for (const item of budgetItems) {
-        lines.push(`${item.label ?? item.category}: ${taka(Number(item.amount))}`)
+        lines.push(`${budgetItemText(item.category, item.label ?? null, lang)}: ${taka(Number(item.amount))}`)
       }
       lines.push(`${t('trip.total')}: ${taka(estimatedTotal)}`)
     }
@@ -757,7 +757,7 @@ export function TripDetails() {
                 {budgetItems.map((item) => (
                   <tr key={item.id}>
                     <td className="border-b border-line/70 py-1.5 capitalize">
-                      {item.label ?? item.category}
+                      {budgetItemText(item.category, item.label ?? null, lang)}
                     </td>
                     <td className="border-b border-line/70 py-1.5 text-right">
                       {taka(Number(item.amount))}
@@ -1416,7 +1416,7 @@ export function TripDetails() {
                       className="flex items-center justify-between gap-3 border-b border-white/10 py-2.5 text-[12.5px]"
                     >
                       <span className="capitalize text-cream/60">
-                        {item.label ?? item.category}
+                        {budgetItemText(item.category, item.label ?? null, lang)}
                       </span>
                       <span className="font-bold tabular-nums">{taka(Number(item.amount))}</span>
                     </li>

@@ -550,6 +550,7 @@ export const en = {
   'cat.local': 'Local transport',
   'cat.activities': 'Activities',
   'cat.reserve': 'Emergency reserve',
+  'cat.localActivities': 'Local & activities',
   'map.unavailable': 'Map unavailable right now.',
   'map.defaultLabel': 'Map',
   'dest.metaTitle': 'All destinations',

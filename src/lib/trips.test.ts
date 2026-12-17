@@ -1,5 +1,22 @@
 import { describe, expect, it } from 'vitest'
-import { neighborSwap, validateItineraryInput, validateTripPatch } from './trips'
+import { neighborSwap, tripBudgetAmounts, validateItineraryInput, validateTripPatch } from './trips'
+
+describe('tripBudgetAmounts', () => {
+  it('splits stay into accommodation + food with no loss', () => {
+    for (const stay of [0, 1, 999, 10001, 123456]) {
+      const rows = tripBudgetAmounts({ transport: 500, stay, local: 250 })
+      const accommodation = rows.find((r) => r.category === 'accommodation')!.amount
+      const food = rows.find((r) => r.category === 'food')!.amount
+      expect(accommodation + food).toBe(stay)
+    }
+  })
+
+  it('rows sum to transport + stay + local (the value saved as trips.budget)', () => {
+    const rows = tripBudgetAmounts({ transport: 1234, stay: 10001, local: 777 })
+    expect(rows.reduce((sum, r) => sum + r.amount, 0)).toBe(1234 + 10001 + 777)
+    expect(rows).toHaveLength(4)
+  })
+})
 
 describe('validateTripPatch', () => {
   it('accepts a valid patch', () => {

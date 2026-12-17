@@ -108,6 +108,20 @@ export function budgetCategoryText(id: string, lang: Lang): string {
   return key ? resolve(key, lang) : id
 }
 
+// Saved budget_items use DB categories + stored English labels. Localize the
+// well-known planner categories; keep personalized labels (e.g. "Guide: …").
+const BUDGET_ITEM_KEYS: Record<string, TranslationKey> = {
+  transport: 'cat.transport',
+  accommodation: 'cat.stay',
+  food: 'cat.food',
+}
+
+export function budgetItemText(category: string, label: string | null, lang: Lang): string {
+  if (category === 'activities') return resolve('cat.localActivities', lang)
+  const key = BUDGET_ITEM_KEYS[category]
+  return key ? resolve(key, lang) : (label ?? category)
+}
+
 export type LanguageContextValue = {
   lang: Lang
   setLang: (lang: Lang) => void

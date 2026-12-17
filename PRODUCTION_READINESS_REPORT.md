@@ -262,3 +262,28 @@ Fresh-database restore executed locally: replayed all migrations into a second d
 5. **Optional tiny cleanup:** remove dormant `confirmed` from frontend (recommendation above; needs your go-ahead). Analytics stays off until launch by design.
 
 **No production data was modified in this phase; the only code change is the `setup.sql` warning comment. No booking behavior was changed.**
+
+---
+
+# Budget System Audit (2026-12-17)
+
+Full report: **`BUDGET_SYSTEM_AUDIT.md`**. Summary of classifications against the original concept:
+
+| Concept feature | Classification |
+|---|---|
+| Standard trip budget estimation | ✅ Fully implemented and tested |
+| Fixed-budget planning | ⚠️ Partially implemented (homepage widget provably within budget; planner page compares + tips, no auto-fit) |
+| Student-budget planning | ⚠️ Partially implemented (`budget` preset is the student profile; no "student" label exists) |
+| Dynamic budget recalculation | ⚠️ Partially implemented (planners live-recalculate ✅; saved trips static except guide sync) |
+| Per-person / group calculations | ✅ Fully implemented and tested |
+| Estimated vs. actual spending | ❌ **Missing** (no actuals tracking anywhere; `itinerary_items.cost` substrate exists but connects to nothing) |
+| Transport/accommodation/food/activities/guide integration | ✅ Fully implemented and tested (guide sync re-verified in local staging) |
+
+**Four genuine defects found and fixed during the audit** (115/115 tests, lint + build green):
+
+1. Saved-trip headline total could differ from the sum of its own budget lines by up to ৳25 (homepage round-to-50 preview value was stored). Now `trips.budget` = exact line sum via new pure `tripBudgetAmounts()`.
+2. `estimateBudget` returned `Infinity`/`NaN` for zero/negative/NaN travellers or nights (latent — UI steppers clamp today). Domain now floors counts ≥ 1 / ≥ 0.
+3. Saved-trip budget line labels were always English, even in Bengali mode. Now localized via `budgetItemText()` (+1 key both languages); personalized `Guide: …` labels preserved.
+4. Currency grouping was inconsistent (`en-IN` lakh grouping on 4 pages vs canonical `en-US` in `formatBdt`) — same amount rendered two ways. Standardized to `en-US`.
+
+**Prioritized plan for the gaps** (detail in `BUDGET_SYSTEM_AUDIT.md` §9): P1 estimated-vs-actual (design decision first), P2 recalculate saved-trip estimates on edit, P3 unify the two estimation engines (homepage formula ≠ planner formula), P4 fixed-budget auto-fit + Student preset label, P5 require destination prices in admin content (NULL→0 latent edge), P6 Dashboard "Planned spend" includes completed trips (semantics). No production data was modified; no interface was redesigned.

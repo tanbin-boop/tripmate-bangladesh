@@ -85,7 +85,11 @@ function roundTo50(value: number) {
 }
 
 export function estimateBudget(input: BudgetInput): BudgetEstimate {
-  const { destination, travellers, nights } = input
+  const { destination } = input
+  // Domain guard: degenerate counts (0/negative/NaN from typed inputs) must never
+  // poison totals with Infinity/NaN. UI steppers already clamp; this is the backstop.
+  const travellers = Math.max(1, Math.floor(Number(input.travellers)) || 1)
+  const nights = Math.max(0, Math.floor(Number(input.nights)) || 0)
   const days = nights + 1
   const originFactor = input.origin === 'Dhaka' ? 1 : 1.12
 

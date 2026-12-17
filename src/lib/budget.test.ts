@@ -58,6 +58,29 @@ describe('estimateBudget', () => {
   })
 })
 
+describe('estimateBudget edge cases', () => {
+  it('treats zero, negative, and NaN travellers as one traveller', () => {
+    const one = estimateBudget(baseInput({ travellers: 1 }))
+    for (const bad of [0, -3, NaN]) {
+      const est = estimateBudget(baseInput({ travellers: bad }))
+      expect(est.total).toBe(one.total)
+      expect(Number.isFinite(est.perPerson)).toBe(true)
+      expect(est.perPerson).toBe(est.total)
+    }
+  })
+
+  it('treats zero and NaN nights as a day trip (days=1, perDay=total)', () => {
+    for (const bad of [0, NaN]) {
+      const est = estimateBudget(baseInput({ nights: bad }))
+      expect(est.days).toBe(1)
+      expect(est.perDay).toBe(est.total)
+      expect(est.categories.find((c) => c.id === 'stay')?.amount).toBe(0)
+    }
+    const negative = estimateBudget(baseInput({ nights: -2 }))
+    expect(negative.days).toBe(1)
+  })
+})
+
 describe('detectStyle', () => {
   it('recognises each preset', () => {
     for (const style of Object.keys(stylePresets) as Array<keyof typeof stylePresets>) {

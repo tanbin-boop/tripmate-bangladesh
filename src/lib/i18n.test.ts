@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextLang, parseLang, resolve } from '../context/language'
+import { budgetItemText, nextLang, parseLang, resolve } from '../context/language'
 import { bn } from './locales/bn'
 import { en } from './locales/en'
 
@@ -30,6 +30,20 @@ describe('sweep coverage', () => {
     expect(resolve('hero.titleAccent', 'bn')).toBe('পরিকল্পিত')
     expect(resolve('footer.budgetPlanner', 'bn')).toBe('বাজেট পরিকল্পনাকারী')
     expect(resolve('search.submit', 'bn')).toBe('আমার ভ্রমণ খুঁজুন')
+  })
+})
+
+describe('budgetItemText', () => {
+  it('localizes saved budget line categories', () => {
+    expect(budgetItemText('transport', 'Transport', 'bn')).toBe('পরিবহন')
+    expect(budgetItemText('accommodation', 'Accommodation', 'en')).toBe('Accommodation')
+    expect(budgetItemText('activities', 'Local & activities', 'en')).toBe('Local & activities')
+    expect(budgetItemText('activities', 'Local & activities', 'bn')).toBe('স্থানীয় পরিবহন ও কার্যকলাপ')
+  })
+
+  it('keeps personalized guide labels and unknown fallbacks', () => {
+    expect(budgetItemText('guide', 'Guide: Hills Walk', 'bn')).toBe('Guide: Hills Walk')
+    expect(budgetItemText('other', null, 'en')).toBe('other')
   })
 })
 

@@ -128,7 +128,7 @@ export function AdminTripsPage() {
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
                   <p className="text-[15px] font-extrabold tracking-[-0.02em]">
-                    {trip.budget != null ? `৳${Number(trip.budget).toLocaleString('en-IN')}` : '—'}
+                    {trip.budget != null ? `৳${Number(trip.budget).toLocaleString('en-US')}` : '—'}
                   </p>
                 </div>
               </div>

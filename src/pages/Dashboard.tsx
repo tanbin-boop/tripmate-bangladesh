@@ -101,7 +101,7 @@ export function Dashboard() {
     { label: t('dash.memberSince'), value: memberSince, icon: UserRound, to: '/profile' },
     {
       label: t('dash.plannedSpend'),
-      value: `৳${plannedSpend.toLocaleString('en-IN')}`,
+      value: `৳${plannedSpend.toLocaleString('en-US')}`,
       icon: Wallet,
       to: '/saved-trips',
     },
