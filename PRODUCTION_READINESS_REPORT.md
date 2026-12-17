@@ -172,3 +172,93 @@ No ❌ Failed items. Nothing was classified "Verified working" on code existence
 ---
 
 *End of audit. No production data was modified and no features were changed during this audit.*
+
+---
+
+# Addendum — Final Pre-Launch Verification (2026-12-17)
+
+**Method:** a local staging Postgres (embedded PostgreSQL 19, `docs/staging/harness.mjs`) with minimal stubs for Supabase's `auth`/`storage` schemas ran the **real repo SQL files** (`setup.sql`, `guides_admin.sql`, `admin_setup.sql`, `assistant.sql`) and executed 37 assertions against genuine RLS/RPC/constraint behavior. Production databases were not touched. Cloud-staging provisioning (new Supabase/Cloudflare/Groq accounts) is an owner step — the full runbook is now in `docs/STAGING.md`. This addendum uses five classifications: **Production verified** · **Staging verified (local)** · **Verified by code inspection** · **Not tested** · **Requires manual configuration**.
+
+## Phase 1 — Migration safety (F1): ✅ Staging verified (local), finding confirmed
+
+| Test | Result |
+|---|---|
+| Fresh install (setup → guides_admin → admin user → admin_setup → assistant) | ✅ `is_admin()` reads `user_roles`; RLS on all 18 tables; GiST constraint present; buckets correct (`guide-documents` private); 8 core RPCs exist; signup trigger creates profile + `traveler` role |
+| F1 reproduction (re-run `setup.sql` alone) | ✅ Reproduced: `is_admin()` silently reverts to legacy `profiles.role`; a `user_roles`-only admin then evaluates **false** |
+| Mitigation (re-run `guides_admin.sql`) | ✅ `is_admin()` restored to `user_roles`, admin evaluates true again |
+| Idempotency (full sequence twice) | ✅ Whole sequence re-runs cleanly; final `is_admin()` is the `user_roles` version |
+
+**Verdict:** the intended authorization logic is retained **iff** the documented order is followed, with `guides_admin.sql` last among schema files. One genuine fix applied during this phase: a 5-line ORDER WARNING comment at the top of `supabase/setup.sql` (comment only, zero behavior change; harness re-run 37/37 after the edit). The deeper fix (removing the legacy definition from `setup.sql`) remains unsafe — `user_roles` may not exist on a fresh install — so the process guardrail stands.
+
+## Phase 2 — Staging test environment: ⚠️ Pack prepared, cloud provisioning = manual
+
+Created in-repo (no secrets, no production data):
+- `docs/STAGING.md` — complete runbook (Supabase project, SQL order with F1 warning, Auth URL/redirect settings, Cloudflare Worker staging, separate Groq key, Phase 3 checklist, teardown).
+- `.env.staging.example` — frontend env template (placeholders only).
+- `wrangler.staging.jsonc` — staging Worker template (`SUPABASE_URL` placeholder to fill; secrets stay in dashboard).
+- `docs/staging/harness.mjs` — the local staging harness from Phase 1/3/4 (verified runnable from the repo: 37/37).
+
+**Requires manual configuration (owner):** create the staging Supabase project, staging Worker, and staging Groq key per the runbook. An agent cannot create these accounts or hold the keys.
+
+## Phase 3 — Live workflow testing: ✅ Staging verified at SQL layer · 🔍 HTTP/UI layer not tested
+
+Executed against the local staging Postgres with real RLS (non-owner role + `auth.uid()` stub), exercising the actual RPCs the app calls:
+
+| Workflow item | Local staging result |
+|---|---|
+| Guide self-join role + `save_guide_profile` application | ✅ |
+| Guide service creation (RLS own-row) | ✅ |
+| Admin approval (`admin_review_guide`) → publicly listed status | ✅ |
+| Traveller trip creation (RLS) | ✅ |
+| Booking request — price server-computed (2000 × 3 = 6000 BDT, client cannot influence) | ✅ |
+| Guide acceptance → trip budget gains `Guide: …` line + total recalculates | ✅ |
+| Traveller attempting to accept own booking | ✅ Blocked (`You cannot update this booking`) |
+| Review before completion | ✅ Blocked |
+| Double-accept | ✅ Blocked (`Only pending requests…`) |
+| Overlap: create over accepted dates | ✅ Blocked (`already booked`) |
+| Overlap: second acceptance of overlapping pending | ✅ Blocked (GiST exclusion) |
+| Completion → review once (5★) → second review blocked | ✅ |
+| Cancelling a completed booking | ✅ Blocked |
+| Accepted booking cancelled by traveller → budget line removed, status `cancelled` | ✅ |
+| AI quota function: 20 allowed, 21st denied | ✅ (SQL layer) |
+| Storage: guide writes own documents folder; traveller writing into guide folder denied | ✅ (after enabling RLS on the stub `storage.objects`, matching Supabase's default) |
+| Anon role: destinations readable, trips denied | ✅ |
+
+**Not tested (blocked on cloud staging):** real GoTrue registration/login/session, password-reset email delivery, React UI flows, Groq live success response, Worker↔Supabase↔Groq end-to-end. The 12-step owner checklist is in `docs/STAGING.md` (Phase 3 checklist) — it mirrors exactly the assertions already proven at SQL layer, so cloud-staging execution is a confirmation pass, not exploration.
+
+## Phase 4 — Backup and restoration: ✅ Staging verified (local) · ⚠️ Cloud restore = manual
+
+Fresh-database restore executed locally: replayed all migrations into a second database, copied all 17 application tables' rows (destination FKs remapped by slug; `auth.users` copied so trigger-created rows reconciled), then compared counts per table — **every count matched**, restored `is_admin()` intact, review row survived intact. This proves the documented restore path (schema from repo SQL + data copy). Cloud point-in-time restore and storage-object restore remain owner-manual (dashboard features; procedure in the original report §7) — **Requires manual configuration** to confirm the backup schedule is enabled and to rehearse once in staging.
+
+## Phase 5 — Launch configuration review
+
+| Item | State | Action |
+|---|---|---|
+| Supabase redirect allowlist | Code sends resets to `${VITE_SITE_URL \|\| origin}/reset-password`; signup sets no `emailRedirectTo` (dashboard Site URL governs confirmation links) | **Requires manual configuration:** set Site URL to the live Worker URL and allowlist `<site>/reset-password` (values listed in `docs/STAGING.md`; unverifiable from repo) |
+| Email confirmation | Code already handles both states: `needsConfirmation: !data.session` shows the "check your email" notice; an `email not confirmed` auth-error mapping exists and is unit-tested | No code change needed; flipping the dashboard toggle is safe. Recommended ON before public launch |
+| SMTP | Password reset uses Supabase built-in mailer (rate-limited; free tier often team-only recipients) | **Requires manual configuration:** free Resend/SendGrid/Brevo SMTP in dashboard before launch (Phase 2 runbook covers staging first) |
+| Worker secrets | Production verified present (live 401-vs-503 probes); staging needs its own set | **Requires manual configuration** for staging (runbook) |
+| Production env vars | Bundle verified wired to the real project (prior audit) | ✅ |
+| Dormant `confirmed` status | Reachable nowhere: no RPC or UI sets it; SQL only consumes it (checks, GiST predicate, overlap queries); frontend carries it in the status type, label map, admin filter, counts, and cancel-button conditions | **Recommendation (no change made):** remove `confirmed` from the **frontend** (type union, label, admin filter option, accepted+confirmed counting) in a tiny follow-up commit — zero behavior change since it's unreachable, and it kills a perpetually-empty admin filter. **Keep** the DB check-constraint/GiST values (removing them needs a migration for no functional gain). Implement only on approval |
+
+## Final classification summary
+
+| Area | Production verified | Staging verified (local) | Code inspection | Not tested | Manual config |
+|---|---|---|---|---|---|
+| Hosting / SPA / headers / manifest / SW | ✅ | | | | |
+| Assistant API routing + auth gate (negative paths) | ✅ | | | | |
+| Public reads / anon denial (REST) | ✅ | ✅ | | | |
+| Migrations fresh install + upgrade + idempotency (F1) | | ✅ | | | |
+| SQL lifecycle: book→accept→complete→review→cancel, invalid transitions, overlaps, quota, storage RLS | | ✅ | | | |
+| Auth UI flows, email delivery, Groq live success, Worker end-to-end | | | ✅ (prior: code) | 🔍 needs cloud staging | |
+| Redirect allowlist, email confirmation toggle, SMTP, backup schedule | | | | | ⚠️ dashboard |
+
+## Remaining launch blockers (owner actions, in order)
+
+1. **Cloud staging provisioning** per `docs/STAGING.md` (Supabase project + Worker + Groq key), then run its 12-step Phase 3 checklist (~30 min) to convert the 🔍 rows to staging-verified.
+2. **Supabase dashboard:** set Site URL + allowlist `<site>/reset-password`; enable email confirmation (code-ready); configure free SMTP (Resend/SendGrid/Brevo) so password resets reach real users.
+3. **Confirm backup schedule** is enabled (dashboard) and rehearse one cloud restore in staging.
+4. **Bengali proofread** — hand `docs/BENGALI_PROOFREAD.md` to a native speaker (still pending).
+5. **Optional tiny cleanup:** remove dormant `confirmed` from frontend (recommendation above; needs your go-ahead). Analytics stays off until launch by design.
+
+**No production data was modified in this phase; the only code change is the `setup.sql` warning comment. No booking behavior was changed.**

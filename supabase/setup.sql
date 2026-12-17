@@ -1,3 +1,9 @@
+-- ORDER WARNING: always run supabase/guides_admin.sql AFTER this file, and re-run
+-- it if this file is ever re-run alone. This file defines is_admin() against the
+-- legacy profiles.role column; guides_admin.sql replaces it with the user_roles-based
+-- definition. Re-running only this file silently downgrades admin authorization
+-- (audit finding F1; see PRODUCTION_READINESS_REPORT.md).
+
 create extension if not exists pgcrypto;
 
 create table if not exists public.profiles (
