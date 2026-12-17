@@ -16,6 +16,8 @@ proven in the local harness). If anything looks wrong, re-run `guides_admin.sql`
    (use a staging-only email you control)
 4. `supabase/admin_setup.sql` — **edit the `admin_email` line first** to your staging admin email
 5. `supabase/assistant.sql`
+6. `supabase/prices.sql` — structured price database (real-price system Phase 1);
+   seeds clearly-labelled sample fixtures from destination base prices. Safe to re-run.
 
 ## Supabase (staging project)
 

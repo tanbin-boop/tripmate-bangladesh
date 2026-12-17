@@ -353,6 +353,56 @@ ok(def2.includes('user_roles'), 'restore: is_admin() intact in restored database
 const rev2 = (await q2(`select rating from public.reviews where booking_id=$1`, [bk])).rows[0]
 ok(rev2?.rating === 5, 'restore: review row survived with rating 5')
 
+
+// ---------- PHASE 1 (prices): schema, fixtures, RLS ----------
+section('Phase 1 (prices) — price_records schema, sample fixtures, RLS')
+await asPostgres()
+try {
+  await root.query(read('prices.sql'))
+  ok(true, 'prices: migration applies cleanly')
+} catch (e) { ok(false, 'prices: migration applies cleanly', e.message.split('\n')[0]) }
+const prRls = await q(`select relrowsecurity from pg_class where relname='price_records'`)
+ok(prRls.rows[0]?.relrowsecurity === true, 'prices: RLS enabled on price_records')
+const fixtures = await q(`select count(*)::int c from public.price_records where source_type='fixture'`)
+ok(fixtures.rows[0].c === 45, 'prices: 45 sample fixtures seeded (9 destinations x 5 categories)', 'got ' + fixtures.rows[0].c)
+const fixtureLabels = await q(`select count(*)::int c from public.price_records where source_type='fixture' and verification_status='sample'`)
+ok(fixtureLabels.rows[0].c === 45, 'prices: every fixture labelled sample')
+
+await q(`insert into public.price_records (category,title,amount_bdt,unit,source_type,source_name,verification_status,submitted_by)
+  values ('transport','Pending community test',100,'per_person','community','test','pending',$1)`, [T])
+await q(`insert into public.price_records (category,title,amount_bdt,unit,source_type,source_name,verification_status,last_verified_at)
+  values ('transport','Verified test fare',500,'per_person','admin_verified','test','verified',now())`)
+await asRole('anon')
+const anonCount = (await q(`select count(*)::int c from public.price_records`)).rows[0].c
+ok(anonCount === 46, 'prices RLS: anon sees fixtures + verified only (pending hidden)', 'got ' + anonCount)
+await asPostgres()
+
+await expectErr(() => q(`insert into public.price_records (category,title,amount_bdt,unit,source_type,verification_status)
+  values ('spaceship','bad',1,'per_person','fixture','sample')`), 'check', 'prices: invalid category rejected')
+await expectErr(() => q(`insert into public.price_records (category,title,amount_bdt,unit,source_type,verification_status)
+  values ('transport','bad',-5,'per_person','fixture','sample')`), 'check', 'prices: negative amount rejected')
+
+await setUid(T)
+const pendingOk = await q(`insert into public.price_records (category,title,amount_bdt,unit,source_type,verification_status,submitted_by)
+  values ('food','User submitted lunch tip',300,'per_person_day','community','pending',$1) returning id`, [T])
+ok(!!pendingOk.rows[0].id, 'prices RLS: traveller can submit pending community price')
+await expectErr(() => q(`insert into public.price_records (category,title,amount_bdt,unit,source_type,verification_status,submitted_by)
+  values ('transport','Forged official',1,'per_person','official','verified',$1)`, [T]),
+  'row-level security', 'prices RLS: traveller cannot forge verified/official price')
+const upd = await q(`update public.price_records set amount_bdt=1 where source_type='fixture'`)
+ok(upd.rowCount === 0, 'prices RLS: traveller cannot edit existing prices', 'rowCount=' + upd.rowCount)
+
+await setUid(ADMIN)
+const admUpd = await q(`update public.price_records set title=title || ' (checked)' where source_type='fixture' and destination_slug='bandarban' and category='transport'`)
+ok(admUpd.rowCount === 1, 'prices RLS: admin can edit prices')
+await asPostgres()
+
+try {
+  await root.query(read('prices.sql'))
+  const fixtures2 = await q(`select count(*)::int c from public.price_records where source_type='fixture'`)
+  ok(fixtures2.rows[0].c === 45, 'prices: migration idempotent (no duplicate fixtures)', 'got ' + fixtures2.rows[0].c)
+} catch (e) { ok(false, 'prices: migration idempotent', e.message.split('\n')[0]) }
+
 console.log(`\nRESULT: ${pass} passed, ${fail} failed`)
 await db2.end()
 await root.end()
