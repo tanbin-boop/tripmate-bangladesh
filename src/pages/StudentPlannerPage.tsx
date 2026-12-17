@@ -1,0 +1,554 @@
+import {
+  AlertCircle,
+  ArrowRight,
+  CalendarDays,
+  Minus,
+  Plus,
+  ShieldCheck,
+  Users,
+} from 'lucide-react'
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Reveal } from '../components/ui/Reveal'
+import { useToast } from '../components/ui/toast'
+import { useAuth } from '../context/auth'
+import { useAuthModal } from '../context/auth-modal'
+import { useLanguage } from '../context/language'
+import type { TranslationKey } from '../lib/locales/en'
+import { destinations, origins } from '../data/destinations'
+import { usePageMeta } from '../hooks/usePageMeta'
+import { fetchPublicGuides } from '../lib/guideDirectory'
+import type { PublicGuide } from '../lib/guideDirectory'
+import { formatBdt, fetchPublicGuideServices } from '../lib/guideServices'
+import type { GuideService } from '../lib/guideServices'
+import { fetchRoutePrices } from '../lib/prices'
+import type { PriceCategory, PriceTier } from '../lib/prices'
+import {
+  optimizeStudentBudget,
+  type PlanLine,
+  type StudentOptimizerResult,
+  type StudentPlan,
+} from '../lib/studentOptimizer'
+import { saveStudentPlan } from '../lib/trips'
+
+const CATEGORY_LABEL_KEYS: Partial<Record<PriceCategory, TranslationKey>> = {
+  transport: 'cat.transport',
+  accommodation: 'cat.stay',
+  food: 'cat.food',
+  local_transport: 'cat.local',
+  activities: 'cat.activities',
+  attractions: 'cat.activities',
+  guide_service: 'stu.guideCategory',
+}
+
+const TIER_LABEL_KEYS: Record<PriceTier, TranslationKey> = {
+  verified: 'price.tierVerified',
+  stale: 'price.tierStale',
+  estimated: 'price.tierEstimated',
+  sample: 'price.tierSample',
+}
+
+const TIER_STYLES: Record<PriceTier, string> = {
+  verified: 'bg-lime-soft text-brand',
+  stale: 'bg-warning-soft text-warning',
+  estimated: 'bg-canvas text-muted ring-1 ring-line',
+  sample: 'bg-surface text-muted ring-1 ring-line',
+}
+
+function taka(value: number) {
+  return `৳${value.toLocaleString('en-US')}`
+}
+
+function Stepper({
+  icon: Icon,
+  label,
+  value,
+  min,
+  max,
+  suffix,
+  onChange,
+}: {
+  icon: typeof Users
+  label: string
+  value: number
+  min: number
+  max: number
+  suffix: string
+  onChange: (value: number) => void
+}) {
+  return (
+    <div className="field-shell">
+      <span className="field-label">{label}</span>
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex items-center gap-2">
+          <Icon className="h-4 w-4 text-accent" aria-hidden="true" />
+          <span className="text-[15px] font-extrabold tabular-nums">{value}</span>
+          <span className="text-[10.5px] font-medium text-muted">{suffix}</span>
+        </span>
+        <span className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => onChange(Math.max(min, value - 1))}
+            disabled={value <= min}
+            aria-label={`Decrease ${label}`}
+            className="grid h-7 w-7 place-items-center rounded-lg bg-canvas text-muted ring-1 ring-line transition hover:bg-lime-soft hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onChange(Math.min(max, value + 1))}
+            disabled={value >= max}
+            aria-label={`Increase ${label}`}
+            className="grid h-7 w-7 place-items-center rounded-lg bg-forest text-cream transition hover:bg-pine disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </span>
+      </div>
+    </div>
+  )
+}
+
+export function StudentPlannerPage() {
+  const { t } = useLanguage()
+  const { user } = useAuth()
+  const { openAuth } = useAuthModal()
+  const { notify } = useToast()
+  const navigate = useNavigate()
+
+  usePageMeta({ title: t('stu.metaTitle'), description: t('stu.metaDesc'), path: '/student-planner' })
+
+  const [origin, setOrigin] = useState<string>('Dhaka')
+  const [destinationSlug, setDestinationSlug] = useState<string>(destinations[0]?.id ?? '')
+  const [budget, setBudget] = useState(8000)
+  const [travellers, setTravellers] = useState(3)
+  const [nights, setNights] = useState(2)
+  const [reservePct, setReservePct] = useState(10)
+  const [transportPref, setTransportPref] = useState('')
+  const [stayPref, setStayPref] = useState('')
+  const [includeActivities, setIncludeActivities] = useState(true)
+  const [guides, setGuides] = useState<PublicGuide[]>([])
+  const [guideId, setGuideId] = useState('')
+  const [result, setResult] = useState<StudentOptimizerResult | null>(null)
+  const [loadError, setLoadError] = useState('')
+  const [generating, setGenerating] = useState(false)
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    fetchPublicGuides().then((fetched) => {
+      if (active) setGuides(fetched.data)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const destinationName =
+    destinations.find((d) => d.id === destinationSlug)?.name ?? destinationSlug
+
+  async function handleGenerate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setGenerating(true)
+    setLoadError('')
+
+    const [priceResult, servicesResult] = await Promise.all([
+      fetchRoutePrices(destinationSlug),
+      guideId
+        ? fetchPublicGuideServices(guideId)
+        : Promise.resolve({ data: [] as GuideService[], error: null }),
+    ])
+
+    setGenerating(false)
+
+    if (priceResult.error) {
+      setResult(null)
+      setLoadError(t('stu.loadError'))
+      return
+    }
+
+    const optimizerResult = optimizeStudentBudget(
+      {
+        origin,
+        destinationSlug,
+        totalBudgetBdt: budget,
+        travellers,
+        nights,
+        reservePct: reservePct / 100,
+        preferences: {
+          transportSubcategory: transportPref || undefined,
+          staySubcategory: stayPref || undefined,
+          includeActivities,
+          includeGuide: Boolean(guideId),
+        },
+      },
+      priceResult.data,
+      servicesResult.data,
+    )
+    setResult(optimizerResult)
+  }
+
+  async function handleSave(plan: StudentPlan) {
+    if (!user) {
+      notify(t('stu.signInToSave'))
+      openAuth('signup')
+      return
+    }
+    setSaving(true)
+    const saved = await saveStudentPlan(user.id, {
+      origin,
+      destinationSlug,
+      destinationName,
+      travellers,
+      plan,
+    })
+    setSaving(false)
+    if (saved.error || !saved.tripId) {
+      notify(saved.error ?? t('stu.loadError'))
+      return
+    }
+    notify(t('stu.savedToast'))
+    navigate(`/trip/${saved.tripId}`)
+  }
+
+  function tierPill(tier: PriceTier) {
+    return (
+      <span
+        className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[9px] font-bold tracking-[0.08em] uppercase ${TIER_STYLES[tier]}`}
+      >
+        {t(TIER_LABEL_KEYS[tier])}
+      </span>
+    )
+  }
+
+  function planLines(plan: StudentPlan): PlanLine[] {
+    return [
+      plan.transport,
+      plan.stay,
+      ...(plan.food ? [plan.food] : []),
+      ...(plan.local ? [plan.local] : []),
+      ...plan.activities,
+      ...(plan.guide ? [plan.guide] : []),
+    ]
+  }
+
+  function categoryLabel(line: PlanLine): string {
+    const key = CATEGORY_LABEL_KEYS[line.category]
+    return key ? t(key) : line.title
+  }
+
+  function planCard(plan: StudentPlan, heading: string, isBest: boolean) {
+    const tiers = planLines(plan).map((line) => line.tier)
+    return (
+      <article
+        key={`${plan.transport.recordId}-${plan.stay.recordId}-${heading}`}
+        className={`rounded-[1.5rem] border bg-surface p-5 shadow-card sm:p-6 ${
+          isBest ? 'border-accent' : 'border-line'
+        }`}
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className="text-[16px] font-extrabold tracking-[-0.03em]">{heading}</h3>
+            <p className="mt-1 text-[12px] leading-relaxed text-muted">{plan.rankReason}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleSave(plan)}
+            disabled={saving}
+            className="btn btn-dark btn-sm disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {t('stu.savePlan')}
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <ul className="mt-4 divide-y divide-line">
+          {planLines(plan).map((line) => (
+            <li key={`${line.recordId}-${line.category}-${line.title}`} className="flex items-start justify-between gap-3 py-2.5">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold tracking-[0.12em] text-muted uppercase">
+                  {categoryLabel(line)}
+                </p>
+                <p className="mt-0.5 truncate text-[13px] font-semibold">{line.title}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-1.5">
+                  {tierPill(line.tier)}
+                  {line.sourceName ? (
+                    <span className="text-[10px] text-muted">{line.sourceName}</span>
+                  ) : null}
+                  {line.lastVerifiedAt ? (
+                    <span className="text-[10px] text-muted">
+                      {new Date(line.lastVerifiedAt).toLocaleDateString('en-GB')}
+                    </span>
+                  ) : null}
+                </p>
+              </div>
+              <span className="shrink-0 text-[13.5px] font-extrabold tabular-nums">
+                {formatBdt(line.lineCost)}
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4 text-[12px] sm:grid-cols-4">
+          <div>
+            <p className="font-bold tracking-[0.1em] text-muted uppercase">{t('trip.estimatedTotal')}</p>
+            <p className="mt-1 text-[15px] font-extrabold tabular-nums">{formatBdt(plan.totalCost)}</p>
+          </div>
+          <div>
+            <p className="font-bold tracking-[0.1em] text-muted uppercase">{t('trip.perTraveller')}</p>
+            <p className="mt-1 text-[15px] font-extrabold tabular-nums">{formatBdt(plan.perPerson)}</p>
+          </div>
+          <div>
+            <p className="font-bold tracking-[0.1em] text-muted uppercase">{t('cat.reserve')}</p>
+            <p className="mt-1 text-[15px] font-extrabold tabular-nums">{formatBdt(plan.reserveBdt)}</p>
+          </div>
+          <div>
+            <p className="font-bold tracking-[0.1em] text-muted uppercase">{t('bp2.remaining')}</p>
+            <p className="mt-1 text-[15px] font-extrabold tabular-nums">{formatBdt(plan.remainingBdt)}</p>
+          </div>
+        </div>
+        {tiers.includes('sample') ? (
+          <p className="mt-3 rounded-xl bg-canvas px-3 py-2 text-[11px] leading-relaxed text-muted">
+            {t('stu.sampleWarn')}
+          </p>
+        ) : null}
+        {tiers.includes('stale') ? (
+          <p className="mt-3 rounded-xl bg-warning-soft px-3 py-2 text-[11px] leading-relaxed text-warning">
+            {t('stu.staleWarn')}
+          </p>
+        ) : null}
+      </article>
+    )
+  }
+
+  return (
+    <section className="bg-canvas pt-28 pb-20 md:pt-32 md:pb-28">
+      <div className="container-x">
+        <Reveal>
+          <span className="eyebrow inline-flex items-center gap-2.5 text-accent">
+            <span className="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/25" aria-hidden="true" />
+            {t('stu.metaTitle')}
+          </span>
+          <h1 className="mt-4 max-w-3xl text-[clamp(2rem,4vw,3.1rem)] leading-[1.03] font-extrabold tracking-[-0.045em]">
+            {t('stu.titleStart')}{' '}
+            <span className="serif-accent text-accent">{t('stu.titleAccent')}</span>
+          </h1>
+          <p className="mt-4 max-w-2xl text-[14.5px] leading-relaxed text-muted">{t('stu.intro')}</p>
+        </Reveal>
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-[0.92fr_1.08fr] lg:items-start">
+          <Reveal>
+            <form
+              onSubmit={handleGenerate}
+              className="rounded-[1.9rem] border border-line bg-surface p-5 shadow-card sm:p-6"
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="stu-origin" className="field-label">{t('search.origin')}</label>
+                  <select
+                    id="stu-origin"
+                    value={origin}
+                    onChange={(e) => setOrigin(e.target.value)}
+                    className="field-control mt-1.5"
+                  >
+                    {origins.map((place) => (
+                      <option key={place} value={place}>{place}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="stu-destination" className="field-label">{t('search.destination')}</label>
+                  <select
+                    id="stu-destination"
+                    value={destinationSlug}
+                    onChange={(e) => setDestinationSlug(e.target.value)}
+                    className="field-control mt-1.5"
+                  >
+                    {destinations.map((d) => (
+                      <option key={d.id} value={d.id}>{d.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <label htmlFor="stu-budget" className="field-label">{t('stu.budget')}</label>
+                    <span className="text-[15px] font-extrabold tabular-nums">{taka(budget)}</span>
+                  </div>
+                  <input
+                    id="stu-budget"
+                    type="range"
+                    min={1000}
+                    max={200000}
+                    step={500}
+                    value={budget}
+                    onChange={(e) => setBudget(Number(e.target.value))}
+                    aria-valuetext={taka(budget)}
+                    className="budget-range mt-3 w-full"
+                  />
+                </div>
+
+                <Stepper
+                  icon={Users}
+                  label={t('trip.travellers')}
+                  value={travellers}
+                  min={1}
+                  max={12}
+                  suffix={t(travellers === 1 ? 'trip.person' : 'trip.people')}
+                  onChange={setTravellers}
+                />
+                <Stepper
+                  icon={CalendarDays}
+                  label={t('bp.nights')}
+                  value={nights}
+                  min={0}
+                  max={14}
+                  suffix={t(nights === 1 ? 'bp.nightOne' : 'bp.nightMany')}
+                  onChange={setNights}
+                />
+
+                <div className="sm:col-span-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <label htmlFor="stu-reserve" className="field-label inline-flex items-center gap-1.5">
+                      <ShieldCheck className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                      {t('cat.reserve')}
+                    </label>
+                    <span className="text-[13px] font-extrabold tabular-nums">{reservePct}%</span>
+                  </div>
+                  <input
+                    id="stu-reserve"
+                    type="range"
+                    min={0}
+                    max={30}
+                    step={5}
+                    value={reservePct}
+                    onChange={(e) => setReservePct(Number(e.target.value))}
+                    aria-valuetext={`${reservePct}%`}
+                    className="budget-range mt-3 w-full"
+                  />
+                  <p className="mt-1.5 text-[11px] text-muted">
+                    {t('stu.reserveHint').replace('{pct}', `${reservePct}`)}
+                  </p>
+                </div>
+
+                <div>
+                  <label htmlFor="stu-transport-pref" className="field-label">{t('stu.transportPref')}</label>
+                  <select
+                    id="stu-transport-pref"
+                    value={transportPref}
+                    onChange={(e) => setTransportPref(e.target.value)}
+                    className="field-control mt-1.5"
+                  >
+                    <option value="">{t('stu.any')}</option>
+                    <option value="bus">Bus</option>
+                    <option value="train">Train</option>
+                    <option value="launch">Launch</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="stu-stay-pref" className="field-label">{t('stu.stayPref')}</label>
+                  <select
+                    id="stu-stay-pref"
+                    value={stayPref}
+                    onChange={(e) => setStayPref(e.target.value)}
+                    className="field-control mt-1.5"
+                  >
+                    <option value="">{t('stu.any')}</option>
+                    <option value="hostel">Hostel</option>
+                    <option value="guesthouse">Guesthouse</option>
+                    <option value="hotel">Hotel</option>
+                    <option value="resort">Resort</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="stu-guide" className="field-label">{t('stu.guide')}</label>
+                  <select
+                    id="stu-guide"
+                    value={guideId}
+                    onChange={(e) => setGuideId(e.target.value)}
+                    className="field-control mt-1.5"
+                  >
+                    <option value="">{t('stu.guideNone')}</option>
+                    {guides.map((guide) => (
+                      <option key={guide.id} value={guide.id}>
+                        {guide.display_name}
+                        {guide.starting_price_bdt != null ? ` — from ${formatBdt(guide.starting_price_bdt)}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <label className="flex items-center gap-2.5 self-end pb-2 text-[13px] font-semibold text-ink">
+                  <input
+                    type="checkbox"
+                    checked={includeActivities}
+                    onChange={(e) => setIncludeActivities(e.target.checked)}
+                    className="h-4 w-4"
+                  />
+                  {t('stu.activities')}
+                </label>
+              </div>
+
+              {loadError ? (
+                <p role="alert" className="mt-4 rounded-2xl bg-clay/10 px-4 py-3 text-[12.5px] text-clay">
+                  {loadError}
+                </p>
+              ) : null}
+
+              <button
+                type="submit"
+                disabled={generating}
+                className="btn btn-dark btn-sm mt-5 w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              >
+                {generating ? t('stu.generating') : t('stu.generate')}
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </form>
+          </Reveal>
+
+          <div className="grid gap-5">
+            {result?.feasible ? (
+              <>
+                {planCard(result.plan, t('stu.bestPlan'), true)}
+                {result.alternatives.map((plan) => planCard(plan, t('stu.alternative'), false))}
+              </>
+            ) : result ? (
+              <div className="rounded-[1.5rem] border border-line bg-surface p-5 shadow-card sm:p-6">
+                <p className="inline-flex items-center gap-2 text-[15px] font-extrabold text-clay">
+                  <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                  {t('stu.noPlanTitle')}
+                </p>
+                <p className="mt-2 text-[13px] leading-relaxed text-muted">
+                  {result.reason === 'invalid-budget'
+                    ? t('stu.reasonInvalid')
+                    : result.reason === 'missing-data'
+                      ? result.suggestions[0]
+                      : `${t('stu.budget')}: ${formatBdt(budget)} · ${t('cat.reserve')}: ${formatBdt(result.reserveBdt)}`}
+                </p>
+                {result.minimumSupportedBudgetBdt != null ? (
+                  <p className="mt-3 text-[13px] font-bold">
+                    {t('stu.minBudgetTpl').replace('{amount}', formatBdt(result.minimumSupportedBudgetBdt))}
+                  </p>
+                ) : null}
+                {result.suggestions.length > 0 ? (
+                  <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-muted">
+                    {result.suggestions.map((suggestion) => (
+                      <li key={suggestion}>{suggestion}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ) : (
+              <div className="rounded-[1.5rem] border border-dashed border-line bg-surface p-8 text-center text-[13px] leading-relaxed text-muted">
+                {t('stu.intro')}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+

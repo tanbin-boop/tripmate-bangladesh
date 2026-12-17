@@ -318,6 +318,9 @@ export function BudgetPlannerPage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
+              <Link to="/student-planner" className="btn btn-light btn-sm">
+                {t('nav.studentPlanner')}
+              </Link>
               <Link to="/destinations" className="btn btn-light btn-sm">
                 {t('hero.browseDestinations')}
               </Link>

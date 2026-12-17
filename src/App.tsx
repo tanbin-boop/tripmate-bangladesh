@@ -37,6 +37,9 @@ const PlanTrip = lazy(() => import('./pages/PlanTrip').then((m) => ({ default: m
 const BudgetPlannerPage = lazy(() =>
   import('./pages/BudgetPlannerPage').then((m) => ({ default: m.BudgetPlannerPage })),
 )
+const StudentPlannerPage = lazy(() =>
+  import('./pages/StudentPlannerPage').then((m) => ({ default: m.StudentPlannerPage })),
+)
 const SearchResults = lazy(() =>
   import('./pages/SearchResults').then((m) => ({ default: m.SearchResults })),
 )
@@ -162,6 +165,7 @@ function App() {
                     <Route path="destinations/:slug" element={<DestinationDetails />} />
                     <Route path="plan-trip" element={<PlanTrip />} />
                     <Route path="budget-planner" element={<BudgetPlannerPage />} />
+                    <Route path="student-planner" element={<StudentPlannerPage />} />
                     <Route path="search-results" element={<SearchResults />} />
                     <Route path="trip/:id" element={<TripDetails />} />
                     <Route path="itinerary/:id" element={<ItineraryPlanner />} />

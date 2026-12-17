@@ -50,6 +50,7 @@ export function Navbar({ onOpenAuth }: NavbarProps) {
     { label: t('nav.guides'), to: '/guides', id: 'guides' },
     { label: t('nav.destinations'), to: '/destinations', id: 'destinations' },
     { label: t('nav.planTrip'), to: '/plan-trip', id: 'plan-trip' },
+    { label: t('nav.studentPlanner'), to: '/student-planner', id: 'student-planner' },
     { label: t('nav.howItWorks'), to: '/#how-it-works', id: 'how-it-works' },
     { label: t('nav.aboutUs'), to: '/#about', id: 'about' },
   ]

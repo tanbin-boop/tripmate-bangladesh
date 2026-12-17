@@ -1,5 +1,51 @@
 import { describe, expect, it } from 'vitest'
-import { neighborSwap, tripBudgetAmounts, validateItineraryInput, validateTripPatch } from './trips'
+import type { StudentPlan } from './studentOptimizer'
+import {
+  neighborSwap,
+  studentPlanBudgetRows,
+  tripBudgetAmounts,
+  validateItineraryInput,
+  validateTripPatch,
+} from './trips'
+
+const samplePlan: StudentPlan = {
+  transport: { recordId: 't1', category: 'transport', title: 'Bus', tier: 'sample', lineCost: 3600, sourceName: null, lastVerifiedAt: null },
+  stay: { recordId: 's1', category: 'accommodation', title: 'Hostel', tier: 'sample', lineCost: 1500, sourceName: null, lastVerifiedAt: null },
+  food: { recordId: 'f1', category: 'food', title: 'Food', tier: 'sample', lineCost: 1200, sourceName: null, lastVerifiedAt: null },
+  local: { recordId: 'l1', category: 'local_transport', title: 'Local', tier: 'sample', lineCost: 600, sourceName: null, lastVerifiedAt: null },
+  activities: [{ recordId: 'a1', category: 'activities', title: 'Boat trip', tier: 'estimated', lineCost: 1000, sourceName: null, lastVerifiedAt: null }],
+  guide: { recordId: 'g1', category: 'guide_service', title: 'Hills Walk', tier: 'verified', lineCost: 3000, sourceName: 'Guide service listing', lastVerifiedAt: '2026-12-01' },
+  totalCost: 10900,
+  perPerson: 3633,
+  reserveBdt: 800,
+  usableBudgetBdt: 7200,
+  remainingBdt: 0,
+  score: 0.8,
+  scoreParts: { affordability: 1, time: 0.5, comfort: 0.5, value: 0.5 },
+  rankReason: 'test',
+  gaps: [],
+}
+
+describe('studentPlanBudgetRows', () => {
+  it('maps plan lines onto DB categories and preserves the total', () => {
+    const rows = studentPlanBudgetRows(samplePlan)
+    expect(rows.map((r) => r.category)).toEqual([
+      'transport',
+      'accommodation',
+      'food',
+      'activities',
+      'activities',
+      'guide',
+    ])
+    expect(rows.reduce((sum, r) => sum + r.amount, 0)).toBe(samplePlan.totalCost)
+  })
+
+  it('omits absent optional lines', () => {
+    const rows = studentPlanBudgetRows({ ...samplePlan, guide: null, activities: [] })
+    expect(rows).toHaveLength(4)
+    expect(rows.some((r) => r.category === 'guide')).toBe(false)
+  })
+})
 
 describe('tripBudgetAmounts', () => {
   it('splits stay into accommodation + food with no loss', () => {
