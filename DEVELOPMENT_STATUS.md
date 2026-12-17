@@ -485,3 +485,14 @@ Never put the `service_role` / secret key in the frontend.
 - Verify: toggle dark mode on desktop and mobile (persists after reload), open a saved trip,
   click “Suggest a plan”, review the preview, “Add N to itinerary”, and confirm the daily
   limit returns a friendly message after 20 requests.
+
+**Real-price budget system** (implemented 2026-12-17; audits in `REAL_PRICE_SYSTEM_AUDIT.md`,
+design in `STUDENT_BUDGET_ARCHITECTURE.md`)
+- `supabase/prices.sql` run in production: `price_records` with 45 labelled sample fixtures
+  (owner ran it; verified live via REST probes). Engine in `src/lib/prices.ts`, optimizer in
+  `src/lib/studentOptimizer.ts`, admin page `/admin/prices`, student planner `/student-planner`,
+  community submissions flow through pending review. Budget planner + homepage migrated onto
+  the engine with legacy fallback. Docs: `REAL_PRICE_SYSTEM.md`, `STUDENT_BUDGET_OPTIMIZER.md`,
+  `PRICE_DATA_SOURCES.md`, `PRICE_ADMIN_GUIDE.md`, `ZERO_COST_DEPENDENCIES.md`.
+- Next: replace fixtures with verified fares (admin, per `PRICE_ADMIN_GUIDE.md`); localize the
+  optimizer's English suggestion sentences (known small leftover).

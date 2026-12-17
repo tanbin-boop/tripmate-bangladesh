@@ -164,6 +164,15 @@ describe('tierOf', () => {
     expect(tierOf(rec({ verificationStatus: 'outdated' }), NOW)).toBe('stale')
   })
 
+  it('admin-verified fixtures promote out of the sample tier', () => {
+    expect(
+      tierOf(rec({ sourceType: 'fixture', verificationStatus: 'verified' }), NOW),
+    ).toBe('verified')
+    expect(
+      tierOf(rec({ sourceType: 'fixture', verificationStatus: 'outdated' }), NOW),
+    ).toBe('stale')
+  })
+
   it('admin-approved community submissions can reach verified', () => {
     expect(tierOf(rec({ sourceType: 'community', submittedBy: 'u1' }), NOW)).toBe('verified')
   })

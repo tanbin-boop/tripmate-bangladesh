@@ -141,9 +141,18 @@ export function tierOf(
 ): PriceTier | null {
   if (!record.isActive) return null
   if (record.verificationStatus === 'pending' || record.verificationStatus === 'rejected') return null
-  if (record.sourceType === 'fixture' || record.verificationStatus === 'sample') return 'sample'
+  if (record.verificationStatus === 'sample') return 'sample'
   if (record.sourceType === 'historical') return 'estimated'
+  if (
+    record.sourceType === 'fixture' &&
+    record.verificationStatus !== 'verified' &&
+    record.verificationStatus !== 'outdated'
+  ) {
+    return 'sample'
+  }
 
+  // An admin-verified row earns the verified family even if it began as a fixture:
+  // clicking Verify in the admin UI must actually promote the price.
   if (record.verificationStatus === 'verified' || record.verificationStatus === 'outdated') {
     if (record.expiresAt && new Date(`${record.expiresAt}T00:00:00`).getTime() < now.getTime()) {
       return 'estimated'
