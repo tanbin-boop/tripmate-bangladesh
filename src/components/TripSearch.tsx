@@ -16,6 +16,7 @@ import {
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { destinationNames, findDestination, origins } from '../data/destinations'
+import { toDateKey } from '../lib/calendar'
 import { useLanguage } from '../context/language'
 import type { TripDraft } from '../lib/trips'
 
@@ -33,10 +34,7 @@ type FormErrors = {
 
 const DAY = 86_400_000
 
-function toISODate(date: Date) {
-  return date.toISOString().slice(0, 10)
-}
-
+// Local calendar keys only: toISOString() is UTC and lags a day near local midnight.
 function addDays(date: Date, days: number) {
   const next = new Date(date)
   next.setDate(next.getDate() + days)
@@ -57,10 +55,10 @@ function taka(value: number) {
 
 export function TripSearch({ destination, onDestinationChange, onSavePlan }: TripSearchProps) {
   const { t } = useLanguage()
-  const [todayISO] = useState(() => toISODate(new Date()))
+  const [todayISO] = useState(() => toDateKey(new Date()))
   const [origin, setOrigin] = useState('Dhaka')
-  const [departure, setDeparture] = useState(() => toISODate(addDays(new Date(), 14)))
-  const [returnDate, setReturnDate] = useState(() => toISODate(addDays(new Date(), 16)))
+  const [departure, setDeparture] = useState(() => toDateKey(addDays(new Date(), 14)))
+  const [returnDate, setReturnDate] = useState(() => toDateKey(addDays(new Date(), 16)))
   const [travellers, setTravellers] = useState(2)
   const [errors, setErrors] = useState<FormErrors>({})
   const [result, setResult] = useState<TripDraft | null>(null)
@@ -295,7 +293,7 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
                     setDeparture(next)
                     setErrors((current) => ({ ...current, departure: undefined }))
                     if (next && returnDate && returnDate < next) {
-                      setReturnDate(toISODate(addDays(new Date(`${next}T00:00:00`), 2)))
+                      setReturnDate(toDateKey(addDays(new Date(`${next}T00:00:00`), 2)))
                     }
                     clearResult()
                   }}

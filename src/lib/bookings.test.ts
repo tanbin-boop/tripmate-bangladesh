@@ -41,19 +41,31 @@ describe('booking helpers', () => {
         { service, startDate: '2026-11-30', endDate: '2026-12-01', travellers: 2 },
         '2026-12-01',
       ),
-    ).toContain('today onward')
+    ).toEqual({ code: 'startPast' })
     expect(
       validateBookingRequest(
         { service, startDate: '2026-12-02', endDate: '2026-12-01', travellers: 2 },
         '2026-12-01',
       ),
-    ).toContain('end date')
+    ).toEqual({ code: 'endBeforeStart' })
     expect(
       validateBookingRequest(
         { service, startDate: '2026-12-01', endDate: '2026-12-01', travellers: 5 },
         '2026-12-01',
       ),
-    ).toContain('up to 4')
+    ).toEqual({ code: 'travellersMax', max: 4 })
+    expect(
+      validateBookingRequest(
+        { service, startDate: '2026-12-01', endDate: '2026-12-01', travellers: 2.5 },
+        '2026-12-01',
+      ),
+    ).toEqual({ code: 'travellersWhole' })
+    expect(
+      validateBookingRequest(
+        { service: null, startDate: '2026-12-01', endDate: '2026-12-01', travellers: 2 },
+        '2026-12-01',
+      ),
+    ).toEqual({ code: 'service' })
   })
 
   it('labels and tones every booking status', () => {

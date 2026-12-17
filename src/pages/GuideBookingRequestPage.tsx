@@ -23,7 +23,7 @@ import {
   formatBookingDateRange,
   validateBookingRequest,
 } from '../lib/bookings'
-import type { BookableTrip } from '../lib/bookings'
+import type { BookableTrip, BookingValidationIssue } from '../lib/bookings'
 import { formatDateKey, todayKey } from '../lib/calendar'
 import { fetchPublicGuide } from '../lib/guideDirectory'
 import type { PublicGuide } from '../lib/guideDirectory'
@@ -52,6 +52,7 @@ export function GuideBookingRequestPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [formError, setFormError] = useState('')
+  const [validationIssue, setValidationIssue] = useState<BookingValidationIssue | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   usePageMeta({
@@ -111,7 +112,34 @@ export function GuideBookingRequestPage() {
     services.find((service) => service.id === selectedServiceId) ?? null
   const total = selectedService ? bookingTotal(selectedService, travellers) : null
 
+  function messageFor(issue: BookingValidationIssue): string {
+    switch (issue.code) {
+      case 'travellersMin':
+        return t('req.errTravellersMinTpl').replace('{min}', String(issue.min))
+      case 'travellersMax':
+        return t('req.errTravellersMaxTpl').replace('{max}', String(issue.max))
+      case 'service':
+        return t('req.errService')
+      case 'dates':
+        return t('req.errDates')
+      case 'startPast':
+        return t('req.errStartPast')
+      case 'endBeforeStart':
+        return t('req.errEndBeforeStart')
+      case 'travellersWhole':
+        return t('req.errTravellersWhole')
+      case 'travellersMinOne':
+        return t('req.errTravellersMinOne')
+    }
+  }
+
+  function clearValidation() {
+    setFormError('')
+    setValidationIssue(null)
+  }
+
   function changeService(id: string) {
+    clearValidation()
     setSelectedServiceId(id)
     const service = services.find((item) => item.id === id)
     if (service) {
@@ -122,6 +150,7 @@ export function GuideBookingRequestPage() {
   }
 
   function changeStartDate(value: string) {
+    clearValidation()
     setStartDate(value)
     if (value && (!endDate || endDate < value)) setEndDate(value)
   }
@@ -146,9 +175,11 @@ export function GuideBookingRequestPage() {
     })
 
     if (validationError) {
-      setFormError(validationError)
+      setValidationIssue(validationError)
+      setFormError(messageFor(validationError))
       return
     }
+    setValidationIssue(null)
 
     if (!guideId || !selectedService) return
 
@@ -293,6 +324,7 @@ export function GuideBookingRequestPage() {
         <div className="mt-6 grid gap-5 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
           <form
             onSubmit={handleSubmit}
+            noValidate
             className="rounded-[1.75rem] border border-line bg-surface p-5 shadow-card sm:p-7"
           >
             <div className="grid gap-4">
@@ -351,6 +383,12 @@ export function GuideBookingRequestPage() {
                     min={todayKey()}
                     onChange={(event) => changeStartDate(event.target.value)}
                     className="field-control mt-1.5"
+                    aria-invalid={
+                      validationIssue?.code === 'dates' || validationIssue?.code === 'startPast'
+                        ? true
+                        : undefined
+                    }
+                    aria-describedby={validationIssue ? 'booking-form-error' : undefined}
                     required
                   />
                 </label>
@@ -360,8 +398,18 @@ export function GuideBookingRequestPage() {
                     type="date"
                     value={endDate}
                     min={startDate || todayKey()}
-                    onChange={(event) => setEndDate(event.target.value)}
+                    onChange={(event) => {
+                      clearValidation()
+                      setEndDate(event.target.value)
+                    }}
                     className="field-control mt-1.5"
+                    aria-invalid={
+                      validationIssue?.code === 'dates' ||
+                      validationIssue?.code === 'endBeforeStart'
+                        ? true
+                        : undefined
+                    }
+                    aria-describedby={validationIssue ? 'booking-form-error' : undefined}
                     required
                   />
                 </label>
@@ -382,10 +430,18 @@ export function GuideBookingRequestPage() {
                   <input
                     type="number"
                     value={travellers}
+                    step={1}
                     min={selectedService?.min_people ?? 1}
                     max={selectedService?.max_people ?? 1}
-                    onChange={(event) => setTravellers(Number(event.target.value))}
+                    onChange={(event) => {
+                      clearValidation()
+                      setTravellers(Number(event.target.value))
+                    }}
                     className="field-control mt-1.5"
+                    aria-invalid={
+                      validationIssue?.code.startsWith('travellers') ? true : undefined
+                    }
+                    aria-describedby={validationIssue ? 'booking-form-error' : undefined}
                     required
                   />
                   {selectedService ? (
@@ -415,6 +471,7 @@ export function GuideBookingRequestPage() {
 
               {formError ? (
                 <p
+                  id="booking-form-error"
                   role="alert"
                   className="rounded-2xl bg-clay/10 px-4 py-3 text-[12px] leading-relaxed text-clay"
                 >

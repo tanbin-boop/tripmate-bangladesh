@@ -37,9 +37,12 @@ export function MapCard({ pins, label }: { pins: MapPin[]; label?: string }) {
       })
 
       const latLngs = currentPins.map((pin) => {
+        // Pin labels are content data; bind as text so a label can never inject markup.
+        const popup = document.createElement('span')
+        popup.textContent = pin.label
         L.marker([pin.lat, pin.lng], { icon })
           .addTo(map as import('leaflet').Map)
-          .bindPopup(pin.label)
+          .bindPopup(popup)
         return [pin.lat, pin.lng] as [number, number]
       })
 

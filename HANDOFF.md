@@ -104,13 +104,16 @@ Known admin limits to keep repeating honestly:
    `GROQ_MODEL`), redeploy, then test dark-mode persistence and one assistant suggestion.
 2. **Analytics switch-on reminder** at launch/promotion (see above).
 3. **Native-speaker proofread of Bengali** (full traveller-facing sweep shipped; portals stay English).
+   Working list generated at `docs/BENGALI_PROOFREAD.md` — send it to a native speaker,
+   then apply the corrections column back into `bn.ts` / data files.
 4. **Full suspension gating** (SQL change to respond/cancel/review RPCs) if abuse appears.
 5. **Custom SMTP** for password-reset email volume (built-in mailer is rate-limited).
 6. **Search upgrade** when listings pass ~50.
 7. Minor deferreds per phase reviews (recorded in git history/specs): activity page
    swallows profile-fetch errors; inactive report-card hide-state staleness;
-   fractional traveller validation; UTC "next trip" midnight edge; map a11y
-   (`role="img"`), popup HTML labels, touch-scroll over maps.
+   map a11y (`role="img"`) and touch-scroll over maps. (Fixed: fractional traveller
+   validation + localized booking errors, UTC "next trip"/TripSearch midnight edge,
+   map popup labels bound as text — see git history.)
 
 ## Owner-only pending items
 

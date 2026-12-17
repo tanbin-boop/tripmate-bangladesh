@@ -110,6 +110,11 @@ export function formatBookingDateRange(startDate: string, endDate: string) {
   return `${formatDateKey(startDate)} – ${formatDateKey(endDate)}`
 }
 
+export type BookingValidationIssue =
+  | { code: 'service' | 'dates' | 'startPast' | 'endBeforeStart' | 'travellersWhole' | 'travellersMinOne' }
+  | { code: 'travellersMin'; min: number }
+  | { code: 'travellersMax'; max: number }
+
 export function validateBookingRequest(
   input: {
     service: Pick<GuideService, 'min_people' | 'max_people'> | null
@@ -118,21 +123,18 @@ export function validateBookingRequest(
     travellers: number
   },
   today = todayKey(),
-) {
-  if (!input.service) return 'Choose a service first.'
-  if (!input.startDate || !input.endDate) return 'Choose your travel dates.'
-  if (input.startDate < today) return 'Choose a start date from today onward.'
-  if (input.endDate < input.startDate) {
-    return 'The end date must be on or after the start date.'
-  }
-  if (!Number.isInteger(input.travellers) || input.travellers < 1) {
-    return 'Choose at least one traveller.'
-  }
+): BookingValidationIssue | null {
+  if (!input.service) return { code: 'service' }
+  if (!input.startDate || !input.endDate) return { code: 'dates' }
+  if (input.startDate < today) return { code: 'startPast' }
+  if (input.endDate < input.startDate) return { code: 'endBeforeStart' }
+  if (!Number.isInteger(input.travellers)) return { code: 'travellersWhole' }
+  if (input.travellers < 1) return { code: 'travellersMinOne' }
   if (input.travellers < input.service.min_people) {
-    return `This service needs at least ${input.service.min_people} travellers.`
+    return { code: 'travellersMin', min: input.service.min_people }
   }
   if (input.travellers > input.service.max_people) {
-    return `This service accepts up to ${input.service.max_people} travellers.`
+    return { code: 'travellersMax', max: input.service.max_people }
   }
   return null
 }

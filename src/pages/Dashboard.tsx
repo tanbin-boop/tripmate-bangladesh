@@ -13,6 +13,7 @@ import { Reveal } from '../components/ui/Reveal'
 import { useAuth } from '../context/auth'
 import { roleText, useLanguage } from '../context/language'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { todayKey } from '../lib/calendar'
 import { supabase } from '../lib/supabase'
 
 export function Dashboard() {
@@ -32,7 +33,7 @@ export function Dashboard() {
     let active = true
 
     async function load() {
-      const today = new Date().toISOString().slice(0, 10)
+      const today = todayKey()
       const [trips, saved, bookings, spendRows, nextTripResult] = await Promise.all([
         supabase.from('trips').select('id', { count: 'exact', head: true }).eq('user_id', userId),
         supabase
