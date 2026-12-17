@@ -465,6 +465,33 @@ export async function setPriceActive(id: string, active: boolean) {
   return { error: error ? 'Could not update this price.' : null }
 }
 
+/**
+ * Homepage draft lines (transport / stay / local) from the engine, falling back
+ * to the legacy base-fare math per line when no record exists. Total is the exact
+ * sum, matching what createTrip persists as budget lines.
+ */
+export function tripSearchLines(
+  records: PriceRecord[],
+  query: PriceQuery,
+  fallback: { transportFromDhaka: number; perPersonPerNight: number },
+  now: Date = new Date(),
+): { transport: number; stay: number; local: number; total: number } {
+  const counts = sanitizeCounts(query.travellers, query.nights)
+  const originFactor = query.origin === 'Dhaka' ? 1 : 1.12
+
+  const fallbackTransport = Math.round(
+    fallback.transportFromDhaka * counts.travellers * originFactor,
+  )
+  const fallbackStay = fallback.perPersonPerNight * counts.nights * counts.travellers
+
+  const { options } = priceOptions(records, query, now)
+  const transport = options.transport?.[0]?.lineCost ?? fallbackTransport
+  const stay = options.accommodation?.[0]?.lineCost ?? fallbackStay
+  const local = options.local_transport?.[0]?.lineCost ?? Math.round(stay * 0.18)
+
+  return { transport, stay, local, total: transport + stay + local }
+}
+
 export async function fetchRoutePrices(destinationSlug: string) {
   const { data, error } = await supabase
     .from('price_records')

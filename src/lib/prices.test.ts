@@ -6,6 +6,7 @@ import {
   priceOptions,
   pricePayload,
   tierOf,
+  tripSearchLines,
   validatePriceInput,
   verificationPatch,
   type PriceFormInput,
@@ -201,6 +202,49 @@ describe('priceOptions', () => {
     const { gaps } = priceOptions(records, query, NOW)
     expect(gaps).toEqual(['food', 'local_transport'])
     expect(gaps).not.toContain('activities')
+  })
+})
+
+describe('tripSearchLines', () => {
+  const query = { origin: 'Dhaka', destinationSlug: 'coxs-bazar', travellers: 2, nights: 3 }
+  const fallback = { transportFromDhaka: 1600, perPersonPerNight: 1800 }
+
+  it('uses legacy base-fare math when no records exist', () => {
+    const lines = tripSearchLines([], query, fallback, NOW)
+    expect(lines.transport).toBe(3200)
+    expect(lines.stay).toBe(1800 * 3 * 2)
+    expect(lines.local).toBe(Math.round(1800 * 3 * 2 * 0.18))
+    expect(lines.total).toBe(lines.transport + lines.stay + lines.local)
+  })
+
+  it('applies the non-Dhaka origin factor only to fallback transport', () => {
+    const lines = tripSearchLines([], { ...query, origin: 'Sylhet' }, fallback, NOW)
+    expect(lines.transport).toBe(Math.round(1600 * 2 * 1.12))
+  })
+
+  it('prefers engine records, including per-room-night stay math', () => {
+    const records = [
+      rec({ id: 't', amountBdt: 700, destinationSlug: 'coxs-bazar' }),
+      rec({
+        id: 's',
+        category: 'accommodation',
+        origin: null,
+        amountBdt: 2000,
+        unit: 'per_room_night',
+        peopleCovered: 2,
+        destinationSlug: 'coxs-bazar',
+      }),
+    ]
+    const lines = tripSearchLines(
+      records,
+      { origin: 'Dhaka', destinationSlug: 'coxs-bazar', travellers: 3, nights: 2 },
+      fallback,
+      NOW,
+    )
+    expect(lines.transport).toBe(2100)
+    expect(lines.stay).toBe(2000 * 2 * 2)
+    expect(lines.local).toBe(Math.round(8000 * 0.18))
+    expect(lines.total).toBe(lines.transport + lines.stay + lines.local)
   })
 })
 

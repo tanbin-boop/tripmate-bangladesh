@@ -20,7 +20,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { CSSProperties } from 'react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Photo } from '../components/ui/Photo'
 import { Reveal } from '../components/ui/Reveal'
@@ -30,7 +30,15 @@ import type { TranslationKey } from '../lib/locales/en'
 import { destinations, origins } from '../data/destinations'
 import type { Destination } from '../data/destinations'
 import { usePageMeta } from '../hooks/usePageMeta'
-import { detectStyle, estimateBudget, getBudgetSuggestions, stylePresets } from '../lib/budget'
+import {
+  buildPlannerEstimate,
+  detectStyle,
+  engineSuggestions,
+  estimateBudget,
+  stylePresets,
+} from '../lib/budget'
+import { fetchRoutePrices } from '../lib/prices'
+import type { PriceRecord } from '../lib/prices'
 import type {
   ActivityLevel,
   BudgetCategory,
@@ -233,6 +241,17 @@ export function BudgetPlannerPage() {
   const [food, setFood] = useState<FoodStyle>('mixed')
   const [activities, setActivities] = useState<ActivityLevel>('balanced')
   const [targetBudget, setTargetBudget] = useState(initialTarget)
+  const [records, setRecords] = useState<PriceRecord[]>([])
+
+  useEffect(() => {
+    let active = true
+    fetchRoutePrices(destinationId).then((result) => {
+      if (active) setRecords(result.data)
+    })
+    return () => {
+      active = false
+    }
+  }, [destinationId])
 
   const destination: Destination =
     destinations.find((item) => item.id === destinationId) ?? initialDestination
@@ -248,8 +267,8 @@ export function BudgetPlannerPage() {
     activities,
   }
 
-  const estimate = estimateBudget(input)
-  const suggestions = getBudgetSuggestions(input)
+  const estimate = buildPlannerEstimate(input, records)
+  const suggestions = engineSuggestions(input, records)
   const style = detectStyle(input)
   const difference = targetBudget - estimate.total
   const withinBudget = difference >= 0
@@ -260,7 +279,7 @@ export function BudgetPlannerPage() {
   const targetPercent = ((targetBudget - targetMin) / (targetMax - targetMin)) * 100
 
   const styleTotals = styleKeys.map((styleKey) => {
-    const styleEstimate = estimateBudget({ ...input, ...stylePresets[styleKey] })
+    const styleEstimate = buildPlannerEstimate({ ...input, ...stylePresets[styleKey] }, records)
     return { styleKey, total: styleEstimate.total, perPerson: styleEstimate.perPerson }
   })
 

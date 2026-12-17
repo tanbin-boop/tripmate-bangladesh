@@ -1,12 +1,42 @@
 import { describe, expect, it } from 'vitest'
 import { destinations } from '../data/destinations'
 import {
+  buildPlannerEstimate,
   detectStyle,
+  engineSuggestions,
   estimateBudget,
   getBudgetSuggestions,
   stylePresets,
   type BudgetInput,
 } from './budget'
+import type { PriceRecord } from './prices'
+
+function priceRec(overrides: Partial<PriceRecord> = {}): PriceRecord {
+  return {
+    id: 'p1',
+    category: 'transport',
+    subcategory: 'bus',
+    origin: 'Dhaka',
+    destinationSlug: destination.id,
+    providerName: null,
+    title: 'Test price',
+    amountBdt: 500,
+    unit: 'per_person',
+    peopleCovered: 1,
+    typicalHours: null,
+    comfortLevel: null,
+    sourceType: 'admin_verified',
+    sourceName: 'test',
+    sourceRef: null,
+    verificationStatus: 'verified',
+    submittedBy: null,
+    verifiedBy: null,
+    lastVerifiedAt: '2026-12-01T12:00:00Z',
+    expiresAt: null,
+    isActive: true,
+    ...overrides,
+  }
+}
 
 const destination = destinations[0]!
 
@@ -78,6 +108,61 @@ describe('estimateBudget edge cases', () => {
     }
     const negative = estimateBudget(baseInput({ nights: -2 }))
     expect(negative.days).toBe(1)
+  })
+})
+
+describe('buildPlannerEstimate (engine cutover)', () => {
+  it('falls back to the legacy estimate when there are no records', () => {
+    expect(buildPlannerEstimate(baseInput(), [])).toEqual(estimateBudget(baseInput()))
+  })
+
+  it('prefers engine records per category, legacy amounts otherwise', () => {
+    const records = [
+      priceRec({ id: 'bus', category: 'transport', subcategory: 'bus', amountBdt: 500 }),
+      priceRec({
+        id: 'stay',
+        category: 'accommodation',
+        subcategory: 'hostel',
+        origin: null,
+        amountBdt: 1000,
+        unit: 'per_person_night',
+      }),
+    ]
+    const legacy = estimateBudget(baseInput())
+    const est = buildPlannerEstimate(baseInput(), records)
+    const amount = (id: string) => est.categories.find((c) => c.id === id)?.amount
+    expect(amount('transport')).toBe(500 * 2)
+    expect(amount('stay')).toBe(1000 * 2 * 3)
+    expect(amount('food')).toBe(legacy.categories.find((c) => c.id === 'food')?.amount)
+    expect(est.total).toBe(est.categories.reduce((sum, c) => sum + c.amount, 0))
+  })
+
+  it('honours the selected transport subcategory over a cheaper alternative', () => {
+    const records = [
+      priceRec({ id: 'bus', subcategory: 'bus', amountBdt: 500 }),
+      priceRec({ id: 'train', subcategory: 'train', amountBdt: 900 }),
+    ]
+    const est = buildPlannerEstimate(baseInput({ transport: 'train' }), records)
+    expect(est.categories.find((c) => c.id === 'transport')?.amount).toBe(900 * 2)
+  })
+})
+
+describe('engineSuggestions', () => {
+  it('falls back to legacy suggestions without records', () => {
+    const legacyIds = getBudgetSuggestions(baseInput({ transport: 'train' })).map((s) => s.id)
+    const engineIds = engineSuggestions(baseInput({ transport: 'train' }), []).map((s) => s.id)
+    expect(engineIds).toEqual(legacyIds)
+  })
+
+  it('computes bus saving against the engine-priced transport line', () => {
+    const records = [
+      priceRec({ id: 'bus', subcategory: 'bus', amountBdt: 500 }),
+      priceRec({ id: 'train', subcategory: 'train', amountBdt: 900 }),
+    ]
+    const suggestions = engineSuggestions(baseInput({ transport: 'train' }), records)
+    const busTip = suggestions.find((s) => s.id === 'transport-bus')
+    expect(busTip?.saving).toBe(900 * 2 - 500 * 2)
+    expect(busTip?.apply?.transport).toBe('bus')
   })
 })
 

@@ -13,11 +13,13 @@ import {
   Search,
   Users,
 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { destinationNames, findDestination, origins } from '../data/destinations'
 import { toDateKey } from '../lib/calendar'
 import { useLanguage } from '../context/language'
+import { fetchRoutePrices, tripSearchLines } from '../lib/prices'
+import type { PriceRecord } from '../lib/prices'
 import type { TripDraft } from '../lib/trips'
 
 type TripSearchProps = {
@@ -64,6 +66,19 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
   const [result, setResult] = useState<TripDraft | null>(null)
   const [saving, setSaving] = useState(false)
   const [showItinerary, setShowItinerary] = useState(false)
+  const [priceRecords, setPriceRecords] = useState<PriceRecord[]>([])
+
+  useEffect(() => {
+    let active = true
+    void (async () => {
+      const slug = findDestination(destination)?.id
+      const records = slug ? (await fetchRoutePrices(slug)).data : []
+      if (active) setPriceRecords(records)
+    })()
+    return () => {
+      active = false
+    }
+  }, [destination])
   const [previousDestination, setPreviousDestination] = useState(destination)
   const resultRef = useRef<HTMLDivElement>(null)
   const resultHeadingRef = useRef<HTMLHeadingElement>(null)
@@ -128,12 +143,14 @@ export function TripSearch({ destination, onDestinationChange, onSavePlan }: Tri
           DAY,
       ),
     )
-    const transport = Math.round(
-      (found?.transportFromDhaka ?? 1200) * travellers * (origin === 'Dhaka' ? 1 : 1.12),
+    const { transport, stay, local, total } = tripSearchLines(
+      priceRecords,
+      { origin, destinationSlug: found?.id ?? '', travellers, nights },
+      {
+        transportFromDhaka: found?.transportFromDhaka ?? 1200,
+        perPersonPerNight: found?.perPersonPerNight ?? 1500,
+      },
     )
-    const stay = (found?.perPersonPerNight ?? 1500) * nights * travellers
-    const local = Math.round(stay * 0.18)
-    const total = Math.round((transport + stay + local) / 50) * 50
     const highlights = found?.highlights ?? []
     const itinerary = [
       {
