@@ -6,6 +6,7 @@ import {
   History,
   LayoutDashboard,
   Map,
+  Tag,
   Users,
   UserRound,
 } from 'lucide-react'
@@ -19,6 +20,7 @@ const nav: PortalNavItem[] = [
   { label: 'Bookings', to: '/admin/bookings', icon: CalendarDays },
   { label: 'Trips', to: '/admin/trips', icon: Map },
   { label: 'Content', to: '/admin/content', icon: BookOpen },
+  { label: 'Prices', to: '/admin/prices', icon: Tag },
   { label: 'Reports', to: '/admin/reports', icon: Flag },
   { label: 'Activity', to: '/admin/activity', icon: History },
   { label: 'Guide portal', to: '/guide', icon: UserRound },

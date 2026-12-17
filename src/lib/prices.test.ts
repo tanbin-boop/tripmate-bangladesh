@@ -4,9 +4,71 @@ import {
   guideOptions,
   lineCost,
   priceOptions,
+  pricePayload,
   tierOf,
+  validatePriceInput,
+  verificationPatch,
+  type PriceFormInput,
   type PriceRecord,
 } from './prices'
+
+const validForm: PriceFormInput = {
+  category: 'transport',
+  subcategory: 'bus',
+  origin: 'Dhaka',
+  destinationSlug: 'bandarban',
+  providerName: 'Example Paribahan',
+  title: 'Dhaka to Bandarban bus',
+  amountBdt: '850',
+  unit: 'per_person',
+  peopleCovered: '1',
+  typicalHours: '11',
+  comfortLevel: '3',
+  sourceType: 'official',
+  sourceName: 'Published fare chart',
+  sourceRef: '',
+  expiresAt: '',
+}
+
+describe('validatePriceInput', () => {
+  it('accepts a complete valid form, including a zero amount', () => {
+    expect(validatePriceInput(validForm)).toBeNull()
+    expect(validatePriceInput({ ...validForm, amountBdt: '0', typicalHours: '', comfortLevel: '' })).toBeNull()
+  })
+
+  it('rejects missing title and bad numbers', () => {
+    expect(validatePriceInput({ ...validForm, title: '  ' })).not.toBeNull()
+    expect(validatePriceInput({ ...validForm, amountBdt: '-5' })).not.toBeNull()
+    expect(validatePriceInput({ ...validForm, amountBdt: '10.5' })).not.toBeNull()
+    expect(validatePriceInput({ ...validForm, amountBdt: 'abc' })).not.toBeNull()
+    expect(validatePriceInput({ ...validForm, peopleCovered: '0' })).not.toBeNull()
+    expect(validatePriceInput({ ...validForm, comfortLevel: '6' })).not.toBeNull()
+    expect(validatePriceInput({ ...validForm, typicalHours: '-1' })).not.toBeNull()
+  })
+})
+
+describe('pricePayload', () => {
+  it('trims text, nulls empties, and rounds the amount', () => {
+    const payload = pricePayload({ ...validForm, title: '  Bus fare  ', subcategory: '', sourceRef: '  ' })
+    expect(payload.title).toBe('Bus fare')
+    expect(payload.subcategory).toBeNull()
+    expect(payload.source_ref).toBeNull()
+    expect(payload.amount_bdt).toBe(850)
+    expect(payload.people_covered).toBe(1)
+    expect(payload.expires_at).toBeNull()
+  })
+})
+
+describe('verificationPatch', () => {
+  it('verify stamps verifier and date; outdate/reject only change status', () => {
+    const verify = verificationPatch('verify', 'admin-1', NOW)
+    expect(verify.verification_status).toBe('verified')
+    expect(verify.verified_by).toBe('admin-1')
+    expect(verify.last_verified_at).toBe(NOW.toISOString())
+    expect(verificationPatch('outdate', 'admin-1', NOW)).toEqual({ verification_status: 'outdated' })
+    expect(verificationPatch('reject', 'admin-1', NOW)).toEqual({ verification_status: 'rejected' })
+  })
+})
 
 const NOW = new Date('2026-12-17T12:00:00Z')
 

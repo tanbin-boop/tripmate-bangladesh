@@ -122,6 +122,9 @@ const AdminReportsPage = lazy(() =>
 const AdminContentPage = lazy(() =>
   import('./pages/portal/AdminContentPage').then((m) => ({ default: m.AdminContentPage })),
 )
+const AdminPricesPage = lazy(() =>
+  import('./pages/portal/AdminPricesPage').then((m) => ({ default: m.AdminPricesPage })),
+)
 const AdminActivityPage = lazy(() =>
   import('./pages/portal/AdminActivityPage').then((m) => ({ default: m.AdminActivityPage })),
 )
@@ -256,6 +259,7 @@ function App() {
                     <Route path="bookings" element={<AdminBookingsPage />} />
                     <Route path="trips" element={<AdminTripsPage />} />
                     <Route path="content" element={<AdminContentPage />} />
+                    <Route path="prices" element={<AdminPricesPage />} />
                     <Route path="reports" element={<AdminReportsPage />} />
                     <Route path="activity" element={<AdminActivityPage />} />
                     <Route

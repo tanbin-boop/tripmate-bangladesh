@@ -316,6 +316,155 @@ export function guideOptions(
     .sort(compareOptions)
 }
 
+// ---------------------------------------------------------------------------
+// Admin price management (portal only; RLS restricts writes to admins)
+// ---------------------------------------------------------------------------
+
+export interface PriceFormInput {
+  category: string
+  subcategory: string
+  origin: string
+  destinationSlug: string
+  providerName: string
+  title: string
+  amountBdt: string
+  unit: string
+  peopleCovered: string
+  typicalHours: string
+  comfortLevel: string
+  sourceType: string
+  sourceName: string
+  sourceRef: string
+  expiresAt: string
+}
+
+export function validatePriceInput(input: PriceFormInput): string | null {
+  if (!input.title.trim()) return 'Give the price a title.'
+  const amount = Number(input.amountBdt)
+  if (!Number.isInteger(amount) || amount < 0) {
+    return 'Amount must be a whole number of taka, 0 or more.'
+  }
+  const covered = Number(input.peopleCovered || 1)
+  if (!Number.isInteger(covered) || covered < 1) return 'People covered must be at least 1.'
+  if (input.typicalHours.trim() !== '') {
+    const hours = Number(input.typicalHours)
+    if (!Number.isFinite(hours) || hours < 0) return 'Typical hours must be 0 or more.'
+  }
+  if (input.comfortLevel.trim() !== '') {
+    const comfort = Number(input.comfortLevel)
+    if (!Number.isInteger(comfort) || comfort < 1 || comfort > 5) {
+      return 'Comfort must be between 1 and 5.'
+    }
+  }
+  return null
+}
+
+export function pricePayload(input: PriceFormInput) {
+  const nullableNumber = (value: string) => (value.trim() === '' ? null : Number(value))
+  return {
+    category: input.category,
+    subcategory: input.subcategory.trim() || null,
+    origin: input.origin.trim() || null,
+    destination_slug: input.destinationSlug || null,
+    provider_name: input.providerName.trim() || null,
+    title: input.title.trim(),
+    amount_bdt: Math.round(Number(input.amountBdt)),
+    unit: input.unit,
+    people_covered: Math.max(1, Math.round(Number(input.peopleCovered || 1))),
+    typical_hours: nullableNumber(input.typicalHours),
+    comfort_level: nullableNumber(input.comfortLevel),
+    source_type: input.sourceType,
+    source_name: input.sourceName.trim() || null,
+    source_ref: input.sourceRef.trim() || null,
+    expires_at: input.expiresAt || null,
+  }
+}
+
+export type PriceVerificationAction = 'verify' | 'outdate' | 'reject'
+
+export function verificationPatch(
+  action: PriceVerificationAction,
+  userId: string,
+  now: Date = new Date(),
+) {
+  if (action === 'verify') {
+    return {
+      verification_status: 'verified',
+      verified_by: userId,
+      last_verified_at: now.toISOString(),
+    }
+  }
+  if (action === 'outdate') return { verification_status: 'outdated' }
+  return { verification_status: 'rejected' }
+}
+
+export interface AdminPriceFilters {
+  destinationSlug?: string
+  category?: string
+  verificationStatus?: string
+}
+
+export async function fetchAdminPrices(filters: AdminPriceFilters = {}) {
+  let query = supabase
+    .from('price_records')
+    .select('*')
+    .order('destination_slug', { ascending: true })
+    .order('category', { ascending: true })
+    .order('amount_bdt', { ascending: true })
+
+  if (filters.destinationSlug) query = query.eq('destination_slug', filters.destinationSlug)
+  if (filters.category) query = query.eq('category', filters.category)
+  if (filters.verificationStatus) query = query.eq('verification_status', filters.verificationStatus)
+
+  const { data, error } = await query
+  if (error) return { data: [] as PriceRecord[], error: 'Could not load prices.' }
+  return { data: (data as PriceRecordRow[]).map(toPriceRecord), error: null }
+}
+
+export async function createPriceRecord(input: PriceFormInput, userId: string) {
+  const validationError = validatePriceInput(input)
+  if (validationError) return { error: validationError }
+
+  const isFixture = input.sourceType === 'fixture'
+  const { error } = await supabase.from('price_records').insert({
+    ...pricePayload(input),
+    verification_status: isFixture ? 'sample' : 'verified',
+    verified_by: isFixture ? null : userId,
+    last_verified_at: isFixture ? null : new Date().toISOString(),
+  })
+  return { error: error ? 'Could not add this price.' : null }
+}
+
+export async function updatePriceRecord(id: string, input: PriceFormInput) {
+  const validationError = validatePriceInput(input)
+  if (validationError) return { error: validationError }
+  const { error } = await supabase
+    .from('price_records')
+    .update(pricePayload(input))
+    .eq('id', id)
+  return { error: error ? 'Could not save this price.' : null }
+}
+
+export async function setPriceVerification(
+  id: string,
+  action: PriceVerificationAction,
+  userId: string,
+) {
+  const { error } = await supabase
+    .from('price_records')
+    .update(verificationPatch(action, userId))
+    .eq('id', id)
+  return { error: error ? 'Could not update verification.' : null }
+}
+
+export async function setPriceActive(id: string, active: boolean) {
+  const { error } = await supabase
+    .from('price_records')
+    .update({ is_active: active })
+    .eq('id', id)
+  return { error: error ? 'Could not update this price.' : null }
+}
+
 export async function fetchRoutePrices(destinationSlug: string) {
   const { data, error } = await supabase
     .from('price_records')
