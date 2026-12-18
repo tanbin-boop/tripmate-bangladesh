@@ -494,5 +494,4 @@ design in `STUDENT_BUDGET_ARCHITECTURE.md`)
   community submissions flow through pending review. Budget planner + homepage migrated onto
   the engine with legacy fallback. Docs: `REAL_PRICE_SYSTEM.md`, `STUDENT_BUDGET_OPTIMIZER.md`,
   `PRICE_DATA_SOURCES.md`, `PRICE_ADMIN_GUIDE.md`, `ZERO_COST_DEPENDENCIES.md`.
-- Next: replace fixtures with verified fares (admin, per `PRICE_ADMIN_GUIDE.md`); localize the
-  optimizer's English suggestion sentences (known small leftover).
+- Next: replace fixtures with verified fares (admin, per `PRICE_ADMIN_GUIDE.md`).

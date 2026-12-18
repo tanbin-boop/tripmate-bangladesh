@@ -109,7 +109,7 @@ The standard planner (`/budget-planner`) migrates onto this engine in a later ph
 | Comfort | 20% | mean of record `comfort_level/5` (missing → neutral 0.5) |
 | Activities & destination value | 15% | included paid activities count (cap-normalized) + presence of destination highlights |
 
-Fastest route ≠ best plan is inherent: time is only 25% and cost feasibility/score dominates — a slower bus plan routinely outranks a flight. Output includes a one-line `rankReason` (e.g. "Cheapest feasible plan; bus adds ~3h vs train but saves ৳2,400 for the guide fund") generated deterministically from the winning plan's deltas.
+Fastest route ≠ best plan is inherent: time is only 25% and cost feasibility/score dominates — a slower bus plan routinely outranks a flight. Output includes a one-line `rankReasonCode` (localized by the UI, e.g. cheapest-feasible) derived deterministically from the winning plan's scoring.
 
 **Returned plan:** ranked alternatives (best + up to 2 diverse runners-up differing in transport or stay), category breakdown with tier badges + verification dates, totals (group, per-person), reserve, remaining usable budget, gaps/warnings, rank reason.
 

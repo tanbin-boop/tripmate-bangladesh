@@ -68,8 +68,6 @@ prices can come from at zero cost.
 
 ## Limitations
 
-- Optimizer suggestion/rank-reason sentences from the core are English-only (UI chrome
-  is fully EN/BN); localization codes are a follow-up.
 - The homepage fixed-budget widget still shows illustrative proportions (no route
   context); it is labelled sample-only.
 - Prices are reference fares, never live availability.

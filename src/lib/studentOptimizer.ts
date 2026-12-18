@@ -42,6 +42,16 @@ export interface PlanLine {
   lastVerifiedAt: string | null
 }
 
+export type RankReasonCode = 'cheapest' | 'best-balance' | 'alternative'
+
+export type OptimizerSuggestion =
+  | { code: 'invalid-budget' }
+  | { code: 'missing-data'; categories: PriceCategory[] }
+  | { code: 'reduce-nights'; nights: number }
+  | { code: 'cheapest-stay'; title: string }
+  | { code: 'drop-activities' }
+  | { code: 'raise-budget'; amountBdt: number; reservePctPoints: number }
+
 export interface StudentPlan {
   transport: PlanLine
   stay: PlanLine
@@ -56,7 +66,7 @@ export interface StudentPlan {
   remainingBdt: number
   score: number
   scoreParts: { affordability: number; time: number; comfort: number; value: number }
-  rankReason: string
+  rankReasonCode: RankReasonCode
   gaps: PriceCategory[]
 }
 
@@ -69,7 +79,7 @@ export interface InfeasibleResult {
   usableBudgetBdt: number
   gaps: PriceCategory[]
   minimumSupportedBudgetBdt: number | null
-  suggestions: string[]
+  suggestions: OptimizerSuggestion[]
 }
 
 export interface FeasibleResult {
@@ -169,7 +179,7 @@ export function optimizeStudentBudget(
       usableBudgetBdt: 0,
       gaps,
       minimumSupportedBudgetBdt: null,
-      suggestions: ['Enter a total group budget above ৳0 to search for a plan.'],
+      suggestions: [{ code: 'invalid-budget' }],
     }
   }
 
@@ -181,7 +191,7 @@ export function optimizeStudentBudget(
       usableBudgetBdt,
       gaps,
       minimumSupportedBudgetBdt: null,
-      suggestions: [`No usable prices yet for: ${gaps.join(', ')}. Add verified prices for this route to search.`],
+      suggestions: [{ code: 'missing-data', categories: [...gaps] }],
     }
   }
 
@@ -228,15 +238,21 @@ export function optimizeStudentBudget(
     const minRequired = minTransport + minStay + fixedCost
     const minimumSupportedBudgetBdt =
       reservePct < 1 ? Math.ceil(minRequired / (1 - reservePct)) : null
-    const suggestions: string[] = []
-    if (counts.nights > 0) suggestions.push(`Reduce the trip by one night (to ${counts.nights} night${counts.nights === 1 ? '' : 's'}).`)
+    const suggestions: OptimizerSuggestion[] = []
+    if (counts.nights > 0) {
+      suggestions.push({ code: 'reduce-nights', nights: counts.nights - 1 })
+    }
     const cheapestStay = [...stayOptions].sort((a, b) => a.lineCost - b.lineCost)[0]
     if (cheapestStay && cheapestStay.recordId !== stayOptions[0]?.recordId) {
-      suggestions.push(`Stay at “${cheapestStay.title}” instead.`)
+      suggestions.push({ code: 'cheapest-stay', title: cheapestStay.title })
     }
-    if (activityOptions.length > 0) suggestions.push('Drop optional paid activities.')
+    if (activityOptions.length > 0) suggestions.push({ code: 'drop-activities' })
     if (minimumSupportedBudgetBdt != null) {
-      suggestions.push(`Or raise the group budget to at least ৳${minimumSupportedBudgetBdt.toLocaleString('en-US')} (including the ${Math.round(reservePct * 100)}% reserve).`)
+      suggestions.push({
+        code: 'raise-budget',
+        amountBdt: minimumSupportedBudgetBdt,
+        reservePctPoints: Math.round(reservePct * 100),
+      })
     }
     return {
       feasible: false,
@@ -296,11 +312,11 @@ export function optimizeStudentBudget(
   ): StudentPlan {
     const { candidate, score, parts } = entry
     const cheapest = candidate.totalCost === minCost
-    const rankReason = cheapest
-      ? 'Cheapest feasible plan within your usable budget.'
+    const rankReasonCode: RankReasonCode = cheapest
+      ? 'cheapest'
       : score === scored[0].score && rank === 0
-        ? 'Best balance of cost, travel time, comfort, and activities.'
-        : 'Strong alternative within your usable budget.'
+        ? 'best-balance'
+        : 'alternative'
     return {
       transport: toLine(candidate.transport, candidate.transportCost),
       stay: toLine(candidate.stay),
@@ -315,7 +331,7 @@ export function optimizeStudentBudget(
       remainingBdt: usableBudgetBdt - candidate.totalCost,
       score,
       scoreParts: parts,
-      rankReason,
+      rankReasonCode,
       gaps,
     }
   }

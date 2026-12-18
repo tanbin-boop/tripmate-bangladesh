@@ -90,7 +90,7 @@ describe('ranking', () => {
     expect(result.feasible).toBe(true)
     if (!result.feasible) return
     expect(result.plan.transport.title).toBe('Bus')
-    expect(result.plan.rankReason).toContain('Cheapest')
+    expect(result.plan.rankReasonCode).toBe('cheapest')
     expect(result.alternatives.some((a) => a.transport.title === 'Train')).toBe(true)
     const parts = result.plan.scoreParts
     expect(parts.affordability).toBe(1)
@@ -128,7 +128,14 @@ describe('infeasible outcomes', () => {
     expect(result.reason).toBe('over-budget')
     // min required = 6900; with 10% reserve -> ceil(6900 / 0.9)
     expect(result.minimumSupportedBudgetBdt).toBe(Math.ceil(6900 / 0.9))
-    expect(result.suggestions.length).toBeGreaterThan(0)
+    expect(result.suggestions).toEqual([
+      { code: 'reduce-nights', nights: 0 },
+      {
+        code: 'raise-budget',
+        amountBdt: Math.ceil(6900 / 0.9),
+        reservePctPoints: 10,
+      },
+    ])
   })
 
   it('missing required prices are reported, never invented', () => {
@@ -138,6 +145,7 @@ describe('infeasible outcomes', () => {
     if (result.feasible) return
     expect(result.reason).toBe('missing-data')
     expect(result.gaps).toContain('food')
+    expect(result.suggestions).toEqual([{ code: 'missing-data', categories: ['food'] }])
     expect(result.minimumSupportedBudgetBdt).toBeNull()
   })
 
@@ -147,6 +155,7 @@ describe('infeasible outcomes', () => {
       expect(result.feasible).toBe(false)
       if (result.feasible) return
       expect(result.reason).toBe('invalid-budget')
+      expect(result.suggestions).toEqual([{ code: 'invalid-budget' }])
     }
   })
 })

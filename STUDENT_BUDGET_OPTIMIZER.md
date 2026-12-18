@@ -66,8 +66,6 @@ trips. Guide *bookings* remain separately priced server-side at booking time.
 
 ## Known limitations
 
-- Suggestion/rank-reason sentences from the core are English-only (surrounding UI is
-  fully EN/BN); needs message codes in a follow-up.
 - With affordability weighted 40%, paid activities typically join a plan only when
   the feasible spread is narrow — by design of the brief's weights.
 - One guide at a time; guide permissions/limits (min/max people) come from the

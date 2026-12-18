@@ -22,7 +22,7 @@ const samplePlan: StudentPlan = {
   remainingBdt: 0,
   score: 0.8,
   scoreParts: { affordability: 1, time: 0.5, comfort: 0.5, value: 0.5 },
-  rankReason: 'test',
+  rankReasonCode: 'cheapest',
   gaps: [],
 }
 

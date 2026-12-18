@@ -36,7 +36,9 @@ import type {
 } from '../lib/prices'
 import {
   optimizeStudentBudget,
+  type OptimizerSuggestion,
   type PlanLine,
+  type RankReasonCode,
   type StudentOptimizerResult,
   type StudentPlan,
 } from '../lib/studentOptimizer'
@@ -311,6 +313,46 @@ export function StudentPlannerPage() {
     return key ? t(key) : line.title
   }
 
+  function categoryText(category: PriceCategory): string {
+    const key = CATEGORY_LABEL_KEYS[category]
+    return key ? t(key) : category
+  }
+
+  function rankReasonText(code: RankReasonCode): string {
+    switch (code) {
+      case 'cheapest':
+        return t('stu.rankCheapest')
+      case 'best-balance':
+        return t('stu.rankBestBalance')
+      case 'alternative':
+        return t('stu.rankAlternative')
+    }
+  }
+
+  function suggestionText(suggestion: OptimizerSuggestion): string {
+    switch (suggestion.code) {
+      case 'invalid-budget':
+        return t('stu.reasonInvalid')
+      case 'missing-data':
+        return t('stu.suggestMissingTpl').replace(
+          '{categories}',
+          suggestion.categories.map(categoryText).join(', '),
+        )
+      case 'reduce-nights':
+        return suggestion.nights === 1
+          ? t('stu.suggestReduceOneNight')
+          : t('stu.suggestReduceNightsTpl').replace('{nights}', String(suggestion.nights))
+      case 'cheapest-stay':
+        return t('stu.suggestCheapestStayTpl').replace('{title}', suggestion.title)
+      case 'drop-activities':
+        return t('stu.suggestDropActivities')
+      case 'raise-budget':
+        return t('stu.suggestRaiseBudgetTpl')
+          .replace('{amount}', formatBdt(suggestion.amountBdt))
+          .replace('{pct}', String(suggestion.reservePctPoints))
+    }
+  }
+
   function planCard(plan: StudentPlan, heading: string, isBest: boolean) {
     const tiers = planLines(plan).map((line) => line.tier)
     return (
@@ -323,7 +365,7 @@ export function StudentPlannerPage() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 className="text-[16px] font-extrabold tracking-[-0.03em]">{heading}</h3>
-            <p className="mt-1 text-[12px] leading-relaxed text-muted">{plan.rankReason}</p>
+            <p className="mt-1 text-[12px] leading-relaxed text-muted">{rankReasonText(plan.rankReasonCode)}</p>
           </div>
           <button
             type="button"
@@ -394,6 +436,11 @@ export function StudentPlannerPage() {
       </article>
     )
   }
+
+  const missingSuggestion =
+    result?.feasible === false
+      ? result.suggestions.find((suggestion) => suggestion.code === 'missing-data')
+      : undefined
 
   return (
     <section className="bg-canvas pt-28 pb-20 md:pt-32 md:pb-28">
@@ -596,7 +643,9 @@ export function StudentPlannerPage() {
                   {result.reason === 'invalid-budget'
                     ? t('stu.reasonInvalid')
                     : result.reason === 'missing-data'
-                      ? result.suggestions[0]
+                      ? missingSuggestion
+                        ? suggestionText(missingSuggestion)
+                        : ''
                       : `${t('stu.budget')}: ${formatBdt(budget)} · ${t('cat.reserve')}: ${formatBdt(result.reserveBdt)}`}
                 </p>
                 {result.minimumSupportedBudgetBdt != null ? (
@@ -604,10 +653,10 @@ export function StudentPlannerPage() {
                     {t('stu.minBudgetTpl').replace('{amount}', formatBdt(result.minimumSupportedBudgetBdt))}
                   </p>
                 ) : null}
-                {result.suggestions.length > 0 ? (
+                {result.reason === 'over-budget' && result.suggestions.length > 0 ? (
                   <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-muted">
-                    {result.suggestions.map((suggestion) => (
-                      <li key={suggestion}>{suggestion}</li>
+                    {result.suggestions.map((suggestion, index) => (
+                      <li key={`${suggestion.code}-${index}`}>{suggestionText(suggestion)}</li>
                     ))}
                   </ul>
                 ) : null}
